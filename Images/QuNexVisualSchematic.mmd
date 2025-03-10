@@ -1,0 +1,37 @@
+%% Graph for QuNex workflow
+graph TB
+%% Initial steps
+a1(Setup a study and create folder structure - create_study) --> |create_study| a2[Transfer raw DICOM data into central drop location or session-specific inbox]
+a2 --> |organize_dicom or import_dicom| a3[Prepare data for HCP preprocessing]
+a3 --> |create_batch, create_session_info & map_hcp_files| a4[Run HCP minimal preprocessing]
+a4 --> |hcp_pre_freesurfer hcp_freesurfer hcp_post_freesurfer hcp_fmri_volume hcp_fmri_surface hcp_diffusion| a5[Perform visual QC after hcp_pre_freesurfer, hcp_post_freesurfer, hcp_fmri_volume and hcp_fmri_surface]
+a5 --> |If qc_preproc or eddy_qc failed re-run relevant hcp step| a4
+a5 --> |map_hcp_data| a6((Map HCP data back to <br/> QuNex folder structure))
+%% BOLD Steps
+a6 --- |BOLD Analyses Workflow| a7[Create BOLD brain masks]
+a7 --> |create_bold_brain_masks| a8[Compute BOLD movement scrubbing statistics]
+a8 --> |compute_bold_stats| a9[Generate and review BOLD movement scrubbing statistics report]
+a9 --> |create_stats_report| a10[Extract nuisance signal for additional de-noising]
+a10 --> |extract_nuisance_signal| a11[Run additional BOLD specific de-noising with select parameters]
+%% Functional Connectivity BOLD Steps
+a11 --- |preprocess_conc| a12[Perform functional connectivity single-session analyses]
+a12 --> |compute_bold_fc| a13[GBC 'data driven' analyses]
+a12 --> |compute_bold_fc| a14[Seed-based analyses]
+a12 --> |compute_bold_fc| a15[Targeted ROI analyses]
+a13 --> |run_palm| a33 
+a14 --> |run_palm| a33 
+a15 --> |run_palm| a33 
+%% Task-evoked BOLD Steps
+a6 --- |Task-evoked BOLD Analysis| a30[Review behavioral data generated at the scanner]
+a30 --> |create_list| a31[Generate and review event 'fidl' and summary 'conc' files]
+a31 --> |preprocess_conc| a32[Run 1st level single-session GLM modeling]
+a32 --> |run_palm| a33[Perform group-level CIFTI analyses via PALM]
+%%  DWI Analysis Steps
+a6 --- |Diffusion Analyses Workflow| a16[Run FSL's dtifit tool]
+a16 --> |dwi_dtifit| a17[Run FSL's bedpostx tool w/GPU support]
+a17 --> |dwi_bedpostx_gpu| a18[Run 'dense' probabilistic tractography]
+a18 --> |dwi_probtrackx_dense_gpu| a19[Seed 'dense' probabilistic tractography - dwi_seed_tractography_dense]
+a19 --> |run_palm| a33
+%% Styling
+style a1 fill:#fff,stroke:#000,stroke-width:1px
+style a6 fill:#fff,stroke:#000,stroke-width:1px
