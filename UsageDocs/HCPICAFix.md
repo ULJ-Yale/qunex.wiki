@@ -54,3 +54,112 @@ If the pre-trained models do not provide satisfactory results, you have two alte
 1. **Manual classification**: Classify all components manually and apply the classifications using `hcp_reapply`. This may be appropriate for small datasets (e.g. up to 20 subjects)
 
 2. **Train a custom model**. This is useful for larger datasets. First, you create `hand_labels_noise.txt` within `MNINonLinear/Results/<boldname>/<boldname>.ica` directory. This text file should contain a single line, a list of the bad components only, with the format `[1, 4, 99, ... 140]`. Use this subset to train a custom classification model with the `fix` command from FSL FIX as described in [FSL's FIX documentation](https://fsl.fmrib.ox.ac.uk/fsl/docs/#/resting_state/fix). Training on 15-20 ICA decompositions (subjects or sessions) is recommended.
+
+## Example (manual classification)
+
+1. Run ICA-FIX on the dataset.
+
+```bash
+qunex_container hcp_icafix \
+    --sessionsfolder="$study/sessions" \
+    --batchfile="$study/processing/batch_hcp.txt" \
+    --hcp_icafix_traindata="Standard.RData" \
+    --overwrite="yes" \
+    --scheduler="SLURM,jobname=QC,time=12:00:00,cpus-per-task=1,mem-per-cpu=64GB,partition=e7" \
+    --parsessions=40 \
+    --container="$qunex_container_path"
+```
+
+2. Manually review classifications using the Workbench scene files created by `hcp_post_fix` in `MNINonLinear/Results/<boldname>/<session_id>_<boldname>_hp<highpass>_ICA_Classification_singlescreen.scene`. Note, if you haven't manually specified `--hcp_icafix_bolds` parameter, all bolds will be concatenated into `fMRI_CONCAT_ALL`.
+
+You can also zip the scene file in order to download it and explore it with Workbench on your computer:
+
+```bash
+cd ${ResultsFolder}
+for subject in <study_path>/sessions/<subject_pattern*>; do
+
+    subject=$(basename "$subject")
+    cd <study_path>/sessions/${subject}/hcp/${subject}/MNINonLinear/Results/<boldname>/
+
+    wb_command -zip-scene-file ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen.scene   ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen   ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen.zip   -skip-missing
+    wb_command -zip-scene-file ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen.scene   ${subject}_<boldname>_hp<highpass>_ICA_Classification_singlescreen   ${subject}_<boldname>_hp<highpass>_ICA_Classification_singlescreen.zip   -skip-missing
+done
+```
+
+3. Adjust misclassified components by modifying `ReclassifyAsSignal.txt` or `ReclassifyAsNoise.txt` in the `MNINonLinear/Results/<boldname>/<boldname>_hp<highpass>.ica` directory. Add one number per line.
+
+4. Apply manual reclassification to the dataset.
+
+```bash
+qunex_container hcp_reapply_fix \
+    --sessionsfolder="$study/sessions" \
+    --batchfile="$study/processing/batch_hcp.txt" \
+    --container="$qunex_container_path"
+```
+
+## Example (training a custom model)
+
+1. Run ICA-FIX on the dataset.
+
+```bash
+qunex_container hcp_icafix \
+    --sessionsfolder="$study/sessions" \
+    --batchfile="$study/processing/batch_hcp.txt" \
+    --hcp_icafix_traindata="Standard.RData" \
+    --overwrite="yes" \
+    --scheduler="SLURM,jobname=QC,time=12:00:00,cpus-per-task=1,mem-per-cpu=64GB,partition=e7" \
+    --parsessions=40 \
+    --container="$qunex_container_path"
+```
+
+2. Manually inspect classifications using the Workbench files (see point #2 above) and create `hand_labels_noise.txt` files inside `MNINonLinear/Results/<boldname>/<boldname>_hp<highpass>.ica` for a subset of subjects. `hand_labels_noise.txt` files should look like this:
+
+```bash
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ..., 267, 268, 269, 270, 271, 272]
+```
+
+3. Train a new FIX model using the `fix` command:
+
+```bash
+fix -t <model_name> -l <mel1.ica> <mel2.ica> <mel3.ica> ...
+```
+
+`-l` parameter will apply leave-one out cross-validation to the results.
+
+If you don't have `fix` installed it is recommended to run `fix` inside the container. Use the following command to get into container.
+
+```bash
+singularity run --cleanenv ${CONTAINER}
+source /opt/qunex/env/qunex_environment.sh
+```
+
+Example:
+
+```bash
+fix -t mblab_s15_TR25 -l \
+/data/studies/fMRI/ICA_model/sessions/OP109/hcp/OP109/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica \
+/data/studies/fMRI/ICA_model/sessions/OP110/hcp/OP110/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica \
+...
+/data/studies/fMRI/ICA_model/sessions/OP140/hcp/OP140/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica \
+/data/studies/fMRI/ICA_model/sessions/OP140/hcp/OP150/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica
+```
+
+The output files will include:
+- `<model_name>.pyfix_model` - The trained FIX model.
+- `<model_name>_LOO_results` - Leave-one-out cross-validation results.
+- `<model_name>.file_table` - Index of files used for training.
+
+Inspect `<model_name>_LOO_results` file to assess the quality of the model and to decide on the most appropriate threshould.
+
+4. Run `hcp_icafix` again using the new model:
+
+```bash
+qunex_container hcp_icafix \
+    --sessionsfolder="$study/sessions" \
+    --batchfile="$study/processing/batch_hcp.txt" \
+    --hcp_icafix_traindata="/data/studies/fMRI/ICA_model/analysis/model/mymodel.pyfix_model" \
+    --hcp_icafix_threshold=5 \  # adjust the threshold as appropriate based on <model_name>_LOO_results
+    --container="$qunex_container_path" \
+    --hcp_reuse_existing_ica=TRUE \  # set this to TRUE in order to avoid running ICA again
+    --hcp_fix_backup=fix_v1  # backup previous FIX solution
+```
