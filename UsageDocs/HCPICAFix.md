@@ -126,7 +126,7 @@ fix -t <model_name> -l <mel1.ica> <mel2.ica> <mel3.ica> ...
 
 `-l` parameter will apply leave-one out cross-validation to the results.
 
-If you don't have `fix` installed it is recommended to run `fix` inside the container. Use the following command to get into container.
+If `fix` is not installed on your system, you can run it inside the container with:
 
 ```bash
 singularity run --cleanenv ${CONTAINER}
@@ -149,7 +149,7 @@ The output files will include:
 - `<model_name>_LOO_results` - Leave-one-out cross-validation results.
 - `<model_name>.file_table` - Index of files used for training.
 
-Inspect `<model_name>_LOO_results` file to assess the quality of the model and to decide on the most appropriate threshould.
+Inspect `<model_name>_LOO_results` file to assess the quality of the model and to determine the optimal threshould.
 
 4. Run `hcp_icafix` again using the new model:
 
