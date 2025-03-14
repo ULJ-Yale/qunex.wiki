@@ -5,6 +5,8 @@ orphan: true
 
 # QuNex extensions
 
+**UNDER DEVELOPMENT**
+
 ---
 
 **NOTE: The QuNex extensions framework is under development and not yet fully functional. This is the reason that this page is not accessible through any of the documentation menus. Before the official release, we do not promise that what is written below functions as described.**
