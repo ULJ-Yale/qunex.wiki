@@ -38,6 +38,7 @@ QuNex was built with a vision towards sustained growth by the neuroimaging commu
 ```{toctree}
 :hidden:
 
+UsageDocs
 UsageDocs-BOLDFunctionalConnectivity
 UsageDocs-BOLDPreprocessing
 UsageDocs-BOLDTaskActivation

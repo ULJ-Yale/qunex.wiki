@@ -119,11 +119,3 @@ Overview of interacting with the XNAT environment and executing QuNex container 
 * [Launching the QuNex container in XNAT](XNAT-Container_launch)
 
 * [XNAT management for advanced users and administrators](XNAT-Management)
-
-```{toctree}
-:hidden:
-
-Overview
-UsageDocs
-XNAT
-```
