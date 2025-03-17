@@ -38,7 +38,7 @@ QuNex overview describes general functionality and specifications.
 
 * [[Overview/QuNexDeployment|QuNex deployment]]
 
-* [QuNex general usage overview](Overview/GeneralUse)
+* [QuNex general usage overview](Overview/GeneralUse.md)
 
 * [Visual schematic of QuNex steps](Overview/VisualSchematic)
 
