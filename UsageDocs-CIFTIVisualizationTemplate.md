@@ -10,7 +10,7 @@ To consistently visualize CIFTI data via a combined surface-volume view we provi
 
 If extracted this ZIP file can be placed in a different location for purposes of a new study visualization.
 
-![CIFTI Template](../Images/CIFTISurfaceVolumeTemplate.jpg)
+![CIFTI Template](Images//CIFTISurfaceVolumeTemplate.jpg)
 
 ## T1w and T2w subcortical visualization templates
 
@@ -22,4 +22,4 @@ The images come in two versions, with background attenuated for 40 and 60%. The 
 
 An example of how a subcortical template looks like in `wb_view` is provided below.
 
-![Subcortical Template](../Images/subcortical_template.jpg)
+![Subcortical Template](Images//subcortical_template.jpg)

@@ -15,7 +15,7 @@ The mask should be a binary volume with value of 1 in the ROI. This will be used
 
 For example, this custom mask shows draining veins:
 
-![veins.png](../Images/veins.png)
+![veins.png](Images//veins.png)
 
 Note that the mask image must be in the same resolution as the BOLD image (usually 2mm^3 space) or else an error will be thrown.
 

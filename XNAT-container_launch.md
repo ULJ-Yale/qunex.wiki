@@ -2,33 +2,33 @@
 
 Containers can be launched in bulk or individually. From the Project Page, navigate to MR Session Tab, **→** Click on **_Processing Dashboard_**. This will lead you to the page allowing container selection.
 
-![Processing Dashboard](../Images/image_14.png)
+![Processing Dashboard](Images//image_14.png)
 
 **Step 5A:** **_Select MRSessions_** **→** Click on **_Session_** you wish to process.
 
-![MRSessions](../Images/image_15.png)
+![MRSessions](Images//image_15.png)
 
-![Session](../Images/image_15b.png)
+![Session](Images//image_15b.png)
 
 **STEP 5B**: Set input arguments for the batch.
 
-![Input arguments](../Images/image_16.png)
+![Input arguments](Images//image_16.png)
 
-![Input arguments 2](../Images/image_16b.png)
+![Input arguments 2](Images//image_16b.png)
 
 **STEP 5C**: All input parameters would already be populated. → Click on **_Run Containers_**.
 
-![Run Containers](../Images/image_16c.png)
+![Run Containers](Images//image_16c.png)
 
 ## Monitoring workflow progress and stopping a submitted job
 
 As the container executes, a workflow entry is created and this is updated after execution of each step. The workflow status changes from **_Created_** to **_Preparing_** to **_Queued_** to **_Running_** to **_Complete_** (or **_Failed_**). One can view the stdout and stderr as the container executes. Open the Processing Dashboard to view the workflow progress and the log files.
 
-![Monitoring](../Images/image_18.png)
+![Monitoring](Images//image_18.png)
 
 If for some reason, a container job is to be stopped/killed, click on **Terminate container.**
 
-![Terminate container](../Images/image_19.png)
+![Terminate container](Images//image_19.png)
 
 ## Examining results of the QuNex pipeline
 
@@ -50,9 +50,9 @@ Once the pipeline completes, the following resources are generated within the XN
 
 Navigate to the **_MRSession_** for which the QuNex pipeline has been completed, click on Actions -> Manage Files.
 
-![Manage files](../Images/image_20.png)
+![Manage files](Images//image_20.png)
 
-![Manage files 2](../Images/image_20b.png)
+![Manage files 2](Images//image_20b.png)
 
 ## Downloading the QuNex processed data
 
@@ -64,22 +64,22 @@ If the file(s) to be downloaded do not add up to a lot of bytes, select the requ
 
 To see the detailed information on the steps executed for each of the QuNex Pipelines navigate to the **MRSession** report page and expand the **History** listing. Then click on the relevant sections to inspect history.
 
-![History](../Images/image_21.png)
+![History](Images//image_21.png)
 
 Note: This will display the relevant **Workflow Details** of the selected **History**, such as the location of the XNAP Pipeline that was executed (_Pipeline_), the directory where the data is processed (_builddir_), the path to the XML parameter file that is specific to this Action (_Parameter file path_), as well as the batch parameter file name (_batch_parameters_filename_) and the mapping file name (_scan_mapping_filename_).
 
 ## QuNex pipeline workflow details output
 
-![Output](../Images/image_22.png)
+![Output](Images//image_22.png)
 
 ## Viewing the QC images and the pipeline logs
 
 To view the QC image results, navigate to the **MRSession** report page. If the **MRSession** has the **_hcp_** resource, links to view the QC images are available after the scan listing.
 
-![QC images](../Images/image_23.png)
+![QC images](Images//image_23.png)
 
-![QC images 2](../Images/image_23b.png)
+![QC images 2](Images//image_23b.png)
 
 To examine detailed workflow output logs, navigate to the **→ MRSession** report page and examine the attached files. If the **MRSession** has the **_INFO_** resource, the relevant log files in **_runlogs_** and **_comlogs_** subfolder.
 
-![Log files](../Images/image_24.png)
+![Log files](Images//image_24.png)

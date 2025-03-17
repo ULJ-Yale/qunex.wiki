@@ -14,19 +14,19 @@ The following sections describe how to create a new project for the first time.
 
 **STEP 1B**: Click on **→ New**.
 
-![New](../Images/image_25.png)
+![New](Images//image_25.png)
 
 ---
 
 **STEP 1C**: Select **Project**.
 
-![Project](../Images/image_26.png)
+![Project](Images//image_26.png)
 
 ---
 
 **STEP 1D**: Provide Project Information.
 
-![Project information](../Images/image_27.png)
+![Project information](Images//image_27.png)
 
 ---
 
@@ -61,7 +61,7 @@ Note: The default value of the project accessibility is **Private**.
 
 **STEP 1E**: **→** Click **Create Project**. At this stage, a project is created and users can now be given access to data within a project (if the project accessibility is other than **Public**).
 
-![Create project](../Images/image_28.png)
+![Create project](Images//image_28.png)
 
 Note: The **_Manage_** tab allows project owners access to components that can be configured for the project. More details [here](https://wiki.xnat.org/documentation/how-to-use-xnat/creating-and-managing-projects/project-data-import-and-anonymization-settings).
 
@@ -90,13 +90,13 @@ By default, XNAT defines three common project roles:  **Owners**,  **Members
 
 Note: Unless a project is set to "Public", in the Project Accessibility setting above (**Step 1D**), access to project data will be controlled by users specified in the "Access" tab on the Project page.
 
-![Accessibility](../Images/image_29.png)
+![Accessibility](Images//image_29.png)
 
 **STEP 2B**: → **Add** users to the Project.
 
 Users are added to a XNAT site by the Site Administrator. As a project owner, invite existing users by clicking the "Show List" button, or invite new users by their email address by clicking the "Add User" button. In either case, you have to choose what access level to give them: Project Owners, Project Members or Project Collaborators.
 
-![Collaborators](../Images/image_30.png)
+![Collaborators](Images//image_30.png)
 
 ## STEP 3: Uploading imaging session data to XNAT and routing data to a project
 
@@ -104,7 +104,7 @@ There are various channels by which data can be sent to a XNAT instance. Data ca
 
 XNAT, as it receives data, looks into the DICOM tags to figure out the project to assign data to. If XNAT is unable to figure out the project, data is held in an area, called the **_prearchive_**, and its project is **_Unassigned_**. To view the data in the **_prearchive_**, navigate from the main XNAT landing page to **_Upload _****_→ Go To Prearchive_**.
 
-![Upload](../Images/image_31.png)
+![Upload](Images//image_31.png)
 
  More information on how XNAT extracts project information from the DICOM tags is provided [here](https://wiki.xnat.org/display/XW2/Mapping+DICOM+to+XNAT+Metadata).
 

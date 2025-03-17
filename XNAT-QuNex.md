@@ -10,7 +10,7 @@ Integrated into an Amazon Cloud through Docker Swarm, docker containers can be l
 
 The QuNex Suite, along with all its dependencies, is available as a docker container image. Instances of the docker image can be invoked and deployed using a site hosted by the XNAT server (see figure). The figure below provides a schematic layout of the XNAT-QuNex architecture and logic of the data flow.
 
-![QuNex XNAT](../Images/image_2.png)
+![QuNex XNAT](Images//image_2.png)
 
 ## XNAT data organization
 
@@ -117,21 +117,21 @@ Note: These steps need to be done only once upon initial configuration of the XN
 
 **STEP 2A**: Login to XNAT instance as admin. Navigate to **Administer** **→ Plugin Settings**.
 
-![XNAT login](../Images/image_3.png)
+![XNAT login](Images//image_3.png)
 
 **Step 2B**: Click on **→ Images and Commands**.
 
-![Images and Commands](../Images/image_4.png)
+![Images and Commands](Images//image_4.png)
 
 To add a docker image to the XNAT site, use **Add Image**. Once the image is added, a command JSON needs to be associated with the image. This is done in the next step.
 
-![Add image](../Images/image_4b.png)
+![Add image](Images//image_4b.png)
 
 **Step 2C**: Click on **→ Add New Command against the docker image**.
 
-![New command 1](../Images/image_5.png)
+![New command 1](Images//image_5.png)
 
-![New command 2](../Images/image_5b.png)
+![New command 2](Images//image_5b.png)
 
 Type in the command JSON (see **Appendix I for an QuNex-ready example**) and click **Save Command**.
 
@@ -141,15 +141,15 @@ Type in the command JSON (see **Appendix I for an QuNex-ready example**) and cli
 
 As a project owner, Navigate to **→** ***Project Settings***.
 
-![Project Settings](../Images/image_6.png)
+![Project Settings](Images//image_6.png)
 
 **STEP 3B:** Enable the required command.
 
-![Enable command](../Images/image_7.png)
+![Enable command](Images//image_7.png)
 
 **STEP 3C:** Provide the input parameters specific to the project, Click on **→ Set Defaults**.
 
-![Set defaults](../Images/image_8.png)
+![Set defaults](Images//image_8.png)
 
 **STEP 3D: →** Click **Save**.
 
@@ -217,25 +217,25 @@ Comprehensive details for how to generate the ***batch parameters file*** and th
 
 **STEP 4A**: Navigate to the project. **→** Click on **Actions** **→** **Manage Files**.
 
-![Manage files](../Images/image_9.png)
+![Manage files](Images//image_9.png)
 
 **STEP 4B:** Create a new resource called ***QUNEX_PROC***. **→** Click on **Add Folder.**
 
-![Add Folder](../Images/image_10.png)
+![Add Folder](Images//image_10.png)
 
 **STEP 4C:** Select the level to be resources. Set the Folder name to be **QUNEX_PROC. →** Click **Create**.
 
-![Create](../Images/image_11.png)
+![Create](Images//image_11.png)
 
 Note: The folder name **HAS** to be **QUNEX_PROC**
 
 **STEP 4D:** Upload the mapping file and batch parameters file. **→** Click on **Upload Files**.
 
-![Upload Files](../Images/image_12.png)
+![Upload Files](Images//image_12.png)
 
 **STEP 4E:** Set Level to resources, Folder to QUNEX_PROC. **→** Click on **Choose File**.
 
-![Choose File](../Images/image_13.png)
+![Choose File](Images//image_13.png)
 
 Note: **Step 4D** and **Step 4E** have to be performed twice, once for the ***mapping file*** and once for the ***batch parameters file***. You can pick whatever file name you prefer for each of the two files. However, the names of the files that were uploaded at this step must match the QuNex pipeline parameter settings when defining the pipeline (see Step 3; for description of ***batch_parameters_filename*** and the **_scan_mapping_filename _**expectations). This setting can be changed in two places:
 

@@ -8,7 +8,7 @@ Since the analysis of specific regions of interest (ROI) reduces the span of sta
 
 ROI maps are generated with the QuNex command [`general_find_peaks`](../../api/gmri/general_find_peaks.rst), which is a part of `matlab/qx_mri/general`. The command takes a statistical map image as an input and outputs a map with generated ROIs. Prior to ROI computation, the input data can be additionally processed by performing the Gaussian smoothing and thresholding. ROIs are then computed with watershed segmentation algorithm. An example of a statistical map (input) and a generated ROI map (output) is shown in the image below.
 
-![ROI](../Images/ROI1.png)
+![ROI](Images//ROI1.png)
 
 ## general_find_peaks function description
 
@@ -35,8 +35,8 @@ The breakdown of input parameters is as follows:
 
     The file can be either:
 
-    * NIfTI (volumetric) file (`.nii.gz`), where data consists entirely of voxels, or
-    * CIFTI-2 (surface/volumetric) file (`.nii`), consisting of a vertex/voxel data.
+  * NIfTI (volumetric) file (`.nii.gz`), where data consists entirely of voxels, or
+  * CIFTI-2 (surface/volumetric) file (`.nii`), consisting of a vertex/voxel data.
 
     CIFTI-2 images can either contain dense scalar data or dense data series. CIFT-2 files should  therefore have extensions `dscalar.nii` or `dtimeseries.nii`. NIfTI files have `.nii.gz` extension, regardless of the temporal dimension.
 
@@ -76,8 +76,8 @@ The breakdown of input parameters is as follows:
 
     `val` must be a character indicating whether the thresholding is applied to:
 
-    * positive values (`val = 'p'`), * negative values (`val = 'n'`) or
-    * the absolute value of the data (`val = 'b'`)
+  * positive values (`val = 'p'`), * negative values (`val = 'n'`) or
+  * the absolute value of the data (`val = 'b'`)
 
 * `t` (double):
     Thresholding value. Default: `t = 0`
@@ -94,18 +94,18 @@ The breakdown of input parameters is as follows:
 
     where
 
-    * `fwhm`    Full Width at Half Maximum information for volumetric and surface smoothing, passed either as a scalar or as a 2-element vector, where the first element (`<VF>`) defines the volumetric and the second element (`<SF>`) the surface fwhm value. For NIfTI image smoothing it should be a scalar. If a scalar is passed for CIFTI-2 image smoothing, it uses the same value for volumetric and surface smoothing.
-    * `ftype`    Type of a smoothing kernel for volumetric data. Options are `'gaussian'` or `'box'`. Surface data smoothing is performed with the geodesic Gaussian method. The default kernel for volumetric data smoothing is `'Gaussian'`.
-    * `ksize`    Smoothing kernel size for volumetric data, defined in voxels.
-    * `mask`     Path to the mask image, which defines regions where smoothing is performed. If empty, it is by default set to be the same as the input file. If set to `mask:no`, no mask is used.
-    * `wb_path`    Path to wb_command program (Connectome Workbench). This is required for surface data smoothing. If the path is stored in the `$PATH` environment variable, then it is not required.
-    * `hcpatlas`    Path to HCPATLAS folder containing projection (`surf.gii`) files. If `<HCPATLAS>` is stored as an environment variable `$HCPATLAS`, then `hcpatlas` path is not required.
-    * `timeSeries`    A boolean indicating whether a thresholded time series image should use each frame as a mask for the corresponding frame. By default the first frame is taken as a mask for all remaining frames.
-    * `frames`    A list of frames passed as an array (e.g. [1 2 3]) to perform smoothing on. If left empty, it is by default set as `options.frames`.
+  * `fwhm`    Full Width at Half Maximum information for volumetric and surface smoothing, passed either as a scalar or as a 2-element vector, where the first element (`<VF>`) defines the volumetric and the second element (`<SF>`) the surface fwhm value. For NIfTI image smoothing it should be a scalar. If a scalar is passed for CIFTI-2 image smoothing, it uses the same value for volumetric and surface smoothing.
+  * `ftype`    Type of a smoothing kernel for volumetric data. Options are `'gaussian'` or `'box'`. Surface data smoothing is performed with the geodesic Gaussian method. The default kernel for volumetric data smoothing is `'Gaussian'`.
+  * `ksize`    Smoothing kernel size for volumetric data, defined in voxels.
+  * `mask`     Path to the mask image, which defines regions where smoothing is performed. If empty, it is by default set to be the same as the input file. If set to `mask:no`, no mask is used.
+  * `wb_path`    Path to wb_command program (Connectome Workbench). This is required for surface data smoothing. If the path is stored in the `$PATH` environment variable, then it is not required.
+  * `hcpatlas`    Path to HCPATLAS folder containing projection (`surf.gii`) files. If `<HCPATLAS>` is stored as an environment variable `$HCPATLAS`, then `hcpatlas` path is not required.
+  * `timeSeries`    A boolean indicating whether a thresholded time series image should use each frame as a mask for the corresponding frame. By default the first frame is taken as a mask for all remaining frames.
+  * `frames`    A list of frames passed as an array (e.g. [1 2 3]) to perform smoothing on. If left empty, it is by default set as `options.frames`.
 
   `mask` parameter is particularly important in cases when a thresholded image is passed as an input to `general_find_peaks()`. If `mask` is unspecified, it by default uses the input (thresholded) image as a mask. If `mask` is explicitly specified as `mask:no`, then no mask is used and regions above the threshold are smeared into previously thresholded regions, as shown in the image below.
 
-![ROI Mask](../Images/ROImask.png)
+![ROI Mask](Images//ROImask.png)
 
   Smoothing is performed with the `nimage.img_smooth()` method. For more information refer to `nimage.img_smooth()` documentation.
 
@@ -116,8 +116,8 @@ The breakdown of input parameters is as follows:
 
     `projection` can be passed as:
 
-    * `'type:midthickness'`, `'type:inflated'`, etc. for default HCP surfaces or
-    * `'cortex_left:<CL_projection.surf.gii>|cortex_right:<CR_projection.surf.gii>'` to use specific   `.surf.gii` files.
+  * `'type:midthickness'`, `'type:inflated'`, etc. for default HCP surfaces or
+  * `'cortex_left:<CL_projection.surf.gii>|cortex_right:<CR_projection.surf.gii>'` to use specific   `.surf.gii` files.
 
 * `options` (string)
     Additional processing options. Default: `options = []` (only the first frame is processed and no boundary operations).
@@ -128,20 +128,20 @@ The breakdown of input parameters is as follows:
 
     where
 
-    * `frames` - frames to be processed. Specific frames can be selected by passing an array of frames (e.g. [1 2 3]), use the string `all` to process all frames, if this parameter is empty ([]), only the first frame will be processed.
-    * `boundary` defines the values of each ROI boundary. It can be set to `remove` in order to set   boundary values to 0, `highlight` to set boundary values to -100 or `wire`, where only ROI   boundaries have non-zero values. An example of a file, processed 4 times with all 4 options for the boundary is shown on the image below.
-    * `parcels` defines whether to generate a text file reporting the composition of identified ROIs across CIFTI-2 volume structures (`parcels:volume`) or the composition across CIFTI-2 volume structures and across parcels defined in the input atlas image (`parcels:<path_to_atlas>`). The same report can be generated separately with the function `general_get_roi_parcels`. The output file is named (`<fin>_parcels.txt`). If this parameters is empty, no file is generated.
-    * `limitvol` defines whether to limit the growth of regions to subcortical structures as defined in CIFTI-2 format (applies to volume structures only). It can be set to `1` to limit the growth of regions. If set to `0` or left empty, the growth of regions is unaffected by CIFTI-2 subcortical region boundaries.
+  * `frames` - frames to be processed. Specific frames can be selected by passing an array of frames (e.g. [1 2 3]), use the string `all` to process all frames, if this parameter is empty ([]), only the first frame will be processed.
+  * `boundary` defines the values of each ROI boundary. It can be set to `remove` in order to set   boundary values to 0, `highlight` to set boundary values to -100 or `wire`, where only ROI   boundaries have non-zero values. An example of a file, processed 4 times with all 4 options for the boundary is shown on the image below.
+  * `parcels` defines whether to generate a text file reporting the composition of identified ROIs across CIFTI-2 volume structures (`parcels:volume`) or the composition across CIFTI-2 volume structures and across parcels defined in the input atlas image (`parcels:<path_to_atlas>`). The same report can be generated separately with the function `general_get_roi_parcels`. The output file is named (`<fin>_parcels.txt`). If this parameters is empty, no file is generated.
+  * `limitvol` defines whether to limit the growth of regions to subcortical structures as defined in CIFTI-2 format (applies to volume structures only). It can be set to `1` to limit the growth of regions. If set to `0` or left empty, the growth of regions is unaffected by CIFTI-2 subcortical region boundaries.
 
-![ROI Boundary](../Images/ROIBoundary.png)
+![ROI Boundary](Images//ROIBoundary.png)
 
 * `verbose` (double)
     Defines whether the command is verbose or not. Default: `verbose = 0`.
 
     `verbose` can be set as
 
-    * 0 - non-verbose,
-    * 1 - prints only information from the top-level command (`general_find_peaks()`) or * 2 - prints information from all subfunctions as well.
+  * 0 - non-verbose,
+  * 1 - prints only information from the top-level command (`general_find_peaks()`) or * 2 - prints information from all subfunctions as well.
 
 ## Examples
 

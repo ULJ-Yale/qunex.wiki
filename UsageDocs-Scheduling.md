@@ -92,4 +92,4 @@ Key: `nodes` is a special case. It will be submitted as: `#PBS -l <value>`
 
 The figure below visualizes the parallelism and scheduling logic in QuNex. Panel A shows the study information, our sample study has 4 sessions and each session has 5 BOLDs. Panel B visualizes the default execution, QuNex will create an individual job for each session, within each sessions elements/BOLDs will run in a serial fashion. Panel C shows a completely serial execution, where all elements/BOLDs will be executed in a serial fashion within a single job. Panel D shows complete parallelism within a single job, where all elements/BOLDs will be executed in parallel.
 
-![QuNex Parallelism and Scheduling](../Images/QuNexParallelism.png)
+![QuNex Parallelism and Scheduling](Images//QuNexParallelism.png)
