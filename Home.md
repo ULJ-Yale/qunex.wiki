@@ -16,7 +16,7 @@ QuNex suite is developed and maintained by the:
 
 ## Registration
 
-QuNex is free and open source, to get access to it visit [Official QuNex Registration page](https://qunex.yale.edu/qunex-registration/).
+QuNex is free and open source, to get access to it visit [Official QuNex Registration page](https://qunex.yale.edu/registration/).
 
 ---
 
@@ -36,7 +36,7 @@ Quick start on deploying the QuNex suite starting from raw data to launching HCP
 
 QuNex overview describes general functionality and specifications.
 
-* [QuNex deployment](Overview/QuNexDeployment)
+* [[Overview/QuNexDeployment|QuNex deployment]]
 
 * [QuNex general usage overview](Overview/GeneralUse)
 
