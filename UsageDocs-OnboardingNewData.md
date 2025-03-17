@@ -11,12 +11,3 @@ The following pages detail how to onboard data using specific supported input fo
 * [DICOM data](UsageDocs-OnboardingDICOMData)
 * [BIDS data](UsageDocs-OnboardingBIDSData)
 * [HCP data](UsageDocs-OnboardingHCPData)
-
-```{toctree}
-:maxdepth: 1
-:hidden:
-
-OnboardingDICOMData
-OnboardingBIDSData
-OnboardingHCPData
-```

@@ -31,14 +31,3 @@ Preprocessing is implemented in three general steps:
 * *[Mapping HCP pipeline results to QuNex file hierarchy organization](UsageDocs-MappingHCPtoQunex)*
 
     After completion, the results of the HCP preprocessing are mapped back to the QuNex folder structure for further analyses.
-
-```{toctree}
-:hidden:
-
-HCPPreprocessGeneral
-PreparingDataHCP
-RunningPreprocessHCP
-RunningHCPASL
-RunningHCPtICA
-MappingHCPtoQunex
-```

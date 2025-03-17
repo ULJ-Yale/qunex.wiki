@@ -14,16 +14,3 @@ The following files enable various QuNex functionality and are described in deta
 * [Event timing files](Overview-FileFidl)
 * [Concatenation files](Overview-FileConc)
 * [Region of interest specification files](Overview-FileROI)
-
-```{toctree}
-:hidden:
-
-FileSession
-FileSessionPipeline
-FileMapping
-FileBatch
-FileList
-FileFidl
-FileConc
-FileROI
-```

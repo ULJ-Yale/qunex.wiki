@@ -70,19 +70,3 @@ In addition to the HCP minimal preprocessing pipeline, the QuNex suite also impl
 * [_Task fMRI analyses_](UsageDocs-HCPTask) [command: [`hcp_task_fmri_analysis`](../../api/gmri/hcp_task_fmri_analysis.rst)]
 
     Runs GLM analyses on HCP preprocessed data.
-
-```{toctree}
-:hidden:
-
-HCPMappingDocumentation
-HCPPreFreeSurfer
-HCPFreeSurfer
-HCPPostFreeSurfer
-HCPLongitudinalFreeSurfer
-HCPfMRIVolume
-HCPfMRISurface
-HCPDiffusion
-HCPICAFix
-HCPMSMAll
-HCPTask
-```
