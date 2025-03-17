@@ -242,3 +242,10 @@ Note: **Step 4D** and **Step 4E** have to be performed twice, once for the ***ma
 1. By navigating to ***Project Settings → Configure Commands → Set Defaults*** and then changing the defaults to match the names you just uploaded;
 
 2. By changing the names once you build a container launch, described in Step 5.
+
+```{toctree}
+:hidden:
+
+XNAT-Container_launch
+XNAT-Management
+```

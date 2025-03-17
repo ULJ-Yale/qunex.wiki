@@ -50,7 +50,7 @@ QuNex overview describes general functionality and specifications.
 
 ---
 
-## [User guides](UsageDocs-Overview)
+## [User guides](UsageDocs)
 
 User guides provides in-depth description of QuNex usage, detailing specific functions, workflows and use cases.
 
@@ -114,8 +114,16 @@ User guides provides in-depth description of QuNex usage, detailing specific fun
 
 Overview of interacting with the XNAT environment and executing QuNex container using the XNAT container service.
 
-* [QuNex-XNAT introduction and container setup](XNAT-QuNex)
+* [QuNex-XNAT introduction and container setup](XNAT)
 
 * [Launching the QuNex container in XNAT](XNAT-Container_launch)
 
 * [XNAT management for advanced users and administrators](XNAT-Management)
+
+```{toctree}
+:hidden:
+
+Overview
+UsageDocs
+XNAT
+```
