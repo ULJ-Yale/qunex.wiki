@@ -52,7 +52,6 @@ Please note the following conventions used:
 ```{toctree}
 :hidden:
 
-Overview
 Overview-FileBatch
 Overview-FileConc
 Overview-FileFidl

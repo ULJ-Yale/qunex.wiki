@@ -246,7 +246,6 @@ Note: **Step 4D** and **Step 4E** have to be performed twice, once for the ***ma
 ```{toctree}
 :hidden:
 
-XNAT
 XNAT-Container_launch
 XNAT-Management
 ```
