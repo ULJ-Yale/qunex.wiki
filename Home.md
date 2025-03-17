@@ -36,7 +36,7 @@ Quick start on deploying the QuNex suite starting from raw data to launching HCP
 
 QuNex overview describes general functionality and specifications.
 
-* [QuNex deployment](Overview/QuNex-deployment)
+* [QuNex deployment](Overview-QuNexDeployment)
 
 * [QuNex general usage overview](Overview/GeneralUse)
 
