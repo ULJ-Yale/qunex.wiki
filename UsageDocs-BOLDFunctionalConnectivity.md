@@ -1,6 +1,3 @@
----
-title: BOLD Functional Connectivity
----
 # Functional connectivity analysis in QuNex
 
 QuNex 0.100.0 introduced a set of updated MATLAB functions and corresponding QuNex commands that extend its functionality for running functional connectivity analyses. Specifically, the update includes the following new functions:

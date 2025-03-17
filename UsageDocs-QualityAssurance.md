@@ -1,13 +1,3 @@
----
-title: QualityAssurance
----
-
-
-
-
-
-
-
 # Quality Assurance in QuNex
 
 Quality Assurance is an important but highly tedious step in running QuNex preprocessing. The [`run_qa`](../../api/gmri/run_qa.rst) command helps ease this process, and supports the following:
