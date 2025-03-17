@@ -26,87 +26,87 @@ You can find our official QuNex forum at [https://forum.qunex.yale.edu/](https:/
 
 ---
 
-## [QuNex quick start](Overview/QuickStart)
+## [QuNex quick start](Overview-QuickStart)
 
 Quick start on deploying the QuNex suite starting from raw data to launching HCP pipelines.
 
 ---
 
-## [General overview](Overview/Overview)
+## [General overview](Overview)
 
 QuNex overview describes general functionality and specifications.
 
 * [QuNex deployment](Overview-QuNexDeployment)
 
-* [QuNex general usage overview](Overview/GeneralUse)
+* [QuNex general usage overview](Overview-GeneralUse)
 
-* [Visual schematic of QuNex steps](Overview/VisualSchematic)
+* [Visual schematic of QuNex steps](Overview-VisualSchematic)
 
-* [File formats overview](Overview/FileFormats)
+* [File formats overview](Overview-FileFormats)
 
-* [Organization of files and folders within a QuNex study](Overview/FilesFoldersOrganization)
+* [Organization of files and folders within a QuNex study](Overview-FilesFoldersOrganization)
 
-* [Logging and log files](Overview/Logging)
+* [Logging and log files](Overview-Logging)
 
 ---
 
-## [User guides](UsageDocs/Overview)
+## [User guides](UsageDocs-Overview)
 
 User guides provides in-depth description of QuNex usage, detailing specific functions, workflows and use cases.
 
 ### Executing QuNex commands
 
-* [Running commands against a container using the qunex_container](UsageDocs/Running-Containerized-QuNex-with-qunex_container)
+* [Running commands against a container using the qunex_container](UsageDocs-Running-Containerized-QuNex-with-qunex_container)
 
-* [Running QuNex recipes (chaining multiple commands in a sequence)](UsageDocs/RunningQuNexRecipes)
+* [Running QuNex recipes (chaining multiple commands in a sequence)](UsageDocs-RunningQuNexRecipes)
 
-* [Running commands over multiple sessions](UsageDocs/RunningMultipleSessions)
+* [Running commands over multiple sessions](UsageDocs-RunningMultipleSessions)
 
-* [Parallel execution and Scheduling of QuNex commands](UsageDocs/Scheduling)
+* [Parallel execution and Scheduling of QuNex commands](UsageDocs-Scheduling)
 
 ### Onboarding data into QuNex
 
-* [De-identifying DICOM files](UsageDocs/DICOMDeidentification)
+* [De-identifying DICOM files](UsageDocs-DICOMDeidentification)
 
-* [Onboarding new data into QuNex](UsageDocs/OnboardingNewData)
+* [Onboarding new data into QuNex](UsageDocs-OnboardingNewData)
 
 ### Preparing mapping and batch files
 
-* [Preparing a study-level mapping file for QuNex workflows](UsageDocs/HCPMappingDocumentation)
+* [Preparing a study-level mapping file for QuNex workflows](UsageDocs-HCPMappingDocumentation)
 
-* [Preparing study-level batch file and parameters for QuNex workflows](UsageDocs/GeneratingBatchFiles)
+* [Preparing study-level batch file and parameters for QuNex workflows](UsageDocs-GeneratingBatchFiles)
 
 ### Running HCP pipelines and performing QC
 
-* [Preparing and running the HCP pipeline](UsageDocs/HCPPreprocessing)
+* [Preparing and running the HCP pipeline](UsageDocs-HCPPreprocessing)
 
-* [Running quality control (QC) across modalities](UsageDocs/MultiModalQC)
+* [Running quality control (QC) across modalities](UsageDocs-MultiModalQC)
 
-* [Running quality assurance (QA)](UsageDocs/QualityAssurance)
+* [Running quality assurance (QA)](UsageDocs-QualityAssurance)
 
 ### BOLD preprocessing & analyses
 
-* [BOLD task-evoked and resting-state functional connectivity preprocessing](UsageDocs/BOLDPreprocessing)
+* [BOLD task-evoked and resting-state functional connectivity preprocessing](UsageDocs-BOLDPreprocessing)
 
-* [BOLD movement scrubbing](UsageDocs/MovementScrubbing)
+* [BOLD movement scrubbing](UsageDocs-MovementScrubbing)
 
-* [Running 1st and 2nd level BOLD task activation analyses](UsageDocs/BOLDTaskActivation)
+* [Running 1st and 2nd level BOLD task activation analyses](UsageDocs-BOLDTaskActivation)
 
-* [Running BOLD functional connectivity analyses](UsageDocs/BOLDFunctionalConnectivity)
+* [Running BOLD functional connectivity analyses](UsageDocs-BOLDFunctionalConnectivity)
 
-* [Group-level statistics and mapping of results](UsageDocs/GroupLevelStats)
+* [Group-level statistics and mapping of results](UsageDocs-GroupLevelStats)
 
-* [Identifying empirical ROI and extracting peak information](UsageDocs/ROIanalyses)
+* [Identifying empirical ROI and extracting peak information](UsageDocs-ROIanalyses)
 
 ### Data visualization & output mapping
 
-* [Visualizing data via CIFTI templates](UsageDocs/CIFTIVisualizationTemplate)
+* [Visualizing data via CIFTI templates](UsageDocs-CIFTIVisualizationTemplate)
 
-* [Mapping processed data in and out of QuNex](UsageDocs/MappingDataInAndOutQuNex)
+* [Mapping processed data in and out of QuNex](UsageDocs-MappingDataInAndOutQuNex)
 
 ### Non human primate (NHP) pipelines
 
-* [Post-mortem macaque tractography](UsageDocs/PostMortemMacaque)
+* [Post-mortem macaque tractography](UsageDocs-PostMortemMacaque)
 
 ---
 
@@ -114,8 +114,8 @@ User guides provides in-depth description of QuNex usage, detailing specific fun
 
 Overview of interacting with the XNAT environment and executing QuNex container using the XNAT container service.
 
-* [QuNex-XNAT introduction and container setup](XNAT/QuNex_XNAT)
+* [QuNex-XNAT introduction and container setup](XNAT-QuNex)
 
-* [Launching the QuNex container in XNAT](XNAT/XNAT_container_launch)
+* [Launching the QuNex container in XNAT](XNAT-container_launch)
 
-* [XNAT management for advanced users and administrators](XNAT/XNAT_management)
+* [XNAT management for advanced users and administrators](XNAT-management)

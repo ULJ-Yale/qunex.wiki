@@ -22,7 +22,7 @@ This page provides the following information:
 
 ## Deploying the Docker container
 
-To deploy and use the QuNex Docker container please follow the [QuNex quick start](../Overview/QuickStart).
+To deploy and use the QuNex Docker container please follow the [QuNex quick start](Overview-QuickStart).
 
 # Deploying the Singularity/Apptainer container
 
@@ -60,7 +60,7 @@ There are two options to run QuNex commands through the container. The recommend
 
 ## Running the container by using the qunex_container script
 
-This is the heavily advised and the easiest way to use QuNex and also the most extensively tested and robust. For extensive documentation on this please refer to [this Wiki page](../UsageDocs/Running-Containerized-QuNex-with-qunex_container).
+This is the heavily advised and the easiest way to use QuNex and also the most extensively tested and robust. For extensive documentation on this please refer to [this Wiki page](UsageDocs-Running-Containerized-QuNex-with-qunex_container).
 
 ## Entering a container interactively
 
