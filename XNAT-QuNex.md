@@ -18,7 +18,7 @@ Data stored within XNAT is organized into Projects. All data stored in XNAT must
 
 In order to execute QuNex via XNAT, the following steps are to be performed:
 
-* [PRELIMINARY STEP: How to create a new project](#preliminary-step-how-to-create-a-new-project) (Defined in [Management for Advanced Users & Administrators](XNAT-XNAT_management) section).
+* [PRELIMINARY STEP: How to create a new project](#preliminary-step-how-to-create-a-new-project) (Defined in [Management for Advanced Users & Administrators](XNAT-Management) section).
 
 * [STEP 1:](#step-1-uploading-new-data-for-a-site-managed-by-xnat) Uploading New Data for a Site Managed by XNAT.
 
@@ -42,7 +42,7 @@ In order to execute QuNex via XNAT, the following steps are to be performed:
 
 ---
 
-* [STEP 5:](XNAT-XNAT_container_launch) Launching the QuNex Command for an MRSession or a collection of MRSessions.
+* [STEP 5:](XNAT-Container_launch) Launching the QuNex Command for an MRSession or a collection of MRSessions.
 
     Here a user would launch the QuNex Suite Docker Container for a given imaging session with a particular command specified and submit it for processing.
 
@@ -50,7 +50,7 @@ In order to execute QuNex via XNAT, the following steps are to be performed:
 
 ## PRELIMINARY STEP: How to create a new project
 
-Note that creation of a new project is reserved for Admin-level staff who would be setting a new project for the first time with relevant user permissions. For details on steps for how to create a new project please refer to the relevant ***Management for Advanced Users & Administrators*** section: [Creating a New Project](XNAT-XNAT_management).
+Note that creation of a new project is reserved for Admin-level staff who would be setting a new project for the first time with relevant user permissions. For details on steps for how to create a new project please refer to the relevant ***Management for Advanced Users & Administrators*** section: [Creating a New Project](XNAT-Management).
 
 ## STEP 1: Uploading new data for a site managed by XNAT
 

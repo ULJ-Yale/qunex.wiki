@@ -116,6 +116,6 @@ Overview of interacting with the XNAT environment and executing QuNex container 
 
 * [QuNex-XNAT introduction and container setup](XNAT-QuNex)
 
-* [Launching the QuNex container in XNAT](XNAT-container_launch)
+* [Launching the QuNex container in XNAT](XNAT-Container_launch)
 
-* [XNAT management for advanced users and administrators](XNAT-management)
+* [XNAT management for advanced users and administrators](XNAT-Management)
