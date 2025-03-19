@@ -71,7 +71,7 @@ wget http://jd.mblab.si/qunex/qunex_container
 # -- Add to path
 export PATH=${HOME}/qunex:${PATH}
 
-# -- Add location of qunex_container to your profile so you do not have to do it everytime
+# -- Add to profile to make it persistent when you logout
 echo 'export PATH=${HOME}/qunex:${PATH}' >> ~/.profile
 
 # -- Make executable
