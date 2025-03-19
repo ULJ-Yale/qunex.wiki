@@ -69,7 +69,10 @@ Once the QuNex Docker (or Singularity) container is downloaded you should downlo
 wget http://jd.mblab.si/qunex/qunex_container
 
 # -- Add to path
-PATH=${HOME}/qunex:${PATH}
+export PATH=${HOME}/qunex:${PATH}
+
+# -- Add location of qunex_container to your profile so you do not have to do it everytime
+echo "export PATH=${HOME}/qunex:${PATH}" >> ~/.profile
 
 # -- Make executable
 chmod a+x ${HOME}/qunex/qunex_container
