@@ -1,6 +1,6 @@
 # QuNex quick start using a Docker container
 
-Quick start on deploying the QuNex suite starting from raw data to launching HCP pipelines in under 30 minutes using a Docker container.
+Quick start on deploying the QuNex suite starting from raw data to launching HCP pipelines using a container (Docker or Singularity/Apptainer).
 
 ## Requirements
 
