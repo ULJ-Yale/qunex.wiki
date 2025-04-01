@@ -81,6 +81,9 @@ handedness: left
 gender: female
 group: intervention
 
+# session level parameters
+--TR: 2.0
+
 01: Survey
 02: T1w:             T1w 0.7mm N2
 03: T2w:             T2w 0.7mm N2
@@ -103,5 +106,7 @@ To help with generation of batch files, QuNex provides a convenient [`create_bat
 As noted, the command also prepends the specific batch header parameters. They need to be provided if they are saved in a specific header batch parameters file. The default location of the batch header files is in `/<path_to_study_folder>/sessions/specs/`. The command also supports appending new sessions to an existing batch file. The final batch file with the appended session information is saved in `/<path_to_study_folder>/processing/<name_of_batch_file>.txt`. This file should be used in subsequent processing.
 
 Note that if a batch file already exists then the parameter file will not be added to the header of the batch unless `--overwrite` parameter is set to `yes`. If `overwrite` is set to `append`, then the parameters will not be changed; however, any sessions that are not yet present in the batch file will be appended at the end of the batch file.
+
+Thrugh the batch file, you can also specify session level parameter values. These will take precedence over the global parameters. In the above example, the `TR` parameters is globally set to 2.5, this value will be used for processing all sessions except for `NK4` where there is a session level `TR` set to 2.0.
 
 Please see additional help regarding compiling a batch file on [Running HCP minimal preprocessing pipeline](UsageDocs-HCPPreprocessing) page.
