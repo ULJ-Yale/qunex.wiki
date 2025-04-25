@@ -277,3 +277,18 @@ fieldmap_phase       => FM-Phase: fm(1)
 fieldmap_magnitude1  => FM-Magnitude: fm(1)
 fieldmap_magnitude2  => FM-Magnitude: fm(1)
 ```
+
+## BOLD file naming conventions
+
+By default, QuNex will rename bolds as `<hcp_bold_prefix>_<bold_number>`. An alternative naming can be achieved through the `hcp_filename` parameter, it can be set to 2 options:
+
+* 'automated'   ... files should be named using QuNex automated naming (e.g. BOLD_1) [default],
+* 'userdefined' ... files should be named using user defined names (e.g.rfMRI_REST1_AP).
+
+So, if you would like more descriptive BOLD filenames, you can set the `hcp_filename` parameter to `userdefined`. Note that the filename to be used has to be provided in the `session_hcp.txt` file or the standard/`automated` naming will be used. Below is an example that adds the filename info to the `session_hcp.txt` file.
+
+``` bash
+07: bold1:rest: BOLD 3mm 48 2.5s: se(1): phenc(PA): EchoSpacing(0.0006029): filename(rest_PA)
+08: bold2:task: BOLD 3mm 48 2.5s: se(1): phenc(PA): EchoSpacing(0.0006029): filename(task1_PA)
+09: bold2:task: BOLD 3mm 48 2.5s: se(1): phenc(PA): EchoSpacing(0.0006029): filename(task2_PA)
+```
