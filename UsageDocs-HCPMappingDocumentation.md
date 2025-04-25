@@ -15,19 +15,19 @@ dicom: <path_to_study_folder/sessions/<session_id>/dicom
 raw_data: <path_to_study_folder/sessions/<session_id>/nii
 hcp: <path_to_study_folder/sessions/<session_id>/hcp
 
-11: SequenceName_for_Localizer
-21: SequenceName_for_T1_Scan
-31: SequenceName_for_T2_Scan
-41: SequenceName_for_SpinEchoDirection_AnteriorPosterior
-51: SequenceName_for_SpinEchoDirection_PosteriorAnterior
-61: SequenceName_for_BOLD_Task_SingleBandReference
-71: SequenceName_for_BOLD_Task
-81: SequenceName_for_BOLD_Rest_SingleBandReference
-91: SequenceName_for_BOLD_Rest
-101: SequenceName_for_DiffusionSequenceDirection_AnteriorPosterior_90directions
-111: SequenceName_for_DiffusionSequenceDirection_PosteriorAnterior_90directions
-121: SequenceName_for_DiffusionSequenceDirection_AnteriorPosterior_91directions
-131: SequenceName_for_DiffusionSequenceDirection_PosteriorAnterior_91directions
+11: SeriesString_for_Localizer
+21: SeriesString_for_T1_Scan
+31: SeriesString_for_T2_Scan
+41: SeriesString_for_SpinEchoDirection_AnteriorPosterior
+51: SeriesString_for_SpinEchoDirection_PosteriorAnterior
+61: SeriesString_for_BOLD_Task_SingleBandReference
+71: SeriesString_for_BOLD_Task
+81: SeriesString_for_BOLD_Rest_SingleBandReference
+91: SeriesString_for_BOLD_Rest
+101: SeriesString_for_DiffusionSequenceDirection_AnteriorPosterior_90directions
+111: SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_90directions
+121: SeriesString_for_DiffusionSequenceDirection_AnteriorPosterior_91directions
+131: SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_91directions
 ```
 
 ## HCP session pipeline information file (`session_hcp.txt`)
@@ -46,19 +46,19 @@ raw_data: <path_to_study_folder/sessions/<session_id>/nii
 hcp: <path_to_study_folder/sessions/<session_id>/hcp
 
 hcpready: true
-11:                  :SequenceName_for_Localizer
-21:  T1w             :SequenceName_for_T1_Scan
-31:  T2w             :SequenceName_for_T2_Scan
-41:  SE-FM-AP        :SequenceName_for_SpinEchoDirection_AnteriorPosterior
-51:  SE-FM-PA        :SequenceName_for_SpinEchoDirection_PosteriorAnterior
-61:  boldref1:task   :SequenceName_for_BOLD_Task_SingleBandReference
-71:  bold1:task      :SequenceName_for_BOLD_Task
-81:  boldref2:rest   :SequenceName_for_BOLD_Rest_SingleBandReference
-91:  bold2:rest      :SequenceName_for_BOLD_Rest
-101: DWI:dir90_AP    :SequenceName_for_DiffusionSequenceDirection_AnteriorPosterior_90directions
-111: DWI:dir90_PA    :SequenceName_for_DiffusionSequenceDirection_PosteriorAnterior_90directions
-121: DWI:dir91_AP    :SequenceName_for_DiffusionSequenceDirection_AnteriorPosterior_91directions
-131: DWI:dir91_PA    :SequenceName_for_DiffusionSequenceDirection_PosteriorAnterior_91directions
+11:                  :SeriesString_for_Localizer
+21:  T1w             :SeriesString_for_T1_Scan
+31:  T2w             :SeriesString_for_T2_Scan
+41:  SE-FM-AP        :SeriesString_for_SpinEchoDirection_AnteriorPosterior
+51:  SE-FM-PA        :SeriesString_for_SpinEchoDirection_PosteriorAnterior
+61:  boldref1:task   :SeriesString_for_BOLD_Task_SingleBandReference
+71:  bold1:task      :SeriesString_for_BOLD_Task
+81:  boldref2:rest   :SeriesString_for_BOLD_Rest_SingleBandReference
+91:  bold2:rest      :SeriesString_for_BOLD_Rest
+101: DWI:dir90_AP    :SeriesString_for_DiffusionSequenceDirection_AnteriorPosterior_90directions
+111: DWI:dir90_PA    :SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_90directions
+121: DWI:dir91_AP    :SeriesString_for_DiffusionSequenceDirection_AnteriorPosterior_91directions
+131: DWI:dir91_PA    :SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_91directions
 ```
 
 \*Note that BOLD files have a sequential number appended to `bold` specification. This is the number that will be used in many of the QuNex commands and functions. Each BOLD needs to have a unique number, preferentially starting with 1 and increasing in a sequential order. In addition each BOLD file also has an additional descriptor specifying the kind of BOLD that was recorded (`task`, `control` and `rest` above). These descriptors can be used in the QuNex commands to specify which BOLD files to run specific steps on. Finally, note that for DWI data there is a specification that denotes number of directions and the phase-encoding direction (e.g. dir90_PA).
@@ -83,25 +83,25 @@ The second, `mapping`, must be created by the user. This will be used to assign 
 To create the above HCP session file based off the provided example QuNex session file, one would create the following mapping file:
 
 ```bash
-SequenceName_for_T1_Scan                                                   => T1w
-SequenceName_for_T2_Scan                                                   => T2w
-SequenceName_for_SpinEchoDirection_AnteriorPosterior                       => SE-FM-AP
-SequenceName_for_SpinEchoDirection_PosteriorAnterior                       => SE-FM-PA
-SequenceName_for_BOLD_Task_SingleBandReference                             => boldref:task
-SequenceName_for_BOLD_Task                                                 => bold:task
-SequenceName_for_BOLD_Rest_SingleBandReference                             => boldref:rest
-SequenceName_for_BOLD_Rest                                                 => bold:rest
-SequenceName_for_DiffusionSequenceDirection_AnteriorPosterior_90directions => DWI:dir90_AP
-SequenceName_for_DiffusionSequenceDirection_PosteriorAnterior_90directions => DWI:dir90_PA
-SequenceName_for_DiffusionSequenceDirection_AnteriorPosterior_91directions => DWI:dir91_AP
-SequenceName_for_DiffusionSequenceDirection_PosteriorAnterior_91directions => DWI:dir91_PA
+SeriesString_for_T1_Scan                                                   => T1w
+SeriesString_for_T2_Scan                                                   => T2w
+SeriesString_for_SpinEchoDirection_AnteriorPosterior                       => SE-FM-AP
+SeriesString_for_SpinEchoDirection_PosteriorAnterior                       => SE-FM-PA
+SeriesString_for_BOLD_Task_SingleBandReference                             => boldref:task
+SeriesString_for_BOLD_Task                                                 => bold:task
+SeriesString_for_BOLD_Rest_SingleBandReference                             => boldref:rest
+SeriesString_for_BOLD_Rest                                                 => bold:rest
+SeriesString_for_DiffusionSequenceDirection_AnteriorPosterior_90directions => DWI:dir90_AP
+SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_90directions => DWI:dir90_PA
+SeriesString_for_DiffusionSequenceDirection_AnteriorPosterior_91directions => DWI:dir91_AP
+SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_91directions => DWI:dir91_PA
 ```
 
 ### Creating the mapping file
 
 #### General mapping guidelines
 
-* The file should be a plain text file in which individual mappings are specified one per line: `SequenceName_for_T1_Scan => T1w`
+* The file should be a plain text file in which individual mappings are specified one per line: `SeriesString_for_T1_Scan => T1w`
 * Lines that include `=>` will be interpreted as mapping descriptions with the convention `<string_a> => <string_b>`
 * The `<string_a>` before the `=>` is mapped to `<string_b>`.
 * Any spaces before or after each string are ignored.
@@ -114,7 +114,7 @@ Sequences can be mapped by specifying a unique sequence name that can be obtaine
 <sequence_name> => <user_defined_sequence_descriptor_tag>
 ```
 
-* `SequenceName_for_T1_Scan => T1w` -\> the following line specifies that the sequence named `SequenceName_for_T1_Scan` will be mapped to the descriptor tag `T1w`.
+* `SeriesString_for_T1_Scan => T1w` -\> the following line specifies that the sequence named `SeriesString_for_T1_Scan` will be mapped to the descriptor tag `T1w`.
 * Note that if using the \<sequence_name\> specification in the mapping file then this sequence has to always be associated with the same name throughout the study across all sessions and subjects.
 
 If a unique paring between \<sequence_name\> and an HCP descriptor tag is not possible, the sequence can be identified using the unique number (often the order of acquisition) that can be obtained from the `session.txt` file to be assigned a unique user defined sequence descriptor tag:
@@ -159,8 +159,8 @@ In the case of BOLD sequences mapping can become more complicated, as users will
 <sequence_name OR sequence_number> => <user_defined_sequence_descriptor_tag>:[<user_defined_sequence_info>:]
 ```
 
-* `SequenceName_for_BOLD_Rest => bold:rest`-\> the following line specifies that the acquisition sequence called `SequenceName_for_BOLD_Rest` will always be mapped to the sequence descriptor tag `bold:rest` across all sessions where `bold` represents the `<user_defined_sequence_descriptor_tag>` and `rest` represents the optional user defined `<sequence_info>`.
-* You will also want to do the same with the corresponding reference if present: `SequenceName_for_BOLD_Task_SingleBandReference => boldref:task`.
+* `SeriesString_for_BOLD_Rest => bold:rest`-\> the following line specifies that the acquisition sequence called `SeriesString_for_BOLD_Rest` will always be mapped to the sequence descriptor tag `bold:rest` across all sessions where `bold` represents the `<user_defined_sequence_descriptor_tag>` and `rest` represents the optional user defined `<sequence_info>`.
+* You will also want to do the same with the corresponding reference if present: `SeriesString_for_BOLD_Task_SingleBandReference => boldref:task`.
 * The number of the BOLD image should not be provided as it is added automatically. The number can be explicitly specified under certain conditions (see the [section below](#explicitly-assigning-bold-numbers)).
 * For BOLD images the mapping file can handle `SpinEcho` field maps. When running `create_session_info` the `se(<pair number>)` will be added automatically using the following logic:
   * the first spin-echo pair will be assigned number 1,
