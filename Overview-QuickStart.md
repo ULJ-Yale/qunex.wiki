@@ -1,4 +1,4 @@
-# QuNex quick start using a Docker container
+# QuNex quick start using a container
 
 Quick start on deploying the QuNex suite starting from raw data to launching HCP pipelines using a container (Docker or Singularity/Apptainer).
 
