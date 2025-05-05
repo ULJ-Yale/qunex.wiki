@@ -55,6 +55,8 @@ If the pre-trained models do not provide satisfactory results, you have two alte
 
 2. **Train a custom model**. This is useful for larger datasets. First, you create `hand_labels_noise.txt` within `MNINonLinear/Results/<boldname>/<boldname>.ica` directory. This text file should contain a single line, a list of the bad components only, with the format `[1, 4, 99, ... 140]`. Use this subset to train a custom classification model with the `fix` command from FSL FIX as described in [FSL's FIX documentation](https://fsl.fmrib.ox.ac.uk/fsl/docs/#/resting_state/fix). Training on 15-20 ICA decompositions (subjects or sessions) is recommended.
 
+For guidance on manually classifying independent components, we recommend reading the paper by [Griffanti et al. (2017)](https://doi.org/10.1016/j.neuroimage.2016.12.036).
+
 ## Example (manual classification)
 
 1. Run ICA-FIX on the dataset.
