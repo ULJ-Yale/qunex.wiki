@@ -108,9 +108,9 @@ datatypes:
     raw_data:
 ```
 
-#### Scans
+#### `- scan`
 
-For each scan/image the user wishes to QA, they must add a corresponding scan-config in their configuration file with the tag `- scan`. Each scan-config must have the `series_description` parameter, which is used to identify which image (as labeled in the session.txt file) you are attempting to QA.
+For each scan/image the user wishes to QA, they must add a corresponding scan-config in their configuration file with the tag `- scan`. Each scan-config must have the `series_description` parameter, which is used to identify which image (as labeled in the `session.txt` file) you are attempting to QA.
 
 ```yaml
 datatypes:
@@ -137,7 +137,7 @@ Note: this `series_description` field also accepts the user of wildcards, `*`, o
 
 This is all you need to run a basic QA: `run_qa` will simply check each session has scans that explicitly match the `series_description` specified. One possible use-case for a config like this is in mapping file verification for `create_session_info`.
 
-To do more advanced QA, users can add a combination of parameters and sub-parameters. Aside from `series_description`, all are optional, though depending on the data not all are practical.
+To do more advanced QA, users can add a combination of parameters and sub-parameters. Aside from `series_description` all are optional, though depending on the data not all are practical.
 
 Here are all potential parameters that can be specified at the `scan` level:
 
@@ -153,3 +153,48 @@ Here are all potential parameters that can be specified at the `scan` level:
             nii:                --> Contains sub-parameters related to the Nifti file header
                 <sub-params>
 ```
+
+##### `session`
+
+As you are likely familiar by now, the main identifier for scans in the QuNex session hierarchy is the [session.txt file](../Overview-FileSession). The first level of QA, under the `session` key, pertains to the contents of this file.
+
+Here are the potential parameters that can be specified at the `session` level, all of which are optional:
+
+```yaml
+            session:            
+                image_count:    --> Number of expected images
+                image_number:   --> Associated image number
+                scan_index:     --> The scan's index, if multiple images found
+                acquisition:    --> The scan's acquisition number, if split into multiple
+```
+
+The goal for these parameters is to help in the scenario that there are multiple images with the same `series_description`: these allow users to narrow down which images they actually want to QA.
+
+##### `json`
+
+In QuNex (and all modern neuroimaging), raw Nifti image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar json' files.
+
+
+
+```txt
+session: <session_id>
+subject: <subject_id>
+dicom: <path_to_study_folder/sessions/<session_id>/dicom
+raw_data: <path_to_study_folder/sessions/<session_id>/nii
+hcp: <path_to_study_folder/sessions/<session_id>/hcp
+
+11:   Localizer [1/3]              
+12:   Localizer [2/3] 
+13:   Localizer [3/3] 
+21:   T1w_MPR             
+31:   T1w_MPR
+41:   T2w_SPC             
+51:   T2w_SPC         
+61:   SpinEchoFieldMap_AP        
+71:   SpinEchoFieldMap_PA        
+81:   Resting_AP
+91:   Resting_AP_SBRef    
+101:  Resting_PA
+111:  Resting_PA_SBRef
+```
+
