@@ -156,12 +156,12 @@ Here are all potential parameters that can be specified at the `scan` level:
 
 ##### `session`
 
-As you are likely familiar by now, the main identifier for scans in the QuNex session hierarchy is the [session.txt file](../Overview-FileSession). The first level of QA, under the `session` key, pertains to the contents of this file.
+As you are likely familiar by now, the main identifier for scans in the QuNex session hierarchy is the [session.txt file](Overview-FileSession). The first level of QA, under the `session` key, pertains to the contents of this file.
 
 Here are the potential parameters that can be specified at the `session` level, all of which are optional:
 
 ```yaml
-            session:            
+            session:
                 image_count:    --> Number of expected images
                 image_number:   --> Associated image number
                 scan_index:     --> The scan's index, if multiple images found
@@ -174,27 +174,24 @@ The goal for these parameters is to help in the scenario that there are multiple
 
 In QuNex (and all modern neuroimaging), raw Nifti image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar json' files.
 
-
-
-```txt
+``` bash
 session: <session_id>
 subject: <subject_id>
 dicom: <path_to_study_folder/sessions/<session_id>/dicom
 raw_data: <path_to_study_folder/sessions/<session_id>/nii
 hcp: <path_to_study_folder/sessions/<session_id>/hcp
 
-11:   Localizer [1/3]              
-12:   Localizer [2/3] 
-13:   Localizer [3/3] 
-21:   T1w_MPR             
+11:   Localizer [1/3]
+12:   Localizer [2/3]
+13:   Localizer [3/3]
+21:   T1w_MPR
 31:   T1w_MPR
-41:   T2w_SPC             
-51:   T2w_SPC         
-61:   SpinEchoFieldMap_AP        
-71:   SpinEchoFieldMap_PA        
+41:   T2w_SPC
+51:   T2w_SPC
+61:   SpinEchoFieldMap_AP
+71:   SpinEchoFieldMap_PA
 81:   Resting_AP
-91:   Resting_AP_SBRef    
+91:   Resting_AP_SBRef
 101:  Resting_PA
 111:  Resting_PA_SBRef
 ```
-
