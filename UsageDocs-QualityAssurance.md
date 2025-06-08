@@ -161,7 +161,7 @@ As you are likely familiar by now, the main identifier for scans in the QuNex se
 Here are the potential parameters that can be specified at the `session` level, all of which are optional:
 
 ```yaml
-            session:
+            json:
                 image_count:    --> Number of expected images
                 image_number:   --> Associated image number
                 scan_index:     --> The scan's index, if multiple images found
@@ -172,15 +172,39 @@ The goal for these parameters is to help in the scenario that there are multiple
 
 ##### `json`
 
-In QuNex (and all modern neuroimaging), raw Nifti image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar json' files.
+In QuNex (and most modern neuroimaging formats), raw Nifti image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar JSON' files. These are located with their Nifti images in `sessions/<session_id>/nii`.
+
+To allow for in-depth customization, `json` QA allows you to specify **any key, so long as they correspond with an actual value in the sidecar JSON**. The only exception is the key `normalized`, which is an easier way to require image normalization than using the associated key. Below are some examples, **but these are not exhaustive**. We recommend checking the .json files of a pilot subject / similar dataset to find the keys associated with your protocol.
+
+```yaml
+            json:
+                normalized:             --> Whether or not it is a normalized image
+                RepetitionTime:         --> EXAMPLE
+                DwellTime:              --> EXAMPLE
+                PhaseEncodingDirection: --> EXAMPLE
+                EffectiveEchoSpacing:   --> EXAMPLE
+```
+
+**Note: data will be converted to String (text) for actual comparison which may cause issues with mathematical notation**
+
+##### `nii`
+
+Though sidecar JSON files contain a lot of useful information on Nifti files, some data is only available directly in the Nifti image's header. Therefore, `run_qa` is also able to read Nifti images' headers for key-value validation. Similar to JSON QA, this step has no requirements on keys other than that they exist in the data. The only exception is the `data_shape` key, which gives info not available in the header.
+
+**This is more advanced than JSON QA, as Nifti images are not simple text files you can print, you will need to use some other software to read them yourself**. However, there are many options for this.
+
+```yaml
+            nii:
+                data_shape:             --> Data shape of the acquired data, specified as an array
+```
+
+#### `- scan` Example QA
+
+Here we will run an example `raw_data -scan` QA. **Though you can use this as a base, the keys and values must be adjusted according to your data and analysis**.
+
+Below is our `session.txt` file after initial import.
 
 ``` bash
-session: <session_id>
-subject: <subject_id>
-dicom: <path_to_study_folder/sessions/<session_id>/dicom
-raw_data: <path_to_study_folder/sessions/<session_id>/nii
-hcp: <path_to_study_folder/sessions/<session_id>/hcp
-
 11:   Localizer [1/3]
 12:   Localizer [2/3]
 13:   Localizer [3/3]
@@ -195,3 +219,43 @@ hcp: <path_to_study_folder/sessions/<session_id>/hcp
 101:  Resting_PA
 111:  Resting_PA_SBRef
 ```
+
+Let's start with the anatomical data, that being the T1 and T2 structural images. In this example, we have two images for each scan: one being the original image, and the second being _normalized_. As the _normalized_ image is what we'll use in preprocessing, we must ensure that image exists in our QA config. We will also check that the data matrix shape, Repetition Time, Echo Time, and Dwell Time match our defined protocol. Finally, in this dataset we have data from GE and SIEMENS machines which have different protocols. Therefore we will evaluate the device as well to help differentiate required processing.
+ 
+```yaml
+datatypes:
+  raw_data:
+    - scan:
+        series_description: T1w_MPR
+        session:
+          image_number: 31
+        nifti:
+          data_shape: [208, 300, 320]
+        json:
+          RepetitionTime: 2.5
+          EchoTime: 0.00207
+          Manufacturer: "Siemens"
+          DwellTime: 6.5e-06
+          normalized: True
+```
+
+Above, we have only included the normalized image as that's the one we need. However, if you want to QA multiple images that share the same name, you can do so by specifying parameters as a list:
+
+```yaml
+datatypes:
+  raw_data:
+    - scan:
+        series_description: T2w_SPC
+        session:
+          image_number: [41, 51]
+        nifti:
+          data_shape: [[208, 300, 320],[208, 300, 320]
+        json:
+          RepetitionTime: 2.5
+          EchoTime: 0.00207
+          Manufacturer: "Siemens"
+          DwellTime: 6.5e-06
+          normalized: [False, True]
+```
+
+Note: when specifying multiple configs for the same series_description, it will extrapolate values when there is only one value for a key, but multiple for another. For example, above we have specified two values for `normalized`, but only one value for `EchoTime`. It will use the two separate values for `normalized` but the same `EchoTime` value for both images.
