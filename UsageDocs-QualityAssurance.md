@@ -220,11 +220,30 @@ Below is our `session.txt` file after initial import.
 111:  Resting_PA_SBRef
 ```
 
-Let's start with the anatomical data, that being the T1 and T2 structural images. In this example, we have two images for each scan: one being the original image, and the second being _normalized_. As the _normalized_ image is what we'll use in preprocessing, we must ensure that image exists in our QA config. We will also check that the data matrix shape, Repetition Time, Echo Time, and Dwell Time match our defined protocol. Finally, in this dataset we have data from GE and SIEMENS machines which have different protocols. Therefore we will evaluate the device as well to help differentiate required processing.
+And here is our mapping file. A core use-case for `raw_data` is that it can be used to validate HCP image mapping will work correctly, and should be setup with the mapping file in mind.
+
+``` bash
+31                   => T1w
+51                   => T2w
+SpinEchoFieldMap_AP  => SE-FM-AP
+SpinEchoFieldMap_PA  => SE-FM-PA
+Resting_AP           => bold:rest
+Resting_AP_SBRef     => boldref:rest
+Resting_PA           => bold:rest
+Resting_PA_SBRef     => boldref:rest
+```
+
+Let's start with the anatomical data, that being the T1 and T2 structural images. 
+
+You'll notice that we have two images for each scan: the original image and the normalized image. It is somewhat common in many protocols to save both and it serves as good example. In the mapping, we specify the second, _normalized_ image of each pair using the image number from our `session.txt` as this is the one we want to use in preprocessing. Therefore, we must ensure that image exists in our QA config using the `normalized` and `image_number` keys. 
+
+We may also want to ensure the data matches our defined protocol. Therefore, we will also check the data matrix shape, Repetition Time, Echo Time, and Dwell Time. 
+
+Furthermore, in this example dataset we have sessions from both GE and SIEMENS machines, which have different protocols. We should evaluate the device manufacturer as well to help differentiate required processing.
  
 ```yaml
 datatypes:
-  raw_data:
+  raw_data:a
     - scan:
         series_description: T1w_MPR
         session:
@@ -242,8 +261,6 @@ datatypes:
 Above, we have only included the normalized image as that's the one we need. However, if you want to QA multiple images that share the same name, you can do so by specifying parameters as a list:
 
 ```yaml
-datatypes:
-  raw_data:
     - scan:
         series_description: T2w_SPC
         session:
@@ -251,11 +268,10 @@ datatypes:
         nifti:
           data_shape: [[208, 300, 320],[208, 300, 320]
         json:
-          RepetitionTime: 2.5
           EchoTime: 0.00207
-          Manufacturer: "Siemens"
-          DwellTime: 6.5e-06
           normalized: [False, True]
 ```
+
+Here, for the T2 scan, we are now requiring both the original and normalized images.
 
 Note: when specifying multiple configs for the same series_description, it will extrapolate values when there is only one value for a key, but multiple for another. For example, above we have specified two values for `normalized`, but only one value for `EchoTime`. It will use the two separate values for `normalized` but the same `EchoTime` value for both images.
