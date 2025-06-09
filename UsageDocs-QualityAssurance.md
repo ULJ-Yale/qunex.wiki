@@ -233,17 +233,18 @@ Resting_PA           => bold:rest
 Resting_PA_SBRef     => boldref:rest
 ```
 
+
 Let's start with the anatomical data, that being the T1 and T2 structural images. 
 
-You'll notice that we have two images for each scan: the original image and the normalized image. It is somewhat common in many protocols to save both and it serves as good example. In the mapping, we specify the second, _normalized_ image of each pair using the image number from our `session.txt` as this is the one we want to use in preprocessing. Therefore, we must ensure that image exists in our QA config using the `normalized` and `image_number` keys. 
+You'll notice that we have two images for each scan: these are the original image and the normalized image. It is somewhat common in many protocols to save both and it serves as good example. In the mapping, we specify the second, _normalized_, image of each pair using the image number from our `session.txt` as this is the one we want to use in preprocessing. If we were to map both it would attempt to average them which we do not want. Therefore, we must ensure that image exists in our QA config using the `normalized` and `image_number` keys. 
 
 We may also want to ensure the data matches our defined protocol. Therefore, we will also check the data matrix shape, Repetition Time, Echo Time, and Dwell Time. 
 
-Furthermore, in this example dataset we have sessions from both GE and SIEMENS machines, which have different protocols. We should evaluate the device manufacturer as well to help differentiate required processing.
+Furthermore, in this example dataset we have sessions from both GE and Siemens machines which have different protocols. We should evaluate the device manufacturer as well to help differentiate required processing.
  
 ```yaml
 datatypes:
-  raw_data:a
+  raw_data:
     - scan:
         series_description: T1w_MPR
         session:
@@ -272,6 +273,76 @@ Above, we have only included the normalized image as that's the one we need. How
           normalized: [False, True]
 ```
 
-Here, for the T2 scan, we are now requiring both the original and normalized images.
+Here, for the T2 scan, we are now requiring both the original and normalized images. Again, to ensure our mapping is correct we require the normalized image be the second scan using the `image_number` key. Otherwise, as these images are identical, we don't need to differentiate for any of the other parameters. You can either continue to specify values as a list, but keep them the same (like for `data_shape`), or just leave them as one value (like for `EchoTime`). **It will extrapolate single values to multiple scans where possible, but if there is a mismatch for multiple values (eg. you've specified three values for `EchoTime`, but only two for `normalized`) then it will cause an error**.
 
-Note: when specifying multiple configs for the same series_description, it will extrapolate values when there is only one value for a key, but multiple for another. For example, above we have specified two values for `normalized`, but only one value for `EchoTime`. It will use the two separate values for `normalized` but the same `EchoTime` value for both images.
+
+Now let's evaluate the fieldmaps. We want to ensure we have a single SpinEcho for each direction, but as we do not care about the specific image number we will instead use the `image_count` key. 
+
+In addition to our basic parameter validation, we also want to make sure that the direction (AP/PA) actually matches how the scan is labelled using the `PhaseEncodingDirection` key.
+
+```yaml
+    - scan:
+        series_description: SpinEchoFieldMap_AP
+        session:
+          image_count: 1
+        nifti:
+          data_shape: [90, 90, 60]
+        json:
+          RepetitionTime: 6.2
+          EchoTime: 0.06
+          PhaseEncodingDirection: j-
+    
+    - scan:
+        series_description: SpinEchoFieldMap_PA
+        session:
+          image_count: 1
+        nifti:
+          data_shape: [90, 90, 60]
+        json:
+          RepetitionTime: 6.2
+          EchoTime: 0.06
+          PhaseEncodingDirection: j
+```
+
+
+Finally, we have our two resting-state functional images, one AP and one PA, and their reference images.
+
+In this example, we know that some sessions were acquired with _more_ than just two resting Bold images. However, as this will not negatively impact our preprocessing we won't make this a condition for failing QA. Rather, for the sake of showcasing possibilities, we will simply require that sessions have at least one AP bold rest image, and one PA. You can do this by neglecting to specify the `session` subconfig:
+
+```yaml
+    - scan:
+        series_description: Resting_AP
+        nifti:
+          data_shape: [90, 90, 60, 333]
+        json:
+          RepetitionTime: 0.9
+          EchoTime: 0.035
+          PhaseEncodingDirection: j-
+
+    - scan:
+        series_description: Resting_AP_SBRef
+        nifti:
+          data_shape: [90, 90, 60]
+        json:
+          RepetitionTime: 0.9
+          EchoTime: 0.035
+          PhaseEncodingDirection: j-
+
+    - scan:
+        series_description: Resting_PA
+        nifti:
+          data_shape: [90, 90, 60, 333]
+        json:
+          RepetitionTime: 0.9
+          EchoTime: 0.035
+          PhaseEncodingDirection: j
+
+    - scan:
+        series_description: Resting_PA
+        nifti:
+          data_shape: [90, 90, 60]
+        json:
+          RepetitionTime: 0.9
+          EchoTime: 0.035
+          PhaseEncodingDirection: j-
+```
