@@ -346,3 +346,35 @@ In this example, we know that some sessions were acquired with _more_ than just 
           EchoTime: 0.035
           PhaseEncodingDirection: j-
 ```
+
+#### `- other`
+
+In addition to MRI images, `run_qa` allows users to specify almost any file for validation: so long as data is stored as text and not encoded. A common use-case would be validating each MR session has corresponding behavioral task data. **Note, this is an advanced feature, and will require some trial and error to figure out**.
+
+To identify the file, `- other` requires the `file_name` parameter to be specified, containing the local path to a file inside each session's folder. 
+
+```yaml
+datatypes:
+    raw_data:
+        - other:
+            file_name: behavior/pass.txt
+
+        - other:
+            file_name: behavior/mid.csv
+
+        - other:
+            file_name: behavior/nback.yml
+```
+
+With only `file_name` specified, `run_qa` will simply validate if the files exist and move on.
+
+Validating the data inside these files is possible through a combination of parameters, and varies from simple to complex in difficulty. Here is a full list of all possible parameters.
+
+```yaml
+        - other:
+            file_name:          --> Local path of file to validate
+            file_extension:     --> Optional, one of [.json,.yaml,.tsv,.csv,.txt]. If unset, will be sourced from the file_name
+            deliminator:        --> Optional, any String. If unset, will be sourced from the file_extension if it is a deliminated file (eg. .csv), otherwise it will not be set.
+
+
+```
