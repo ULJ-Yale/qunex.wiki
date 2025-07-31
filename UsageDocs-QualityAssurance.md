@@ -33,7 +33,7 @@ Command inputs vary significantly depending on the QA specified, but at the bare
 
 ### Outputs
 
-The `run_qa` command generates four files: two lists containing sessions that have passed failed QA, and two reports (one human-readable and one machine-readable containing the same info). These are generated inside `processing/lists` and `processing/reports` respectively.
+The `run_qa` command generates four files: two lists containing sessions that have passed/failed QA, and two reports (one human-readable and one machine-readable containing the same info). These are generated inside `processing/lists` and `processing/reports` respectively.
 
 #### `processing/lists/QA_pass_{datatype}{tag/config}.list`
 
@@ -368,7 +368,7 @@ datatypes:
 
 With only `file_name` specified, `run_qa` will simply validate if the files exist and move on.
 
-Validating the data inside these files is possible through a combination of parameters, and varies from simple to complex in difficulty. Here is a list of all parameters, most are used to determine which data to extract for validation, with the `values` parameter containing the actual data itself. **Note, only `file_name` is required**, many parameters will be set automatically based off the detected file type but can be changed if desired.
+Validating the data inside these files is possible through a combination of parameters, and varies from simple to complex in difficulty. Here is a list of all parameters. **Note, only `file_name` is required**, many parameters will be set automatically based off the detected file type but can be changed if desired.
 
 ```yaml
         - other:
@@ -382,3 +382,6 @@ Validating the data inside these files is possible through a combination of para
             values:           --> Data values to validate against, specified as key/value pairs. 
 ```
 
+Aside from `values`, most of the above parameters are used to extract which data to validate. Similar to parameters like 'json' in '- scan' validation, `values` allows key-value pairs to be specified below it, with no strict requirements (other than that they exist in the data). However, it is no longer stratified by file type explicitly which makes it more complex. See the below example for practical info on how to fill this field out.
+
+#### `- other` Example QA
