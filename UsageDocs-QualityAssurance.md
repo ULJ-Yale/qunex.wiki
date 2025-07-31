@@ -368,13 +368,17 @@ datatypes:
 
 With only `file_name` specified, `run_qa` will simply validate if the files exist and move on.
 
-Validating the data inside these files is possible through a combination of parameters, and varies from simple to complex in difficulty. Here is a full list of all possible parameters.
+Validating the data inside these files is possible through a combination of parameters, and varies from simple to complex in difficulty. Here is a list of all parameters, most are used to determine which data to extract for validation, with the `values` parameter containing the actual data itself. **Note, only `file_name` is required**, many parameters will be set automatically based off the detected file type but can be changed if desired.
 
 ```yaml
         - other:
-            file_name:          --> Local path of file to validate
-            file_extension:     --> Optional, one of [.json,.yaml,.tsv,.csv,.txt]. If unset, will be sourced from the file_name
-            deliminator:        --> Optional, any String. If unset, will be sourced from the file_extension if it is a deliminated file (eg. .csv), otherwise it will not be set.
-
-
+            file_name:        --> Local path of file to validate
+            file_extension:   --> One of [.json,.yaml,.tsv,.csv,.txt]. If unset, will be sourced from the file_name
+            deliminator:      --> String to use as a deliminator. If unset, will be sourced from the file_extension if it is a deliminated file (eg. .csv), otherwise it will not be set.
+            header:           --> Line index of header/column names. If unset, will be set to the first line, only used if data has a deliminator.
+            data_column:      --> String value of column to validate. If unset, will use all columns, only used if data has a deliminator.
+            index_column:     --> String value of column to use as index. If unset, will use the line index, only use if data has a deliminator.
+            required:         --> Boolean True/False. Whether file is required to exist to pass QA. Default True.
+            values:           --> Data values to validate against, specified as key/value pairs. 
 ```
+
