@@ -385,3 +385,7 @@ Validating the data inside these files is possible through a combination of para
 Aside from `values`, most of the above parameters are used to extract which data to validate. Similar to parameters like 'json' in '- scan' validation, `values` allows key-value pairs to be specified below it, with no strict requirements (other than that they exist in the data). However, it is no longer stratified by file type explicitly which makes it more complex. See the below example for practical info on how to fill this field out.
 
 #### `- other` Example QA
+
+In this example, we will verify sessions have three (fake) task-related files in a subfolder called `behavior`.
+
+The first is a simple text file that lists fo
