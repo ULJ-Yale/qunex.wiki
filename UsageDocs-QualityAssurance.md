@@ -388,7 +388,9 @@ Aside from `values`, most of the above parameters are used to extract which data
 
 In this example, we will verify sessions have three (fake) task-related files in a subfolder called `behavior`.
 
-The first is a simple text file that lists for a series of tasks whether the subject passed enough trials to be considered in the analysis. We want to validate that performance on the MID (line 3) and nBACK (line 6) are sufficient.
+`pass.txt`
+
+The first is a simple text file that lists for a series of tasks whether the subject passed enough trials to be considered in the analysis. We want to validate that performance on the MID (line 3) and nBACK (line 4) were sufficient before we process them.
 
 ```txt
 pass
@@ -400,3 +402,82 @@ pass
 fail
 pass
 ```
+
+As such, we need to ensure that lines 3 and 4 have the String value of 'pass'. Because this data is line-separated with no deliminator, we can parse without any extra parameters.
+
+```yaml
+datatypes:
+    raw_data:
+        - other:
+            file_name: behavior/pass.txt
+            values:
+                2:'pass'
+                3:'pass'
+```
+
+Note: indexing starts at 0, so lines 3 and 4 will have line indices 2 and 3 respectively.
+
+`mid.csv`
+
+The second is a CSV file that lists basic information for each run for that subject. We want to ensure that the fourth run of each block has 40 trials.
+
+```csv
+id,run,pass,interrupted,ntrials
+subj0,block1-run1,True,False,40
+subj0,block1-run2,True,False,39
+subj0,block1-run3,True,True,40
+subj0,block1-run4,True,False,40
+subj0,block2-run1,True,True,38
+subj0,block2-run2,False,False,40
+subj0,block2-run3,True,False,40
+subj0,block2-run4,True,False,40
+```
+
+Because this data is deliminated, we can specify the specific columns we're interested (`ntrials`). Additionally, we can specify `run` as an index column to ensure we validate the correct data, rather than just using the line index.
+
+```yaml
+        - other:
+            file_name: behavior/mid.csv
+            data_column: ntrials
+            index_column: run
+            values:
+                block1-run4:40
+                block2-run4:40
+```
+
+Note: above we _could_ have specified the `file_extension`, `deliminator`, and `header` parameters to match the file like so:
+
+```yaml
+            file_extension: csv
+            deliminator: ,
+            header: 0
+```
+
+However, these are advanced parameters: only needed when it is an mislabeled/unusual/non-standard file. Here, the input is a basic CSV file that has been setup correctly, so the default settings for these parameters will work fine. 
+
+`nback.yml`
+
+Finally, we want to check that the subject passed the first trial of the nBACK task, it wasn't interrupted, and that it had all 50 runs.
+
+```yaml
+nback:
+    trial-1:
+        pass: True
+        interrupted: False
+        nruns: 50
+```
+
+Though this may seem complicated, as it is a YAML file with nested parameters, it is actually the simplest to implement:
+
+
+```yaml
+        - other:
+            file_name: behavior/nback.yml
+            values:
+                trial-1:
+                    pass: True
+                    interrupted: False
+                    nruns: 50
+```
+
+The `values` specification is quite flexible. Though not shown, values (even data and index columns) can be specified as lists as well.
