@@ -481,3 +481,7 @@ Though this may seem complicated, as it is a YAML file with nested parameters, i
 ```
 
 The `values` specification is quite flexible. Though not shown, values (even data and index columns) can be specified as lists as well.
+
+### Config QA (`--datatype=config`)
+
+A utility feature, `config` QA allows users to check their configuration files parse without failing, without trying to run any actual QA on real data. It is recommended, though not required, that users run `config` QA before other datatypes to validate their config.
