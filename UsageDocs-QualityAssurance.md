@@ -388,4 +388,15 @@ Aside from `values`, most of the above parameters are used to extract which data
 
 In this example, we will verify sessions have three (fake) task-related files in a subfolder called `behavior`.
 
-The first is a simple text file that lists fo
+The first is a simple text file that lists for a series of tasks whether the subject passed enough trials to be considered in the analysis. We want to validate that performance on the MID (line 3) and nBACK (line 6) are sufficient.
+
+```txt
+pass
+pass
+pass
+pass
+pass
+pass
+fail
+pass
+```
