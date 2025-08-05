@@ -392,7 +392,7 @@ In this example, we will verify sessions have three (fake) task-related files in
 
 The first is a simple text file that lists for a series of tasks whether the subject passed enough trials to be considered in the analysis. We want to validate that performance on the MID (line 3) and nBACK (line 4) were sufficient before we process them.
 
-```txt
+```
 pass
 pass
 pass
@@ -421,7 +421,7 @@ Note: indexing starts at 0, so lines 3 and 4 will have line indices 2 and 3 resp
 
 The second is a CSV file that lists basic information for each run for that subject. We want to ensure that the fourth run of each block has 40 trials.
 
-```csv
+```
 id,run,pass,interrupted,ntrials
 subj0,block1-run1,True,False,40
 subj0,block1-run2,True,False,39
@@ -447,7 +447,7 @@ Because this data is deliminated, we can specify the specific columns we're inte
 
 Note: above we _could_ have specified the `file_extension`, `deliminator`, and `header` parameters to match the file like so:
 
-```yaml
+```
             file_extension: csv
             deliminator: ,
             header: 0
