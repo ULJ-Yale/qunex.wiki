@@ -19,11 +19,11 @@ qunex run_qa \
     --overwrite=<Overwrite, yes or no>
 ```
 
-This command will run QA on all specified sessions according to a highly-customizable user-created configuration YAML file. Usually, this entails checking specified files exist and that parameters have expected values.
+This command will run QA on all specified sessions according to a highly-customizable user-created configuration YAML file. Usually, this entails checking whether specified files exist and that certain parameters have expected values.
 
-Once complete, `run_qa` will output lists of sessions that have passed and failed the declared QA, as well as reports, both human and machine readable, that detail why and how these sessions failed.
+Once completed, `run_qa` will output lists of sessions that have passed and failed the declared QA, as well as reports, both human and machine readable, that detail why and how these sessions failed.
 
-The QA performed is highly dependent on two flags: `configfile` and `datatype`. The `configfile` flag should point towards a configuration file. The `datatype` flag must be a String referring to the type of data on which you want to run QA. This page will focus primarily on these.
+The QA performed is highly dependent on two flags: `configfile` and `datatype`. The `configfile` flag should point towards a configuration file. The `datatype` flag must be a string referring to the type of data on which you want to run QA. This page will focus primarily on configuring these two parameters.
 
 For more precise info on other flags and actually running the command, see [the command's page](../../api/gmri/run_qa.rst).
 
@@ -52,7 +52,7 @@ The result is that this file can input directly into qunex commands with the `--
 --sessions="QA_pass_raw_data.list"
 ```
 
-The goal is that users can use this list to continue processing, without including problematic sessions or those that would require different processing. These lists files also have other functionality, see more info on list files [here](Overview-FileList).
+The goal is that users can use this list to continue processing, without including problematic sessions or those that would require different processing. These lists files also offer some additinoal functionality, see more info on list files [here](Overview-FileList).
 
 #### `processing/lists/QA_fail_{datatype}{tag/config}.list`
 
@@ -60,15 +60,15 @@ This output file has the same `.list` format as above, but instead contains all 
 
 #### `processing/reports/QA_report{datatype}{tag/config}.txt`
 
-This file will contain a human-readable report of the QA outcomes, particularly for sessions that have failed QA. What exactly is contained within the report is highly dependent on the QA run, but will typically explain why sessions failed QA and what precisely went wrong.
+This file will contain a human-readable report of the QA outcomes, particularly for sessions that have failed the QA. What exactly is contained within the report is highly dependent on the QA run, but will typically explain why sessions failed the QA and what precisely went wrong.
 
 #### `processing/reports/QA_report{datatype}{tag/config}.yml`
 
-This file output has all the same information as the above but in a machine-friendly .yml format. It also contains internal variables that may be useful to those developing pipelines off the outputs of `run_qa.
+This file output has all the same information as the above but in a machine-friendly YAML (either the .yml or .yaml extension) format. It also contains internal variables that may be useful to those developing pipelines off the outputs of `run_qa`.
 
 ## The Configuration file
 
-Because the QA needed varies greatly between datasets, `run_qa` is designed to be highly user-customizable, controlled through a user-created configuration YAML file. If you're unfamiliar with YAML format, see the documentation [here](https://yaml.org/spec/1.2.2/).
+Because the QA requiriements greatly vary across datasets and studies, `run_qa` is designed to be highly user-customizable, controlled through a user-created configuration YAML file. If you're unfamiliar with YAML format, see the documentation [here](https://yaml.org/spec/1.2.2/).
 
 In this file, users can define nested parameter-value pairs and sequences pertaining to your data. Basically, it allows you to tell `run_qa` what things you want to check in your data and what you expect them to be.
 
@@ -99,7 +99,7 @@ Only the below data types are currently supported.
 
 ### Raw Data QA (`--datatype=raw_data`)
 
-Raw Data QA checks whether found scans are in-line with the scan Protocol, defined by the user in the supplied config. Run after `import_<datatype>`, this does various checks to ensure data is valid before processing. The main goal is to identify problematic sessions before you start processing, saving time and resources. It should also prevent users from needing to manually identify missing/misordered scans.
+Raw Data QA checks whether found scans are in-line with the scan protocol, defined by the user in the supplied config. This is usually ran after `import_<datatype>`. When ran it executes various checks to ensure data is valid and consitent with the acquisition protocol before processing. The main goal is to identify problematic sessions before you start processing, saving time and resources. It should also prevent users from needing to manually identify missing/misordered scans.
 
 To specify Raw Data QA in your config, it must be added underneath `datatypes` as `raw_data`:
 
@@ -135,7 +135,7 @@ Note: this `series_description` field also accepts the user of wildcards, `*`, o
             series_description: BOLD1*
 ```
 
-This is all you need to run a basic QA: `run_qa` will simply check each session has scans that explicitly match the `series_description` specified. One possible use-case for a config like this is in mapping file verification for `create_session_info`.
+This is all you need to run a basic QA: `run_qa` will simply check whether each session has scans that explicitly match the `series_description` specified. One possible use-case for a config like this is in mapping file verification for `create_session_info`.
 
 To do more advanced QA, users can add a combination of parameters and sub-parameters. Aside from `series_description` all are optional, though depending on the data not all are practical.
 
@@ -145,12 +145,12 @@ Here are all potential parameters that can be specified at the `scan` level:
         - scan:
             series_description: --> Scan identifier, looks in session.txt
             required:           --> Whether scan must be present for a session to pass QA
-            dicoms:             --> The number of dicoms before Nifti conversion (from import_dicom)
+            dicoms:             --> The number of dicoms before NIfTI conversion (from import_dicom)
             session:            --> Contains sub-parameters related to the session.txt file
                 <sub-params>
             json:               --> Contains sub-parameters related to the sidecar .json file
                 <sub-params>
-            nii:                --> Contains sub-parameters related to the Nifti file header
+            nii:                --> Contains sub-parameters related to the NIfTI file header
                 <sub-params>
 ```
 
@@ -161,7 +161,7 @@ As you are likely familiar by now, the main identifier for scans in the QuNex se
 Here are the potential parameters that can be specified at the `session` level, all of which are optional:
 
 ```yaml
-            json:
+            session:
                 image_count:    --> Number of expected images
                 image_number:   --> Associated image number
                 scan_index:     --> The scan's index, if multiple images found
@@ -172,7 +172,7 @@ The goal for these parameters is to help in the scenario that there are multiple
 
 ##### `json`
 
-In QuNex (and most modern neuroimaging formats), raw Nifti image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar JSON' files. These are located with their Nifti images in `sessions/<session_id>/nii`.
+In QuNex (and most modern neuroimaging formats), raw NIfTI image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar JSON' files. These are located with their Nifti images in `sessions/<session_id>/nii`.
 
 To allow for in-depth customization, `json` QA allows you to specify **any key, so long as they correspond with an actual value in the sidecar JSON**. The only exception is the key `normalized`, which is an easier way to require image normalization than using the associated key. Below are some examples, **but these are not exhaustive**. We recommend checking the .json files of a pilot subject / similar dataset to find the keys associated with your protocol.
 
@@ -189,9 +189,9 @@ To allow for in-depth customization, `json` QA allows you to specify **any key, 
 
 ##### `nii`
 
-Though sidecar JSON files contain a lot of useful information on Nifti files, some data is only available directly in the Nifti image's header. Therefore, `run_qa` is also able to read Nifti images' headers for key-value validation. Similar to JSON QA, this step has no requirements on keys other than that they exist in the data. The only exception is the `data_shape` key, which gives info not available in the header.
+Though sidecar JSON files contain a lot of useful information on Nifti files, some data is only available directly in the Nifti image's header. Therefore, `run_qa` is also able to read NIfTI images' headers for key-value validation. Similar to JSON QA, this step has no requirements on keys other than that they exist in the data. The only exception is the `data_shape` key, which gives info not available in the header.
 
-**This is more advanced than JSON QA, as Nifti images are not simple text files you can print, you will need to use some other software to read them yourself**. However, there are many options for this.
+**This is more advanced than JSON QA, as Nifti images are not simple text files you can print, you will need to use some other software to read them yourself**. However, there are many options for this, for example `fslhd` fromo FSL.
 
 ```yaml
             nii:
@@ -202,7 +202,7 @@ Though sidecar JSON files contain a lot of useful information on Nifti files, so
 
 Here we will run an example `raw_data -scan` QA. **Though you can use this as a base, the keys and values must be adjusted according to your data and analysis**.
 
-Below is our `session.txt` file after initial import.
+Below is our `session.txt` file after initial import (after running `import_dicom` for example).
 
 ``` bash
 11:   Localizer [1/3]
@@ -233,10 +233,9 @@ Resting_PA           => bold:rest
 Resting_PA_SBRef     => boldref:rest
 ```
 
-
 Let's start with the anatomical data, that being the T1 and T2 structural images. 
 
-You'll notice that we have two images for each scan: these are the original image and the normalized image. It is somewhat common in many protocols to save both and it serves as good example. In the mapping, we specify the second, _normalized_, image of each pair using the image number from our `session.txt` as this is the one we want to use in preprocessing. If we were to map both it would attempt to average them which we do not want. Therefore, we must ensure that image exists in our QA config using the `normalized` and `image_number` keys. 
+You'll notice that we have two images for each scan: these are the original image and the normalized image. It is somewhat common in many protocols to save both and it serves as a good example. In the mapping, we specify the second, _normalized_, image of each pair using the image number from our `session.txt` as this is the one we want to use in preprocessing. If we were to map both it would attempt to average them which we do not want. Therefore, we must ensure that image exists in our QA config using the `normalized` and `image_number` keys. 
 
 We may also want to ensure the data matches our defined protocol. Therefore, we will also check the data matrix shape, Repetition Time, Echo Time, and Dwell Time. 
 
@@ -267,14 +266,13 @@ Above, we have only included the normalized image as that's the one we need. How
         session:
           image_number: [41, 51]
         nifti:
-          data_shape: [[208, 300, 320],[208, 300, 320]
+          data_shape: [[208, 300, 320],[208, 300, 320]]
         json:
           EchoTime: 0.00207
           normalized: [False, True]
 ```
 
 Here, for the T2 scan, we are now requiring both the original and normalized images. Again, to ensure our mapping is correct we require the normalized image be the second scan using the `image_number` key. Otherwise, as these images are identical, we don't need to differentiate for any of the other parameters. You can either continue to specify values as a list, but keep them the same (like for `data_shape`), or just leave them as one value (like for `EchoTime`). **It will extrapolate single values to multiple scans where possible, but if there is a mismatch for multiple values (eg. you've specified three values for `EchoTime`, but only two for `normalized`) then it will cause an error**.
-
 
 Now let's evaluate the fieldmaps. We want to ensure we have a single SpinEcho for each direction, but as we do not care about the specific image number we will instead use the `image_count` key. 
 
@@ -303,7 +301,6 @@ In addition to our basic parameter validation, we also want to make sure that th
           EchoTime: 0.06
           PhaseEncodingDirection: j
 ```
-
 
 Finally, we have our two resting-state functional images, one AP and one PA, and their reference images.
 
@@ -349,7 +346,7 @@ In this example, we know that some sessions were acquired with _more_ than just 
 
 #### `- other`
 
-In addition to MRI images, `run_qa` allows users to specify almost any file for validation: so long as data is stored as text and not encoded. A common use-case would be validating each MR session has corresponding behavioral task data. **Note, this is an advanced feature, and will require some trial and error to figure out**.
+In addition to MRI images, `run_qa` allows users to specify almost any file for validation: so long as data is stored as text and not encoded. A common use-case would be validating each MR session has corresponding behavioral task data. **Note, this is an advanced feature, and will probably require some trial and error depending on how things are structured in your study**.
 
 To identify the file, `- other` requires the `file_name` parameter to be specified, containing the local path to a file inside each session's folder. 
 
@@ -368,12 +365,12 @@ datatypes:
 
 With only `file_name` specified, `run_qa` will simply validate if the files exist and move on.
 
-Validating the data inside these files is possible through a combination of parameters, and varies from simple to complex in difficulty. Here is a list of all parameters. **Note, only `file_name` is required**, many parameters will be set automatically based off the detected file type but can be changed if desired.
+Validating the data inside these files is possible through a combination of parameters, and varies in difficulty. Here is a list of all parameters. **Note that, only `file_name` is required**, many parameters will be set automatically based off the detected file type but can be changed if desired.
 
 ```yaml
         - other:
             file_name:        --> Local path of file to validate
-            file_extension:   --> One of [.json,.yaml,.tsv,.csv,.txt]. If unset, will be sourced from the file_name
+            file_extension:   --> One of [.json,.yaml,.yml,.tsv,.csv,.txt]. If unset, will be sourced from the file_name
             deliminator:      --> String to use as a deliminator. If unset, will be sourced from the file_extension if it is a deliminated file (eg. .csv), otherwise it will not be set.
             header:           --> Line index of header/column names. If unset, will be set to the first line, only used if data has a deliminator.
             data_column:      --> String value of column to validate. If unset, will use all columns, only used if data has a deliminator.
@@ -415,7 +412,7 @@ datatypes:
                 3:'pass'
 ```
 
-Note: indexing starts at 0, so lines 3 and 4 will have line indices 2 and 3 respectively.
+**Note: line indexing starts at 0, so lines 3 and 4 will have line indices 2 and 3 respectively**.
 
 `mid.csv`
 
@@ -469,7 +466,6 @@ nback:
 
 Though this may seem complicated, as it is a YAML file with nested parameters, it is actually the simplest to implement:
 
-
 ```yaml
         - other:
             file_name: behavior/nback.yml
@@ -484,4 +480,4 @@ The `values` specification is quite flexible. Though not shown, values (even dat
 
 ### Config QA (`--datatype=config`)
 
-A utility feature, `config` QA allows users to check their configuration files parse without failing, without trying to run any actual QA on real data. It is recommended, though not required, that users run `config` QA before other datatypes to validate their config.
+A utility feature, `config` QA allows users to check their configuration files parse without failing, without trying to run any actual QA on the real data. It is recommended, though not required, that users run `config` QA before other datatypes to validate their config.
