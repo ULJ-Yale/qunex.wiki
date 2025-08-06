@@ -11,11 +11,11 @@ Quality Assurance, QA, is not to be confused with [Quality Control (QC)](UsageDo
 
 ```bash
 qunex run_qa \
-    --datatype=<Type of QA>
-    --sessionsfolder=<QuNex sessions folder>
-    --sessions=<Sessions to QA>
-    --configfile=<QA config file>
-    --tag=<Output identifier>
+    --datatype=<Type of QA> \
+    --sessionsfolder=<QuNex sessions folder> \
+    --sessions=<Sessions to QA> \
+    --configfile=<QA config file> \
+    --tag=<Output identifier> \
     --overwrite=<Overwrite, yes or no>
 ```
 
