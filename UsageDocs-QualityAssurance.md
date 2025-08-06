@@ -1,11 +1,11 @@
 # Quality Assurance in QuNex
 
-Quality Assurance is an important but highly tedious step in running QuNex preprocessing. The [`run_qa`](../../api/gmri/run_qa.rst) command helps ease this process, and supports the following:
+Quality Assurance is an important but highly tedious step in most MRI preprocessing workflows. The [`run_qa`](../../api/gmri/run_qa.rst) command helps ease this process, and supports the following:
 
-* Raw Data QA (`--datatype=raw_data`)
-* Config File QA (`--datatype=config`)
+* Raw Data QA (`--datatype=raw_data`),
+* Config File QA (`--datatype=config`).
 
-Quality Assurance, QA, is not to be confused with [Quality Control](UsageDocs-MultiModalQC), QC, and it's command [`run_qc`](../../api/gmri/run_qc.rst). In short, QA is responsible for processing efficiency and completion, whereas QC is responsible for the results of the processing.
+Quality Assurance, QA, is not to be confused with [Quality Control (QC)](UsageDocs-MultiModalQC), and it's command [`run_qc`](../../api/gmri/run_qc.rst). In short, QA is responsible for evaluating processing efficiency and completion, whereas QC is responsible for evaluating the results of the processing.
 
 ## Using the `run_qa` command
 
