@@ -44,7 +44,7 @@ To use the QuNex Docker container image, execute:
 docker pull qunex/qunex_suite:<VERSION>
 ```
 
-We advise you to use the latest stable container tag. The easiest way to find it is on the releases GitHub page ([https://github.com/ULJ-Yale/qunex/tags](https://github.com/ULJ-Yale/qunex/tags)) or on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes. The latest version when this document was prepared was `1.3.1`, so you would run:
+We advise you to always use the latest stable container tag. The easiest way to find it is on the releases GitHub page ([https://github.com/ULJ-Yale/qunex/tags](https://github.com/ULJ-Yale/qunex/tags)) or on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes. The latest version when this document was prepared was `1.3.1`, so you would run:
 
 ``` bash
 # -- If the latest stable tag is 1.3.1 you would execute
