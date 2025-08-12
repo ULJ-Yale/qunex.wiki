@@ -44,11 +44,11 @@ To use the QuNex Docker container image, execute:
 docker pull qunex/qunex_suite:<VERSION>
 ```
 
-We advise you to use the latest stable container tag. The easiest way to find it is on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes. The latest version when this document was prepared was `1.2.1`, so you would run:
+We advise you to use the latest stable container tag. The easiest way to find it is on the releases GitHub page ([https://github.com/ULJ-Yale/qunex/tags](https://github.com/ULJ-Yale/qunex/tags))= or on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes. The latest version when this document was prepared was `1.2.1`, so you would run:
 
 ``` bash
-# -- If the latest stable tag is 1.2.1 you would execute
-docker pull qunex/qunex_suite:1.2.1
+# -- If the latest stable tag is 1.3.1 you would execute
+docker pull qunex/qunex_suite:1.3.1
 ```
 
 Above instructions will pull the Docker container to your local machine. If you need the Singularity/Apptainer container, you need to download it from our storage:
