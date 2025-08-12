@@ -20,26 +20,45 @@ This page provides the following information:
 * How to schedule QuNex container on a cluster using `qunex_container`
 * How to manage QuNex environment within a container
 
+## Container version
+
+We advise you to always use the latest stable container tag. The easiest way to find it is on the releases GitHub page ([https://github.com/ULJ-Yale/qunex/tags](https://github.com/ULJ-Yale/qunex/tags)) or on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes.
+
 ## Deploying the Docker container
 
-To deploy and use the QuNex Docker container please follow the [QuNex quick start](Overview-QuickStart).
+To deploy and use the QuNex Docker container, you have to download the container image onto your machine:
+
+``` bash
+# -- Pull the latest stable docker image
+docker pull qunex/qunex_suite:<VERSION>
+
+# -- If the latest stable tag is 1.3.1 you would execute
+docker pull qunex/qunex_suite:1.3.1
+```
 
 # Deploying the Singularity/Apptainer container
 
 Many computer environments (e.g. high performance university clusters) do not allow or enable the use of Docker containers due to permission issues. In this case a Singularity/Apptainer container may be used. To use a Singularity/Apptainer container you will need to have a working Singularity/Apptainer environment. Consult official documentation on how to set it up and use it ([Singularity](https://www.sylabs.io/docs/), [Apptainer](https://apptainer.org/)).
 
-To deploy a Singularity/Apptainer container you have two options, you can download a prebuilt container from our [QuNex container repository](https://github.com/ULJ-Yale/qunexcontainer) or you can build the Apptainer image yourself. For both options to work, make sure you have [registered for QuNex](https://qunex.yale.edu/qunex-registration/). The instructions for downloading container images can be found at that page.
+To deploy a Singularity/Apptainer container you have two options, you can download a prebuilt container from our servers or you can build the Apptainer image yourself. For both options to work, make sure you have [registered for QuNex](https://qunex.yale.edu/qunex-registration/). The instructions for downloading container images can be found at that page.
 
-You can download the built Singularity/Apptainer container in two ways. The first option is to click on the `qunex_suite-<tag>.sif` file in the browser, the second option is by cloning the repository. To clone this repository and the Singularity/Apptainer image you need to configure Git Large File Storage (Git LFS), for instructions about how to do this, please consult [https://git-lfs.github.com/](https://git-lfs.github.com/).
+To download the Singularity/Apptainer container from our storage, run:
+
+``` bash
+# -- Pull the latest stable singularity image
+wget --show-progress -O qunex_suite-<VERSION>.sif 'https://jd.mblab.si/qunex/qunex_suite-<VERSION>.sif'
+
+# -- If the latest stable tag is 1.3.1 you would execute
+wget --show-progress -O qunex_suite-1.3.1.sif 'https://jd.mblab.si/qunex/qunex_suite-1.3.1.sif'
+```
+
+When done the  Singularity/Apptainer container image will be in the local file system and the folder's size should be around 20GB.
 
 The second option of deploying a Singularity/Apptainer container is to build it yourself. The instructions for this process are listed below.
 
 ``` bash
-# set the version
-TAG=<stable_container_tag>
-
 # build the image
-apptainer build --docker-login qunex_suite-${TAG}.sif docker://qunex/qunex_suite:${TAG}
+apptainer build --docker-login qunex_suite-<VERSION>.sif docker://qunex/qunex_suite:<VERSION>
 ```
 
 The Singularity/Apptainer build will take some time to run (it can take up to 5 hours), so if you are building on a HPC system you will most likely have to use a compute node instead of a login node with an interactive terminal session. How to do this depends on the HCP system at your institution. If you do not know what to do your system admins at your institution should be able to help you.
