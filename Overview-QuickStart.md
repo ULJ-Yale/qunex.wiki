@@ -63,7 +63,7 @@ When done the  Singularity/Apptainer container image will be in the local file s
 ls -lh
 ```
 
-Once the QuNex Docker (or Singularity/Apptainer) container is downloaded you should download the `qunex_container` script. This script allows executing and scheduling QuNex commands via the previously downloaded container in a user friendly fashion through the [QuNex container](Overview-QuNexDeployment). With `qunex_container` you can execute QuNex commands inside the container selected by the `--container` parameter which points to the container you want to use. To use the script we should add it to the `PATH` variable (you can also copy it into a folder that is already in `PATH`, e.g. `/usr/bin`) and make it executable. So you do not need to add it to the PATH every time you restart your computer, you can also amend you `.profile`:
+Once the QuNex Docker (or Singularity/Apptainer) container is downloaded you should download the `qunex_container` script. This script allows executing and scheduling QuNex commands via the previously downloaded container in a user friendly fashion through the [QuNex container](Overview-QuNexContainer). With `qunex_container` you can execute QuNex commands inside the container selected by the `--container` parameter which points to the container you want to use. To use the script we should add it to the `PATH` variable (you can also copy it into a folder that is already in `PATH`, e.g. `/usr/bin`) and make it executable. So you do not need to add it to the PATH every time you restart your computer, you can also amend you `.profile`:
 
 ``` bash
 # -- Download the script
@@ -360,7 +360,7 @@ qunex_container hcp_fmri_surface \
 
 #### Scheduling of commmands
 
-Just as with `run_recipe` you can schedule any of the above commands through a scheduler on a high performance compute (HPC) system. For example: 
+Just as with `run_recipe` you can schedule any of the above commands through a scheduler on a high performance compute (HPC) system. For example:
 
 ```
 qunex_container hcp_fmri_surface \

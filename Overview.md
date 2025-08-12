@@ -10,7 +10,7 @@ QuNex code is developed in several programming languages (Python, Bash, MATLAB, 
 
 QuNex is available via container; it supports both Docker and Singularity/Apptainer versions. The container contains the entire suite mentioned above (all modules) and also includes all the necessary dependencies. Containerization enables access to a clearly versioned, acceptance tested, self-contained unit that promotes easy deployment on desktops, servers, clusters and in the cloud, as well as processing and analysis replicability.
 
-For details about how to run the containerized version of QuNex, consult [QuNex container deployment](Overview-QuNexDeployment) and [Running commands against a container using the qunex_container](UsageDocs-Running-Containerized-QuNex-with-qunex_container).
+For details about how to run the containerized version of QuNex, consult [QuNex container deployment](Overview-QuNexContainer) and [Running commands against a container using the qunex_container](UsageDocs-Running-Containerized-QuNex-with-qunex_container).
 
 ## Accessing in-line documentation
 
@@ -65,6 +65,6 @@ Overview-FilesFoldersOrganization
 Overview-GeneralUse
 Overview-Logging
 Overview-QuickStart
-Overview-QuNexDeployment
+Overview-QuNexContainer
 Overview-VisualSchematic
 ```
