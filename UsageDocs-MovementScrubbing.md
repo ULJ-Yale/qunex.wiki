@@ -337,7 +337,6 @@ In addition the following *scrubbing specific* parameters define computation of 
                   processing and analysis [0].
 --mov_before  ... How many frames before each frame identified as bad to also exclude from further
                   processing and analysis [0].
---mov_bad     ... Which criteria to use for identification of bad frames [udvarsme].
 ```
 
 **reportng specific options**
