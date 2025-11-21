@@ -123,6 +123,8 @@ If a unique paring between \<sequence_name\> and an HCP descriptor tag is not po
 <sequence_number> => <user_defined_sequence_descriptor_tag>
 ```
 
+* You can also use asterisk patterns to select multiple images with the same mapping line. For example, the mapping rule `rfMRI_*_AP => bold:rest:phenc(AP)` will map all images whose name matches the `rfMRI_*_AP` pattern (e.g., `rfMRI_REST1_AP`, `rfMRI_REST2_AP`, `rfMRI_SLEEP_AP`) to the defined target (`bold1:rest`, `bold2:rest`, `bold3:rest`, with the appropraiate `phenc`).
+
 * `20 => T1w` -\> the following line specifies that the acquisition sequence in the session that is associated with the number `20` will always be mapped to the sequence descriptor tag `T1w` across all sessions.
 
 Sometimes, it is not possible to uniquely map all sequences for a study using just one mapping (For example, some sessions may have an additional `T1w` scan due to scan interruption or poor quality). In these situations, users are encouraged to create multiple mapping files and selectively run `create_session_info` on the appropriate sessions.
