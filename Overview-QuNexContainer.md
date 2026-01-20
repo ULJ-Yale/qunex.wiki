@@ -40,7 +40,7 @@ docker pull qunex/qunex_suite:1.3.1
 
 Many computer environments (e.g. high performance university clusters) do not allow or enable the use of Docker containers due to permission issues. In this case a Singularity/Apptainer container may be used. To use a Singularity/Apptainer container you will need to have a working Singularity/Apptainer environment. Consult official documentation on how to set it up and use it ([Singularity](https://www.sylabs.io/docs/), [Apptainer](https://apptainer.org/)).
 
-To deploy a Singularity/Apptainer container you have two options, you can download a prebuilt container from our servers or you can build the Apptainer image yourself. For both options to work, make sure you have [registered for QuNex](https://qunex.yale.edu/qunex-registration/). The instructions for downloading container images can be found at that page.
+To deploy a Singularity/Apptainer container you have two options, you can download a prebuilt container from our servers or you can build the Apptainer image yourself. For both options to work, make sure you have [registered for QuNex](https://qunex.yale.edu/registration/). The instructions for downloading container images can be found at that page.
 
 To download the Singularity/Apptainer container from our storage, run:
 
