@@ -114,7 +114,10 @@ Below is a detailed list of packages that are currently installed within the QuN
 1. Base System & Utilities
 
 OS: Debian 13 Slim
-System Tools: ca-certificates, bzip2, unzip, gcc, gfortran, make, vim, tmux, openssl, libtool, automake, autoconf, git, git-lfs, jq, cmake, wget, dh-autoreconf, tcsh, units, rsync, bc, curl, time, g++, ninja-build, perl, locales, dc.
+System Tools: ca-certificates, bzip2, unzip, gcc, gfortran, make, vim, tmux,
+openssl, libtool, automake, autoconf, git, git-lfs, jq, cmake, wget,
+dh-autoreconf, tcsh, units, rsync, bc, curl, time, g++, ninja-build, perl,
+locales, dc.
 CUDA: Version 12.3 (includes cuda-libraries, libcu++-dev, freeglut3-dev, libx11-dev, libxmu-dev, libxi-dev, libglu1-mesa-dev, libfreeimage-dev, libglfw3-dev).
 
 ---
@@ -164,7 +167,11 @@ Scientific & Analysis Packages:
 4. R Environment
 
 Base: r-base, r-base-dev (Debian default)
-Packages: oro.nifti, png, matlab, R.matlab, fansi, colorspace, scales, utf8, magrittr, pillar, tibble, glue, ggplot2, filelock, Rcpp, plyr, reshape2, farver, lattice, Matrix, survival, MASS, class, codetools, KernSmooth, mvtnorm, zoo, sandwich, strucchange, TH.data, multcomp, bitops, gtools, gdata, caTools, gplots, kernlab, ROCR, e1071, randomForest, coin, modeltools, party.
+Packages: oro.nifti, png, matlab, R.matlab, fansi, colorspace, scales, utf8,
+magrittr, pillar, tibble, glue, ggplot2, filelock, Rcpp, plyr, reshape2, farver,
+lattice, Matrix, survival, MASS, class, codetools, KernSmooth, mvtnorm, zoo,
+sandwich, strucchange, TH.data, multcomp, bitops, gtools, gdata, caTools
+gplots, kernlab, ROCR, e1071, randomForest, coin, modeltools, party.
 
 ---
 5. MATLAB & Octave
