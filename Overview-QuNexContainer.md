@@ -107,7 +107,7 @@ apptainer exec --bind /path/on/local:/path/in/container qunexcontainer-<qunex_ve
 
 # Installed tools and packages
 
-Below is a detailed list of packages that are currently installed within the QuNex container
+Below is a detailed list of packages that are currently installed within the QuNex container.
 
 ``` bash
 ---
