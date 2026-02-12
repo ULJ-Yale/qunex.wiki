@@ -118,7 +118,9 @@ System Tools: ca-certificates, bzip2, unzip, gcc, gfortran, make, vim, tmux,
 openssl, libtool, automake, autoconf, git, git-lfs, jq, cmake, wget,
 dh-autoreconf, tcsh, units, rsync, bc, curl, time, g++, ninja-build, perl,
 locales, dc.
-CUDA: Version 12.3 (includes cuda-libraries, libcu++-dev, freeglut3-dev, libx11-dev, libxmu-dev, libxi-dev, libglu1-mesa-dev, libfreeimage-dev, libglfw3-dev).
+CUDA: Version 12.3 (includes cuda-libraries, libcu++-dev, freeglut3-dev,
+libx11-dev, libxmu-dev, libxi-dev, libglu1-mesa-dev, libfreeimage-dev,
+libglfw3-dev).
 
 ---
 2. Neuroimaging Software
