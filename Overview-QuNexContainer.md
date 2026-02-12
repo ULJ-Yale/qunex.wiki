@@ -104,3 +104,72 @@ Below is an example command to enter a Singularity/Apptainer container, here the
 ``` bash
 apptainer exec --bind /path/on/local:/path/in/container qunexcontainer-<qunex_version>.sif bash
 ```
+
+# Installed tools and packages
+
+Below is a detailed list of packages that are currently installed within the QuNex container
+
+``` bash
+---
+1. Base System & Utilities
+
+OS: Debian 13 Slim
+System Tools: ca-certificates, bzip2, unzip, gcc, gfortran, make, vim, tmux, openssl, libtool, automake, autoconf, git, git-lfs, jq, cmake, wget, dh-autoreconf, tcsh, units, rsync, bc, curl, time, g++, ninja-build, perl, locales, dc.
+CUDA: Version 12.3 (includes cuda-libraries, libcu++-dev, freeglut3-dev, libx11-dev, libxmu-dev, libxi-dev, libglu1-mesa-dev, libfreeimage-dev, libglfw3-dev).
+
+---
+2. Neuroimaging Software
+
+AFNI: Latest linux_openmp_64 build (includes libpng-1.2.59).
+ANTs: Version 2.5.4.
+dcm2niix: Version v1.0.20250506.
+dicm2nii: Version 2023.02.23.
+FreeSurfer: Version 6.0.0.
+FSL: Version 6.0.7.19.
+Gradunwarp: Version 1.2.2.
+HCP Pipelines: Master branch.
+HCP ASL Pipelines: Master branch.
+MSM (MSM_HOCR_v3): v3.0FSL.
+PALM: Master branch (latest).
+QuNex: Master branch (includes qunex_library and cifti-matlab fork).
+Rapidtide: Version 3.0.11.
+Workbench: Version 2.1.0.
+
+---
+3. Python Environment
+
+Manager: Micromamba (Python 3.12)
+Core: pip, libopenblas
+Scientific & Analysis Packages:
+  - chevron == 0.14.0
+  - cython == 3.0.6
+  - ipykernel == 6.29.0
+  - matplotlib == 3.8.0
+  - nbconvert == 6.5.0
+  - nibabel == 5.2.1
+  - nose == 1.3.7
+  - numpy == 1.26.4
+  - onnxruntime == 1.23.1
+  - pandas == 2.1.4
+  - pydicom == 2.4.4
+  - pymatreader == 0.0.32
+  - pytest == 8.3.4
+  - pyyaml == 6.0.1
+  - scikit-learn == 1.3.1
+  - scipy == 1.16.2 (Note: scipy==1.13.1 is also referenced in gradunwarp install)
+  - sphinx == 5.0.2
+  - xgboost == 2.0.3
+
+---
+4. R Environment
+
+Base: r-base, r-base-dev (Debian default)
+Packages: oro.nifti, png, matlab, R.matlab, fansi, colorspace, scales, utf8, magrittr, pillar, tibble, glue, ggplot2, filelock, Rcpp, plyr, reshape2, farver, lattice, Matrix, survival, MASS, class, codetools, KernSmooth, mvtnorm, zoo, sandwich, strucchange, TH.data, multcomp, bitops, gtools, gdata, caTools, gplots, kernlab, ROCR, e1071, randomForest, coin, modeltools, party.
+
+---
+5. MATLAB & Octave
+
+MATLAB Runtime: R2022b (Update 3).
+Octave: Version 9.4.0-1.
+Octave Packages: oct
+```
