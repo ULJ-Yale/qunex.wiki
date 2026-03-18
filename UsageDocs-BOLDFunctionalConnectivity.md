@@ -5,7 +5,7 @@ QuNex 0.100.0 introduced a set of updated MATLAB functions and corresponding QuN
 - `fc_extract_roi_timeseries`
     Function for extraction of ROI timeseries for further analyses.
 
-- `fc_compute_roi_fc`
+- `fc_compute_roifc`
     Function for computation of ROI-based functional connectivity.
 
 - `fc_compute_seedmaps`
