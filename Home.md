@@ -50,6 +50,16 @@ QuNex overview describes general functionality and specifications.
 
 ---
 
+## [Tutorials](Tutorials)
+
+Tutorials provide end-to-end instucrtions about how to start with a real-world dataset and then fully pre-process or analyze it.
+
+* [HCP minimal preprocessing of HCP style DICOM data](Overview-QuickStart)
+
+* [HCP minimal preprocessing and denoising of HCP unprocessed data](Tutorial-HCP)
+
+---
+
 ## [User guides](UsageDocs)
 
 User guides provides in-depth description of QuNex usage, detailing specific functions, workflows and use cases.
