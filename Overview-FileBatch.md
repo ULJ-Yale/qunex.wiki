@@ -42,6 +42,31 @@ Note that lines starting with `#` are ignored and can be used for comments or to
 
 The header is read by every command you pass the batch file to, not only by the processing commands. Each command picks up the parameters it recognises and ignores the rest, so the header is the right place for anything that holds true for the study as a whole — the image source and target, the TR, the smoothing settings, the log retention. What you type on the command line always takes precedence over what the header says, so a header value is a starting point rather than a commitment. For the full account of which level wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).
 
+### Telling a command not to take what the batch file says
+
+Because the header reaches every command, a parameter name that two commands share is a name they now share a *value* for. Most of these are meant to be shared — `overwrite` is the same instruction whoever reads it. A few are not: `targetfile` is a parameter of `create_batch`, `create_session_info`, `gather_behavior` and `pull_sequence_names`, and those four write four different files. A header stating `targetfile` points all of them at one path.
+
+The first answer is that whatever you type on the command line wins, so stating a value explicitly always works. When you would rather say *"not from there"*, there are two parameters for that, one per level of the batch file:
+
+```bash
+# do not take these from the header
+qunex gather_behavior --batchfile=batch.txt --unset_batch_header_parameters="targetfile"
+
+# do not take these from any session's own entry
+qunex hcp_pre_freesurfer --batchfile=batch.txt --unset_batch_session_parameters="hcp_brainsize"
+```
+
+Each takes a parameter name, a comma separated list of them, an array, or a glob pattern — `hcp_*` unsets every HCP parameter the level states. `all` (or `*`) unsets everything it states. They can be written on the command line and, in a recipe, against a command, for a recipe, or in `global_parameters`.
+
+**Unsetting a level is not removing a parameter.** It takes that one level out of the stack and leaves the rest of it exactly as it was. Unsetting the header, which is the lowest level above the built-in defaults, means the value falls back to the default — and anything set above it, including a session's own entry and your command line, still applies over that. Unsetting a session's own entry, which is the highest level of all, means the value the levels below settled on is left standing rather than being overridden by the session.
+
+Two things to know before using `all`:
+
+* It really is all — including a `_sessionsfolder` in the header, which is often how a command finds the study. Name the parameters you mean, or pass `--sessionsfolder` yourself.
+* The per-session level is only ever applied to processing commands, so `unset_batch_session_parameters` has no effect on the utility, MATLAB and Bash commands.
+
+Every run reports what it did not take, under the parameter table, naming the parameters rather than counting them — which is how you check that a pattern removed what you meant it to.
+
 Please note that if a parameter is specified in the batch file, QuNex will set it to the value specified. This is also the case for parameters that are left empty (e.g. `_event_file         :`). In this case, the `_event_file` parameter is actually being set to an empty string and is being read as such by QuNex. The situation where this would be a misspecification would be, for instance: `_nprocess           :`. In this case the `_nprocess` parameter checks how many concurrent jobs to run. If it is set to an empty string then the QuNex engine cannot set the process number. This behavior is important so that the QuNex engine can interpret all specified parameters based on actual values provided (empty or some value) as opposed to making an assumption that the parameter is absent when in fact it is present with an empty string.
 
 ## Batch file session-level information following the header

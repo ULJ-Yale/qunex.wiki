@@ -65,6 +65,16 @@ Both are accepted against a single command and in a recipe's `parameters` block,
 
 Note that an empty value does **not** unset a parameter. `''` and `None` are values that commands accept — `img_suffix : ""` states the empty string — so removing a parameter has to be said explicitly.
 
+`unset_parameters` is about what the *recipe* hands a step. What a *batch file* hands a command is a separate question with its own two parameters, described in [Batch files](Overview-FileBatch):
+
+| to stop | write | where it can be written |
+|---|---|---|
+| what the recipe hands a step | `unset_parameters`, or `-<name>:` | against a command, or for a recipe |
+| what the batch file's header states | `unset_batch_header_parameters` | the command line, against a command, for a recipe, or globally |
+| what the batch file states for one session | `unset_batch_session_parameters` | the command line, against a command, for a recipe, or globally |
+
+The batch ones are allowed in `global_parameters` where `unset_parameters` is not, and the difference is not an oversight: the recipe cannot sensibly unset what it supplies itself for every command, but "no step of this run takes anything from the header" is a statement about a different file. The batch ones also accept glob patterns and `all`, since a header can state a great many parameters at once.
+
 ### A batch file the recipe itself creates
 
 Recipes commonly state the study's `batchfile` in `global_parameters` and then build that file with `create_batch` partway through. The commands before it cannot be given a file that does not exist yet, and `create_batch` cannot be told to take its sessions from the file it is about to write. QuNex therefore withholds the run wide `batchfile` from every step up to and including the one that writes it, and says so in the log. Those steps select their sessions from the sessions folder, as they must.
