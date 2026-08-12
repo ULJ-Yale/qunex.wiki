@@ -152,10 +152,10 @@ Reporting specific options:
                   excluded from analysis. If set to an empty string, no file is generated
                   [movement_report_post.txt].
 --mov_post    ... The criterium for identification of bad frames that is used when generating a post
-                  scrubbing statistics group report (fd/dvars/dvars/dvarsme/idvars/idvarsme/
+                  scrubbing statistics group report (mov/dvars/dvarsme/idvars/idvarsme/
                   udvars/udvarsme/none) [udvarsme].
 --mov_fidl    ... Whether to create a fidl file snippets with listed bad frames, and what criterium
-                  to use for the definition of bad frames (fd/dvars/dvars/dvarsme/idvars/idvarsme/
+                  to use for the definition of bad frames (mov/dvars/dvarsme/idvars/idvarsme/
                   udvars/udvarsme). Set to none to not generate them [udvarsme].
 --mov_pdf     ... The name of the folder in sessions/QC/movement in which to copy the individuals'
                   movement plots [movement_plots].

@@ -103,7 +103,7 @@ The possible criteria for identification of bad frames are:
 * `dvars` ... image intensity normalized root mean squared error (RMSE) threshold (dvarsmt) is exceeded
 * `dvarsme` ... median normalized RMSE (dvarsmet) threshold is exceeded
 * `idvars` ... both fdt and dvarsmt are exceeded (i for intersection)
-* `uvars` ... either fdt or dvarsmt are exceeded (u for union)
+* `udvars` ... either fdt or dvarsmt are exceeded (u for union)
 * `idvarsme` ... both fdt and dvarsmet are exceeded
 * `udvarsme` ... either fdt or udvarsmet are exceeded
 
@@ -355,10 +355,10 @@ Finally, the following options determine how the results will be reported and sa
                   exluded from analysis. If set to an empty string, no file is generated
                   [movement_report_post.txt].
 --mov_post    ... The criterium for identification of bad frames that is used when generating a post
-                  scrubbing statistics group report (fd/dvars/dvars/dvarsme/idvars/idvarsme/udvars/
+                  scrubbing statistics group report (mov/dvars/dvarsme/idvars/idvarsme/udvars/
                   udvarsme/none) [udvarsme].
 --mov_fidl    ... Whether to create fidl file snippets with listed bad frames, and what criterium to
-                  use for the definition of bad frames (fd/dvars/dvars/dvarsme/idvars/idvarsme/udvars/
+                  use for the definition of bad frames (mov/dvars/dvarsme/idvars/idvarsme/udvars/
                   udvarsme). Set to none to not generate them [udvarsme].
 --mov_pdf     ... The name of the folder in sessions/QC/movement in which to copy the individuals'
                   movement plots [movement_plots].
