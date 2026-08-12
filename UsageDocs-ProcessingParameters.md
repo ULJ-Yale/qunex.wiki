@@ -5,13 +5,28 @@ orphan: true
 
 # On specification of processing parameters
 
-Both HCP Pipelines as well as additional functional processing of images make use of a number of parameters. These parameters can be specified at multiple levels. Specifically, in order of priority, from lower to highest, they can be specified:
+QuNex commands make use of a large number of parameters — the HCP Pipelines, the additional functional processing of images, and the utility commands that prepare and inspect the data all take their own. Rather than requiring every one of them on every call, QuNex lets you state a value once, at whatever level it belongs to, and picks it up from there.
 
-* in the header section of the study batch file
-* in the runlist file
-* as a command line parameter
-* in the session section of the study batch file
-* in the image specification of the session section of the study batch file
+A parameter value can be specified at five levels. In order of priority, from lowest to highest, they are:
+
+* the command's own default value
+* the header section of the study batch file
+* the recipe file, when the command is run as a step of a `run_recipe` call
+* the command line
+* the session section of the study batch file
+* the image specification within the session section of the study batch file
+
+The rule that governs them is simple to state: **each level fills a value in, and never overrides one given at a higher level.** So a parameter you type on the command line is used as you typed it, whatever the batch file says; and a parameter nobody mentions anywhere keeps the command's own default.
+
+Two things are worth knowing before the details.
+
+**These levels apply to every command.** The batch file's header is not read only by the HCP pipelines. Any command you give a `--batchfile` to picks up the parameters it recognises from that file's header, which is what makes the header a good place to record the settings that hold for a whole study. Parameters in the header that a particular command does not take are simply not passed to it.
+
+**Every run tells you what it used.** You do not have to work the precedence out by hand — each run opens by printing the parameters the command is about to be run with and where each value came from. See [What a run reports](#what-a-run-reports) at the end of this page.
+
+## The command's default value
+
+Every parameter has a default, documented in the command's own help (`qunex <command> --help`). This is what is used when nothing else states a value, and it is why you only need to specify the parameters you actually want to change.
 
 ## Header section of the study batch file
 
@@ -116,3 +131,34 @@ The following parameter values would be used:
 * `hcp_seechospacing=0.0006029`
 
     as this information is not provided anywhere else but in the batch.txt header section
+
+## What a run reports
+
+Working the precedence out by hand is rarely necessary, because every run opens by printing the parameters the command is about to be run with, each one next to the level its value came from:
+
+```
+---> Parameters for hcp_pre_freesurfer
+
+     parameter        value                          source
+     ---------------------------------------------------------------
+     batchfile        /study/processing/batch.txt    command line
+     hcp_brainsize    170                            batch file
+     hcp_t2           NONE                           batch file
+     overwrite        False                          default
+```
+
+The `source` column names the level, using the same names as the sections above: `default`, `batch file`, `recipe`, `command line`, and `batch file (session)` for a value the batch file states for one session alone.
+
+Where a session's own section overrides something, that is reported inside the session, so you can see it against the run it applies to:
+
+```
+---> Parameters for hcp_pre_freesurfer on session OP386_baseline
+
+     parameter       value   source
+     ------------------------------------
+     hcp_brainsize   150     batch file (session)
+```
+
+The same table is written into the run's log file and into the command's log, so what a run used is a matter of record rather than something to be reconstructed afterwards.
+
+This is also the quickest way to check a study's setup. Processing commands accept a `--test` flag, which resolves everything and reports what the command *would* do without doing it — so you can read the table, correct the batch file, and only then commit a long pipeline to it.

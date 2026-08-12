@@ -35,6 +35,23 @@ qunex_container hcp_freesurfer \
 
 In the example above some of the parameters are related to the `qunex_container` command (e.g., `--container`) while others are related to the [`hcp_freesurfer`](../../api/gmri/hcp_freesurfer.rst) command (e.g., `--sessions`, `--overwrite`, etc.). QuNex automatically distinguishes these parameters and properly propagates them to relevant commands.
 
+## Specifying sessions
+
+`qunex_container` reads `--batchfile`, `--sessions` and `--filter` twice over, and it is worth knowing why. It reads them first on the outside, to work out how many sessions the run covers and therefore how many jobs to submit and which sessions belong to each. It then passes all three on to the command inside the container unchanged, so that the command makes exactly the same selection you asked for.
+
+They mean the same thing here as everywhere else in QuNex — `--batchfile` names the file, `--sessions` selects within it by id or pattern, and `--filter` selects within it by a `<key>:<value>` criterion:
+
+``` bash
+qunex_container hcp_freesurfer \
+    --batchfile="/myStudy/processing/batch.txt" \
+    --sessions="AP*" \
+    --filter="group:control" \
+    --sessionsfolder="/myStudy/sessions" \
+    --container="/myApptainerContainers/qunexcontainer-latest.sif"
+```
+
+For the full description of the three parameters, see [Running commands over multiple sessions](UsageDocs-RunningMultipleSessions). To see which sessions a selection resolves to before you submit anything, run `qunex list_sessions` with the same parameters.
+
 ## Binding/mapping external folders or setting additional container parameters
 
 You can bind external folders by using the `--bind` parameter of the `qunex_container` script. To bind multiple folders use a comma separated list:

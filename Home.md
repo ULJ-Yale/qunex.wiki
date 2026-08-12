@@ -86,6 +86,8 @@ User guides provides in-depth description of QuNex usage, detailing specific fun
 
 * [Preparing study-level batch file and parameters for QuNex workflows](UsageDocs-GeneratingBatchFiles)
 
+* [On specification of processing parameters](UsageDocs-ProcessingParameters)
+
 ### Running HCP pipelines and performing QC
 
 * [Preparing and running the HCP pipeline](UsageDocs-HCPPreprocessing)

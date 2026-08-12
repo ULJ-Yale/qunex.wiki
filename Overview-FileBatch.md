@@ -40,6 +40,8 @@ The header element of the batch file provides group-level information that will 
 
 Note that lines starting with `#` are ignored and can be used for comments or to remove specific parameters.
 
+The header is read by every command you pass the batch file to, not only by the processing commands. Each command picks up the parameters it recognises and ignores the rest, so the header is the right place for anything that holds true for the study as a whole — the image source and target, the TR, the smoothing settings, the log retention. What you type on the command line always takes precedence over what the header says, so a header value is a starting point rather than a commitment. For the full account of which level wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).
+
 Please note that if a parameter is specified in the batch file, QuNex will set it to the value specified. This is also the case for parameters that are left empty (e.g. `_event_file         :`). In this case, the `_event_file` parameter is actually being set to an empty string and is being read as such by QuNex. The situation where this would be a misspecification would be, for instance: `_nprocess           :`. In this case the `_nprocess` parameter checks how many concurrent jobs to run. If it is set to an empty string then the QuNex engine cannot set the process number. This behavior is important so that the QuNex engine can interpret all specified parameters based on actual values provided (empty or some value) as opposed to making an assumption that the parameter is absent when in fact it is present with an empty string.
 
 ## Batch file session-level information following the header
@@ -107,6 +109,19 @@ As noted, the command also prepends the specific batch header parameters. They n
 
 Note that if a batch file already exists then the parameter file will not be added to the header of the batch unless `--overwrite` parameter is set to `yes`. If `overwrite` is set to `append`, then the parameters will not be changed; however, any sessions that are not yet present in the batch file will be appended at the end of the batch file.
 
-Thrugh the batch file, you can also specify session level parameter values. These will take precedence over the global parameters. In the above example, the `TR` parameters is globally set to 2.5, this value will be used for processing all sessions except for `NK4` where there is a session level `TR` set to 2.0.
+Through the batch file, you can also specify session level parameter values. These take precedence over the global parameters, and over the command line as well — they are the most specific statement about a session that the file can make. In the above example, the `TR` parameter is globally set to 2.5, and this value is used for processing all sessions except for `NK4`, where a session level `TR` is set to 2.0. When a session level value applies, the run reports it in that session's own parameter table, marked `batch file (session)`.
+
+## Using a batch file in a command
+
+A batch file is passed to a command with the `--batchfile` parameter, and the sessions within it can be narrowed with `--sessions` and `--filter`:
+
+``` bash
+qunex hcp_pre_freesurfer \
+    --batchfile="/data/studies/WM3/processing/batch.txt" \
+    --sessionsfolder="/data/studies/WM3/sessions" \
+    --filter="group:control"
+```
+
+For the details of selecting sessions, see [Running commands over multiple sessions](UsageDocs-RunningMultipleSessions).
 
 Please see additional help regarding compiling a batch file on [Running HCP minimal preprocessing pipeline](UsageDocs-HCPPreprocessing) page.

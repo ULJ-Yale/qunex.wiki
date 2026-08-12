@@ -6,40 +6,149 @@ As they are aimed at accomplishing different goals with different toolsets, ther
 
 ## Specifying sessions
 
-We took special care that the user interface would be the same (or as similar as possible) irrespective of the underlying code or specific command. All the commands that can be run over multiple sessions, use the same parameters to specify the sessions to run the command over, specifically `--batchfile` and `--sessions`. Depending on the command, the sessions can—or need to—be specified in different ways. These are:
+We took special care that the user interface would be the same irrespective of the underlying code or the specific command. Three parameters answer the question of which sessions a command is to be run over, and they divide the work between them:
 
-### Batch file
+| Parameter | What it says |
+|---|---|
+| `--batchfile` | the path to the batch file — the file the sessions and the study's parameters are read from |
+| `--sessions` | which of those sessions to act on, given by id or by pattern |
+| `--filter` | which of those sessions to act on, given by a `<key>:<value>` criterion |
 
-Batch file provides a list of all (or a related subset of) the sessions in the study. It includes both detailed information about each session (e.g. paths to the session's data, list of all the images, arbitrary key-value descriptors for each session) as well as study level parameters. For details, see the specification of the [batch file](Overview-FileBatch). For a number of commands, providing the batch file as the value for the `--batchfile` parameter is either a necessary or an optional way to provide information on which sessions to execute the command.
+They mean the same thing for every command that accepts them, whether you call it directly, through a recipe, through a scheduler, or through `qunex_container`.
 
-When batch file is used, there are two additional parameters that can be used to limit the sessions that the command is to be run over:
+### The batch file
 
-* `--filter`
+The batch file provides a list of all — or a related subset of — the sessions in the study. It holds both detailed information about each session (paths to the session's data, the list of all its images, and arbitrary key-value descriptors such as `group` or `gender`) and the study-level parameters that apply to all of them. For details, see the specification of the [batch file](Overview-FileBatch).
 
-  The `--filter` parameter is used to specify what criteria the sessions have to fulfill to be included in the call. It is specified as a list of key-value pairs. Only sessions that satisfy all the listed criteria are included in the call. The key-value pairs that are specified in the `--filter` parameter refer to the arbitrary session specific key-value pairs listed in the batch files. The key-value pairs need to be provided as a pipe separated string, specifically in the following format: `<key>:<value>|<key>:<value>`. An example of filter use is: `--filter="gender:male|rest:ok"`. This example would run the command only on those sessions that have in the batch file the two key-value pairs specified.
+You give it as the value of `--batchfile`:
 
-* `--sessions`
+```bash
+qunex hcp_pre_freesurfer \
+    --batchfile="/data/studies/myStudy/processing/batch.txt" \
+    --sessionsfolder="/data/studies/myStudy/sessions"
+```
 
-  The `--sessions` parameter is used to explicitly state, which session (of those listed in the batch file) the command is to be run over. It is to be provided as a comma or pipe (`|`) separated string of session ids. E.g.: `--sessions="s12,s15,s23,s88,s92"` or `--sessions="ap1|ap2|ap7|ap33|ap61"`
+With no further parameters, the command runs over every session listed in the file.
 
-### Sessions list string
+Note that a batch file is more than a list of sessions. It is also where the study's parameters are stated, and QuNex reads those for every command you give the file to — including commands that act on a single session or on the study as a whole. Passing `--batchfile` is therefore not by itself a request to run over many sessions; it is a request to use that file's information. Which sessions are acted on is decided by the command and by the two parameters below.
 
-Some commands do not depend on the information contained in the batch file or are run even before batch file can be created (e.g. [`create_batch`](../../api/gmri/create_batch.rst) command). For such commands it is either optional or required to provide the sessions to run the command over as an explicit list in the form of a comma or pipe (`|`) separated string. An example is: `--sessions="or265,or319,or337,or365,ct17,ct21,ct33,ct52"`. Some commands support also grep patterns. In this case the following example could be written as `--sessions="or*,ct*"`
+### Selecting sessions by id or pattern
 
-### List file
+The `--sessions` parameter narrows the run to some of the sessions in the batch file. It takes session ids separated by commas, spaces or pipes (`|`) — all three work, so pick whichever reads best:
 
-Similarly to the above case, when the information contained in the batch file is not needed or a batch file does not yet exist, the list of sessions to run the command over can be specified by a list file. In such a case, the command will be run over all the sessions listed in the list file. To learn more about list files, please see the format specification for the [list files](Overview-FileList). An example in this case would be: `--sessions="/mydata/studies/mystudy/processing/pilot.list"`. List files can be easily created using the [`create_list`](../../api/gmri/create_list.rst) command.
+```bash
+--sessions="s12,s15,s23,s88,s92"
+--sessions="ap1|ap2|ap7"
+```
+
+Session ids may also be given as patterns. QuNex matches them the way a shell matches file names:
+
+| Pattern | Matches |
+|---|---|
+| `*` | any number of characters |
+| `?` | exactly one character |
+| `[abc]` | one character out of the set |
+
+So `--sessions="AP*"` selects every session whose id starts with `AP`, and `--sessions="s0?"` selects `s01` through `s09` but not `s010`. Anything that is not one of those three symbols is matched literally, which means `--sessions="S1"` selects the session `S1` and not `S10`.
+
+### Selecting sessions by a criterion
+
+The `--filter` parameter selects sessions by the arbitrary key-value information the batch file records for each of them. It takes `<key>:<value>` pairs, and the values may use the same patterns as `--sessions`:
+
+```bash
+# every session recorded as belonging to the control group
+--filter="group:control"
+
+# either group — pairs joined by | select a session that matches any of them
+--filter="group:control|group:patient"
+
+# both criteria — pairs joined by & select a session that matches all of them
+--filter="group:patient&task:rest"
+```
+
+Use one operator at a time: a filter that mixes `|` and `&` is reported as an error rather than guessed at.
+
+`--sessions` and `--filter` can be combined, in which case a session has to satisfy both. This is useful when you want a criterion applied within a shortlist you have already written down:
+
+```bash
+qunex compute_bold_stats \
+    --batchfile="/data/studies/myStudy/processing/batch.txt" \
+    --sessions="AP*" \
+    --filter="group:control" \
+    --sessionsfolder="/data/studies/myStudy/sessions"
+```
+
+### Checking a selection before you run it
+
+Selections are easy to get subtly wrong, and a long pipeline is an expensive place to find that out. The `list_sessions` command prints the sessions a run would act on, and takes exactly the same three parameters:
+
+```bash
+qunex list_sessions \
+    --batchfile="/data/studies/myStudy/processing/batch.txt" \
+    --sessions="AP*" \
+    --filter="group:control" \
+    --sessionsfolder="/data/studies/myStudy/sessions"
+```
+
+```
+AP1234,AP1236,AP1240
+```
+
+It is worth doing this whenever you write a new filter, and before scheduling anything large.
+
+### Sessions without a batch file
+
+Some commands do their work before a batch file exists — importing data is the obvious case — or simply do not need the information a batch file holds. For those, `--sessions` names the sessions themselves rather than selecting within a file:
+
+```bash
+qunex import_dicom \
+    --sessionsfolder="/data/studies/myStudy/sessions" \
+    --sessions="or265,or319,ct17,ct21"
+```
+
+Patterns work here too, matched against the folders in the sessions folder, so `--sessions="or*,ct*"` picks up every session whose folder name starts with `or` or `ct`.
+
+### List files
+
+When a batch file is not needed or does not yet exist, but you would rather keep a list of sessions in a file than type it out, you can use a list file. Give its path as the value of `--sessions` and the command runs over every session it names:
+
+```bash
+--sessions="/data/studies/myStudy/processing/pilot.list"
+```
+
+To learn more about list files, see the format specification for [list files](Overview-FileList). They are easily created with the [`create_list`](../../api/gmri/create_list.rst) command.
+
+If you give both a batch file and a list file, the list file selects within the batch file, exactly as a comma-separated list of ids would.
+
+## Knowing what a command was given
+
+Every run opens by printing the parameters the command is about to be run with, and where each value came from:
+
+```
+---> Parameters for hcp_pre_freesurfer
+
+     parameter        value                          source
+     ---------------------------------------------------------------
+     batchfile        /study/processing/batch.txt    command line
+     hcp_brainsize    170                            batch file
+     hcp_t2           NONE                           batch file
+     overwrite        False                          default
+```
+
+The same table is written into the run's log, so what a run actually used stays on record rather than having to be reconstructed afterwards. For a full account of where a parameter value can come from and which source wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).
 
 ## The types of commands
 
-How to specify the sessions to run the command over, depends on the type of the command run. In general we can distinguish between the following types of commands:
+How you specify the sessions depends on what kind of work the command does. In general we can distinguish between the following types of commands:
 
-* Utility commands that are designed to be run for the study as a whole and do not involve multiple sessions. An example of such command is [`create_study`](../../api/gmri/create_study.rst). For these commands there is no need nor option to specify the sessions to run the command over.
+* Utility commands that are designed to be run for the study as a whole and do not involve multiple sessions. An example of such a command is [`create_study`](../../api/gmri/create_study.rst). For these commands there is no need nor option to specify the sessions to run the command over.
 
-* Utility commands that enable importing of data from external datasets, e.g. dicom packages from inbox folder ([`import_dicom`](../../api/gmri/import_dicom.rst)) or sessions from a BIDS dataset ([`import_bids`](../../api/gmri/import_bids.rst)). For these commands the list of sessions to run the command over is specified using explicit sessions list with optional use of glob patterns.
+* Utility commands that enable importing of data from external datasets, e.g. dicom packages from an inbox folder ([`import_dicom`](../../api/gmri/import_dicom.rst)) or sessions from a BIDS dataset ([`import_bids`](../../api/gmri/import_bids.rst)). For these commands the sessions are specified using an explicit sessions list, with optional use of patterns.
 
-* Utility commands that support aggregation of session level data. Examples of such commands would be [`create_batch`](../../api/gmri/create_batch.rst) and [`create_list`](../../api/gmri/create_list.rst) commands. These commands can take as `--sessions` parameter existing batch or list files or an explicit sessions list.
+* Utility commands that support aggregation of session level data. Examples are the [`create_batch`](../../api/gmri/create_batch.rst) and [`create_list`](../../api/gmri/create_list.rst) commands. These commands can take an existing batch file through `--batchfile`, or an explicit sessions list or list file through `--sessions`.
 
-* Processing commands that work on data before a batch file can (or needs to) be compiled. Examples of such commands are `sort_dicom`, `dicom2niix`, [`create_session_info`](../../api/gmri/create_session_info.rst), [`setup_hcp`](../../api/gmri/setup_hcp.rst). These commands take variable parameters, specific for the task to be completed, and they were designed to be executed on a single session. To simplify running them over a number of sessions, if a `--sessions` parameter is provided, they will be automatically executed for all the specified sessions. The input to the `--sessions` parameter can be a batch file (if for some reason, it has already been created), a list file, or a sessions list string.
+* Processing commands that work on data before a batch file can — or needs to — be compiled. Examples are `sort_dicom`, `dicom2niix`, [`create_session_info`](../../api/gmri/create_session_info.rst) and [`setup_hcp`](../../api/gmri/setup_hcp.rst). These commands were designed to be executed on a single session, and QuNex runs them over each of the sessions you specify. Use `--batchfile` if one already exists, or name the sessions with `--sessions`.
 
-* Processing and analysis commands that are designed to run over multiple sessions. These commands by design require batch files as a source of both the list of sessions to process as well as specific parameters. They are the commands that run HCP pipelines, compute additional statistics, extract and remove nuisance signal and run GLM analyses. Examples of such commands are [`hcp_pre_freesurfer`](../../api/gmri/hcp_pre_freesurfer.rst), [`hcp_fmri_volume`](../../api/gmri/hcp_fmri_volume.rst), [`hcp_icafix`](../../api/gmri/hcp_icafix.rst), [`hcp_diffusion`](../../api/gmri/hcp_diffusion.rst), [`compute_bold_stats`](../../api/gmri/compute_bold_stats.rst), [`extract_nuisance_signal`](../../api/gmri/extract_nuisance_signal.rst), [`preprocess_bold`](../../api/gmri/preprocess_bold.rst), and others. For these commands the relevant batch file has to be provided as an input to `--sessions` parameter.
+* Processing and analysis commands that are designed to run over multiple sessions. These commands require a batch file as the source of both the list of sessions and the study's parameters. They are the commands that run HCP pipelines, compute additional statistics, extract and remove nuisance signal, and run GLM analyses. Examples are [`hcp_pre_freesurfer`](../../api/gmri/hcp_pre_freesurfer.rst), [`hcp_fmri_volume`](../../api/gmri/hcp_fmri_volume.rst), [`hcp_icafix`](../../api/gmri/hcp_icafix.rst), [`hcp_diffusion`](../../api/gmri/hcp_diffusion.rst), [`compute_bold_stats`](../../api/gmri/compute_bold_stats.rst), [`extract_nuisance_signal`](../../api/gmri/extract_nuisance_signal.rst) and [`preprocess_bold`](../../api/gmri/preprocess_bold.rst). For these commands the batch file is provided through `--batchfile`.
+
+Whichever type you are running, `--sessions` and `--filter` narrow the set in the same way, and running the command over several sessions at once — locally or through a scheduler — is described in [Parallel execution and scheduling of QuNex commands](UsageDocs-Scheduling).
