@@ -127,12 +127,12 @@ Every run opens by printing the parameters the command is about to be run with, 
 ```
 ---> Parameters for hcp_pre_freesurfer
 
-     parameter        value                          source
+     parameter        source         value
      ---------------------------------------------------------------
-     batchfile        /study/processing/batch.txt    command line
-     hcp_brainsize    170                            batch file
-     hcp_t2           NONE                           batch file
-     overwrite        False                          default
+     batchfile        command line   /study/processing/batch.txt
+     hcp_brainsize    batch file     170
+     hcp_t2           batch file     NONE
+     overwrite        default        False
 ```
 
 The same table is written into the run's log, so what a run actually used stays on record rather than having to be reconstructed afterwards. For a full account of where a parameter value can come from and which source wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).

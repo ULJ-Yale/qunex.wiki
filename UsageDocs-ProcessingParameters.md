@@ -139,12 +139,12 @@ Working the precedence out by hand is rarely necessary, because every run opens 
 ```
 ---> Parameters for hcp_pre_freesurfer
 
-     parameter        value                          source
+     parameter        source         value
      ---------------------------------------------------------------
-     batchfile        /study/processing/batch.txt    command line
-     hcp_brainsize    170                            batch file
-     hcp_t2           NONE                           batch file
-     overwrite        False                          default
+     batchfile        command line   /study/processing/batch.txt
+     hcp_brainsize    batch file     170
+     hcp_t2           batch file     NONE
+     overwrite        default        False
 ```
 
 The `source` column names the level, using the same names as the sections above: `default`, `batch file`, `recipe`, `command line`, and `batch file (session)` for a value the batch file states for one session alone.
@@ -154,9 +154,9 @@ Where a session's own section overrides something, that is reported inside the s
 ```
 ---> Parameters for hcp_pre_freesurfer on session OP386_baseline
 
-     parameter       value   source
-     ------------------------------------
-     hcp_brainsize   150     batch file (session)
+     parameter       source                 value
+     --------------------------------------------------
+     hcp_brainsize   batch file (session)   150
 ```
 
 The same table is written into the run's log file and into the command's log, so what a run used is a matter of record rather than something to be reconstructed afterwards.

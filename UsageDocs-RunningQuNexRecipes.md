@@ -41,6 +41,40 @@ The `recipes` block is used for defining recipe that chain/link QuNex commands t
 
 Parameter values can also specified in the command call itself (`qunex run_recipe`) have the highest priority and will override all parameter values set inside the recipe file.
 
+### Parameters a step is not to inherit
+
+A parameter stated for the whole run is passed to every command that accepts it. When a step must not have one, say so. This is the reliable way to express it, and the recommended one — a recipe that states what its steps do not inherit reads correctly to the next person and does not depend on QuNex working anything out.
+
+There are two ways to write it, and they mean the same thing. Use `unset_parameters`, which takes a parameter name, a comma separated list of them, or an array:
+
+```
+- create_session_info:
+    mapping          : /data/specs/hcp_mapping.txt
+    unset_parameters : batchfile
+```
+
+or write the name itself with a leading `-` and no value, which keeps it on the parameter's own line:
+
+```
+- create_session_info:
+    mapping    : /data/specs/hcp_mapping.txt
+    -batchfile :
+```
+
+Both are accepted against a single command and in a recipe's `parameters` block, where they apply to every command of that recipe. Neither is allowed in `global_parameters`: a parameter unset for every command of the run is one you need not write at all, and QuNex will tell you so rather than ignore it.
+
+Note that an empty value does **not** unset a parameter. `''` and `None` are values that commands accept — `img_suffix : ""` states the empty string — so removing a parameter has to be said explicitly.
+
+### A batch file the recipe itself creates
+
+Recipes commonly state the study's `batchfile` in `global_parameters` and then build that file with `create_batch` partway through. The commands before it cannot be given a file that does not exist yet, and `create_batch` cannot be told to take its sessions from the file it is about to write. QuNex therefore withholds the run wide `batchfile` from every step up to and including the one that writes it, and says so in the log. Those steps select their sessions from the sessions folder, as they must.
+
+This is a safety net, not a substitute for saying what you mean. Three things follow from it:
+
+- If the batch file **already exists** and the recipe rebuilds it, it is still withheld — so that running a recipe a second time does what running it the first time did — and a warning says so. If one of the earlier commands is meant to read the file that is there, state `batchfile` against that command. If none of them is, `unset_parameters: batchfile` says so and the warning stops.
+- If **nothing creates the file** and it does not exist, the recipe does not start, and the error names the commands that would have been given it. This is the case of a recipe file whose batch file is built by a different recipe: state the exclusion in the recipe that runs first, and it is then correct however it is invoked.
+- If your recipe's commands all resolve their sessions from the sessions folder, none of this applies — nothing takes a batch file, so nothing is withheld or refused.
+
 You can use the `script` keyword to invoke execution of custom bash scripts in the recipe. The script can be execute at the beginning, between QuNex commands or at the end of a recipe. Meaning that you can seamlessly intertwine your own analyses and processing in-between QuNex commands. The only thing you need to provide is the path to the script. Currently, only python and bash scripts are supported.
 
 ### Example
