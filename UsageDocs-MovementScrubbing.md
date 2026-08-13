@@ -34,7 +34,7 @@ To choose the most appropriate threshold and have a feel for your data, it is pr
 
 Once the frames are identified the software for running the relevant analyses needs to be informed about which frames to ignore. The tools provide two venues for specifying which frames to remove or ignore in analyses. The first option is to record the relevant frames in standard .fidl file format. This option creates a `.fidl` file in which each line records the beginning of contiguous frames to be ignored and the number of frames to be ignored as a negative value. This is the format that fidl as well as QuNex scripts that work with event-related data will accept. To use the information specified in such generated `.fidl` files, they first need to be combined appropriately with existing `.fidl` files. This is also accomplished with the use of QuNex tools and existing [.conc](Overview-FileConc) and [.fidl](Overview-FileFidl) files.
 
-The second option in specifying the frames to be ignored is to generate a `scrub.txt` file. This is a regular plaintext file in which each frame is marked either with 0 (do not ignore) or 1 (ignore). The information is provided in separate columns for each of the discussed criteria (frame displacement, dvars and dvarsme) as well as their intersection (a frame is considered bad if both criteria are met) or union (a frame is considered bad if either of the criteria is reached).
+The second option in specifying the frames to be ignored is the `.scrub` file that `compute_bold_stats` writes beside each BOLD run, as `bold[N].scrub`. This is a regular plaintext table in which each frame is marked either with 0 (do not ignore) or 1 (ignore). There is a separate column for each of the discussed criteria (`mov` for frame displacement, `dvars` and `dvarsme`) as well as for their intersection (`idvars`, `idvarsme` — a frame is considered bad if both criteria are met) and their union (`udvars`, `udvarsme` — a frame is considered bad if either of the criteria is reached). A final `use` column marks the frames to keep under the criterion the run was scrubbed with. These column names are exactly the values that `--mov_bad`, `--mov_post` and `--mov_fidl` take.
 
 In the following sections tools for performing each of the listed steps will be presented in more detail. First, the two methods used to compute the statistics and scrubbing will be presented, followed by the functions and commands that use them to process image files in bulk.
 
@@ -197,14 +197,18 @@ When running the command, the following *general* processing parameters are
 taken into account:
 
 ```
---batchfile       ... The batch.txt file with all the sessions information [batch.txt].
---studyfolder     ... The path to the study/sessions folder, where the imaging data is supposed to go [.].
---parsessions     ... How many sessions to run in parallel [1].
---overwrite       ... Whether to overwrite existing data (yes) or not (no) [no].
---bold_preprocess ... Which BOLD images (as they are specified in the batch.txt file) to copy over.
-                      It can be a single type (e.g. 'task'), a pipe separated list (e.g.
-                      'WM|Control|rest') or 'all' to work on all [rest].
---boldname        ... The default name of the bold files in the images folder [bold].
+--batchfile      ... The batch.txt file with all the sessions information.
+--sessionsfolder ... The path to the study/sessions folder, where the imaging data is supposed to
+                     go [.].
+--parsessions    ... How many sessions to run in parallel [1].
+--parelements    ... How many elements (e.g. bolds) to run in parallel [1].
+--overwrite      ... Whether to overwrite existing data (yes) or not (no). Note that previous data
+                     is deleted before the run, so in the case of a failed command run, previous
+                     results are lost [no].
+--bolds          ... Which BOLD images (as they are specified in the batch.txt file) to work on.
+                     It can be a single type (e.g. 'task'), a pipe separated list (e.g.
+                     'WM|Control|rest') or 'all' to work on all [rest].
+--boldname       ... The default name of the bold files in the images folder [bold].
 ```
 
 **specific parameters**
@@ -232,9 +236,9 @@ Using the defaults:
 ``` bash
 qunex compute_bold_stats \
     --batchfile="<path to batch file>" \
-    --studyfolder="<path to study sessions folder>" \
+    --sessionsfolder="<path to study sessions folder>" \
     --overwrite="<whether to overwrite existing files (yes) or not (no)>" \
-    --bold_preprocess="<which BOLD files to process, e.g. 'all' or 'rest'>"
+    --bolds="<which BOLD files to process, e.g. 'all' or 'rest'>"
 
 ```
 
@@ -243,9 +247,9 @@ Specifying additional parameters for identification of bad frames:
 ``` bash
 qunex compute_bold_stats \
     --batchfile="<path to batch file>" \
-    --studyfolder="<path to study sessions folder>" \
+    --sessionsfolder="<path to study sessions folder>" \
     --overwrite="<whether to overwrite existing files (yes) or not (no)>" \
-    --bold_preprocess="<which BOLD files to process, e.g. 'all' or 'rest'>" \
+    --bolds="<which BOLD files to process, e.g. 'all' or 'rest'>" \
     --mov_fd="0.9" \
     --mov_dvarsme="1.6" \
     --mov_before="1" \
@@ -257,56 +261,32 @@ The breakdown of the parameters is as follows:
 * `mov_fd="0.9"` ... sets frame displacement threshold to 0.9
 * `mov_dvarsme="1.6"` ... sets dvarsme threshold to 1.6
 * `mov_before="1"` ... exclude also one frame before identified bad ones
-* `mov_after="2"` ... exclude also one frame after identified bad ones
-
-### g_BoldMovement R script
-
-`g_BoldMovement.R` is a R script that works on `.bstat` files and generates `.scrub` and `._scrub.fidl` files to be used in further preprocessing, as well as graphical representation of the statistics and resulting scrubbing. To create graphs the script depends on ggplot2 library that should be installed on the local R installation.
-
-The simplest way to run the script is to execute `g_BoldMovement` from the command line. In this case the script will run on the .dat and .bstat files that it finds in the folder in which it was ran, with the default values and settings. For more advanced use, a number of parameters and options can be listed when running the script. The general format for specifying parameters is:
-
-```g_BoldMovement.R --args -option=value -option=value -option=value```
-
-The available options and parameters, and their default values (in brackets) are:
-
-* `folder` or `f` — the folder in which to look for .dat and .bstat files [current working folder]
-* `mreport` or `mr` — the file to add movement report to [none]
-* `sreport` or `sr` — the file to add scrubbing report to [none]
-* `subject` or `s` — the subject id to use in plots and reports [none]
-* `dvars` or `d` — the threshold to use for dvars based rejection [3]
-* `dvarsme` or `e` — the threshold to use for dvarsme based rejection [1.5]
-* `movement` or `m` — the threshold to use for frame-to-frame movement rejection [0.5]
-* `radius` or `rd` — radius (in mm) from center of head to cortex to estimate rotation based movement [50]
-* `tr` — TR to be used when generating _scrub.fidl files [2.5]
-* `scrub` — whether to output scrub file (yes) or not (no) [no]
-* `fidl` — whether to output and what to base _scrub.fidl files on, possible values are:
-  * `fd` — use frame-to-frame displacement only
-  * `dvars` — use dvars only
-  * `dvarsme` — use dvarsme only
-  * `u` — use union of frame-to-frame displacement and dvars
-  * `ume` — use union of frame-to-frame displacement and dvarsme
-  * `i` — use intersection of frame-to-frame displacement and dvars
-  * `ime` — use intersection of frame-to-frame displacement and dvarsme
-  * `none` — do not output a _scrub.fidl file [the default]
-* `plot` — whether to create plots (yes) or not (no) [no]
-
-The following example:
-
-```g_BoldMovement.R --args -f=/data/study1/s01/movement -mr=/data/study1/mov_report.txt -tr=3 -fidl=ume -plot=yes```
-
-would look for data in folder `/data/study1/s01/movement`, identify bad frames as those in which either the frame-to-frame displacement or dvarsme exceeded the default threshold, save the to-be-ignored frames for each processed run in file ending with `_scrub.fidl`, and also create and save graphical reports. A short overview of movement parameters across all frames for each BOLD run will be appended to file `/data/study1/mov_report.txt`.
-
-When specified, three graphical report files are saved:
-
-* `mov-cor-report.pdf` contains plots of 6 movement corrections for each run separately,
-* `move-dvars-report.pdf` contains plots of frame-to-frame displacement, dvars and to-be-ignored
-  frames based on them for each run separately,
-* `move-dvarsme-report.pdf` contains plots of frame-to-frame displacement, dvarsme and to-be-ignored
-  frames based on them for each run separately.
+* `mov_after="2"` ... exclude also two frames after identified bad ones
 
 ### QuNex create_stats_report
 
-To ease running g_BoldMovement, QuNex provides [`create_stats_report`](../../api/gmri/create_stats_report.rst) command that runs `g_BoldMovement` on all the specified sessions and BOLD images in the study. Additionally, the command will ease generation of group report files providing an easy way to review group level statistics related to movement scrubbing. The same as `compute_bold_stats` commands, `create_stats_report` accepts both general and specific parameters. For detailed information, run `qunex create_stats_report --help`. In brief, this is a list of key parameters.
+Once `compute_bold_stats` has written the statistics and the scrubbing flags, [`create_stats_report`](../../api/gmri/create_stats_report.rst) turns them into something you can read: per-session plots and fidl snippets, and group level reports that let you review movement and scrubbing across the whole study at once.
+
+It computes no scrubbing of its own. Which frames are bad was decided by `img_compute_scrub` and written into the `.scrub` file, and this command reads that file back — so `--mov_post` and `--mov_fidl` name a **column** of it, and nothing else. The work is done in Python, in process, and the figures are drawn with matplotlib.
+
+For each session, into `images/functional/movement`:
+
+* `bold<nifti_tail>_<mov_plot>_cor.pdf` — the six movement correction parameters, one panel per BOLD run.
+* `bold<nifti_tail>_<mov_plot>_dvars.pdf` — frame displacement and dvars, with the frames identified as bad marked.
+* `bold<nifti_tail>_<mov_plot>_dvarsme.pdf` — the same for frame displacement and dvarsme.
+* `bold[N]<nifti_tail>_scrub.fidl` — a fidl snippet listing the frames to exclude from analysis.
+
+The plots are also copied into `sessions/QC/movement/<mov_pdf>/`, in a `cor`, `dvars` and `dvarsme` subfolder each, so that the whole study's figures can be flipped through in one place.
+
+For the study as a whole, into `sessions/QC/movement`:
+
+* `<mov_mreport>` — for every session and BOLD run, eight rows describing the six movement parameters. Three describe the movement itself — `mean`, `sd` and `span` (maximum minus minimum) — and four describe the frame-to-frame change: `max`, `md` (mean absolute), `med` (median absolute) and `md2_max`. The eighth row, `frame_dspl`, describes framewise displacement and carries four values rather than six: its mean, median, maximum and standard deviation.
+* `<mov_preport>` — the same statistics with the bad frames excluded, so you can see what scrubbing bought you.
+* `<mov_sreport>` — for every session and BOLD run, how many frames and what percentage each of the seven criteria rejects. This is the table to consult when choosing which criterion to scrub by, because it shows all of them side by side.
+
+Session statistics are appended to the group files as they are computed, so run the command with `--parsessions=1` to keep those files in a sensible order.
+
+For detailed information, run `qunex create_stats_report --help`. In brief, this is a list of key parameters.
 
 **general parameters**
 
@@ -314,14 +294,20 @@ When running the command, the following *general* processing parameters are
 taken into account:
 
 ```
---batchfile       ... The batch.txt file with all the session information [batch.txt].
---studyfolder     ... The path to the study/sessions folder, where the imaging data is supposed to go [.].
---parsessions     ... How many sessions to run in parallel [1].
---overwrite       ... Whether to overwrite existing data (yes) or not (no) [no].
---bold_preprocess ... Which BOLD images (as they are specified in the batch.txt file) to copy over.
-                      It can be a single type (e.g. 'task'), a pipe separated list (e.g.
-                      'WM|Control|rest') or 'all' to work on all [rest].
---boldname        ... The default name of the bold files in the images folder [bold].
+--batchfile      ... The batch.txt file with all the session information.
+--sessionsfolder ... The path to the study/sessions folder, where the imaging data is supposed to
+                     go [.].
+--parsessions    ... How many sessions to run in parallel. Keep at 1 so that the group reports are
+                     appended in order [1].
+--overwrite      ... Whether to overwrite existing data (yes) or not (no) [no].
+--bolds          ... Which BOLD images (as they are specified in the batch.txt file) to report on.
+                     It can be a single type (e.g. 'task'), a pipe separated list (e.g.
+                     'WM|Control|rest') or 'all' to work on all [rest].
+--boldname       ... The default name of the bold files in the images folder [bold].
+--nifti_tail     ... The tail of NIfTI volume images to use, which selects the .bstats and .scrub
+                     files the report is built from [].
+--bold_variant   ... Optional variant of bold preprocessing, if the BOLD images live in
+                     images/functional<bold_variant> [].
 ```
 
 **scrubbing specific options**
@@ -339,13 +325,13 @@ In addition the following *scrubbing specific* parameters define computation of 
                   processing and analysis [0].
 ```
 
-**reportng specific options**
+**reporting specific options**
 
 Finally, the following options determine how the results will be reported and saved:
 
 ```
---TR          ... TR of the BOLD files [2.5].
---mov_pref    ... The prefix to be used for the group reports [].
+--tr          ... TR of the BOLD files, used when writing the fidl snippets [2.5].
+--mov_pref    ... The prefix to be used for the figure plot files [].
 --mov_plot    ... The base name of the plot files. If set to empty no plots are generated [mov_report].
 --mov_mreport ... The name of the group movement report file. If set to an empty string, no file is
                   generated [movement_report.txt].
@@ -373,8 +359,8 @@ qunex create_stats_report \
     --batchfile="<path to batch file>" \
     --sessionsfolder="<path to study sessions folder>" \
     --overwrite="<whether to overwrite existing reports and files (yes) or no (no)>" \
-    --bold_preprocess="<which BOLD files to process, e.g. 'all' or 'rest'>" \
-    --parsessions="<how many sessions to run in parallel, e.g. 1>"
+    --bolds="<which BOLD files to process, e.g. 'all' or 'rest'>" \
+    --parsessions="1"
 ```
 
 ## Reviewing scrubbing across the whole study
