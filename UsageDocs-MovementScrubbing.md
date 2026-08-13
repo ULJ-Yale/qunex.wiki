@@ -377,6 +377,10 @@ qunex create_stats_report \
     --parsessions="<how many sessions to run in parallel, e.g. 1>"
 ```
 
+## Reviewing scrubbing across the whole study
+
+The commands above report on one session at a time. To see the scrubbing of every session and run in the study together — how many frames each run lost, how that compares with the rest of your sample, and which runs are worth a closer look — use [`run_qc_summary`](UsageDocs-StudyQCSummary). It reads the same `.bstats` and `.scrub` files described here, so the frames it reports are the frames your preprocessing excluded, and it plots the per-frame traces in an interactive report.
+
 ## Additional supporting functions
 
 QuNex also provides additional supporting functions.

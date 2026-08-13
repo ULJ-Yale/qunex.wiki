@@ -80,4 +80,5 @@ UsageDocs-RunningMultipleSessions
 UsageDocs-RunningPreprocessHCP
 UsageDocs-RunningQuNexRecipes
 UsageDocs-Scheduling
+UsageDocs-StudyQCSummary
 ```

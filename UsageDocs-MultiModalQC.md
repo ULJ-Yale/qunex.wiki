@@ -15,6 +15,10 @@ The [`run_qc`](../../api/gmri/run_qc.rst) command provides the following types o
 
 Refer to the *Notes* and *Examples* sections of the [command's online documentation](../../api/gmri/run_qc.rst) to find information describing each QC command and how to execute it.
 
+## Summarising quality control across a whole study
+
+`run_qc` reports on one session at a time. To see the study as a whole — how much movement is typical, which sessions stand out from the rest of your own sample, and which of them have not been through a processing stage at all — use [`run_qc_summary`](UsageDocs-StudyQCSummary). It reads the quality control information the pipelines have already written for every session and compiles it into study level tables and an interactive report.
+
 ## Motion scrubbing and BOLD 'grayplots' QC
 
 The [`general_plot_bold_timeseries`](../../api/gmri/general_plot_bold_timeseries.rst) command is used to create a plot of BOLD time series for quality control inspection. Specifically, it allows plotting of BOLD statistics as well as a "watershed" type plots, where intensities of voxels over time are plotted as shades of gray. The command can plot a configurable number of elements from multiple BOLD images, which allows visual inspection of preprocessing effects.

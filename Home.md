@@ -94,6 +94,8 @@ User guides provides in-depth description of QuNex usage, detailing specific fun
 
 * [Running quality control (QC) across modalities](UsageDocs-MultiModalQC)
 
+* [Study level quality control summary](UsageDocs-StudyQCSummary)
+
 * [Running quality assurance (QA)](UsageDocs-QualityAssurance)
 
 ### BOLD preprocessing & analyses
