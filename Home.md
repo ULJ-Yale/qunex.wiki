@@ -74,6 +74,8 @@ User guides provides in-depth description of QuNex usage, detailing specific fun
 
 * [Parallel execution and Scheduling of QuNex commands](UsageDocs-Scheduling)
 
+* [Using QuNex extensions](UsageDocs-QuNex-extensions)
+
 ### Onboarding data into QuNex
 
 * [De-identifying DICOM files](UsageDocs-DICOMDeidentification)
