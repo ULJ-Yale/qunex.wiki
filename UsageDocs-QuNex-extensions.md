@@ -84,17 +84,41 @@ extension offers, which it reads from a listing inside the extension folder call
 if the extension has been updated, one command builds it:
 
 ```bash
-qunex build_qx_registry --build_core=no
+# build the command listing of the extension called qx_example
+qunex build_qx_extensions --extensions=example
 ```
 
-`--build_core=no` tells QuNex to build the extensions and leave the installation's own
-command list alone, which is what you want here and what a shared or read-only
-installation requires. It reports the extensions it built at the end:
+You have to say which extensions to build. If you are not sure what is installed, ask
+with `--extensions=check`: it builds nothing and tells you what it can see.
+
+```bash
+qunex build_qx_extensions --extensions=check
+```
 
 ```
---> In addition to core, built 1 extension registries:
+--> Extensions QuNex can see (2):
+    qx_example  /home/user/qunex_extensions/qx_example  [registry built]
+    qx_mytools  /home/user/qunex_extensions/qx_mytools  [no registry yet]
+
+--> Name the ones to build:
+        qunex build_qx_extensions --extensions=<name>[,<name>...]
+    or build every one of them:
+        qunex build_qx_extensions --extensions=all
+```
+
+The name may be written with or without the `qx_` prefix, several names may be given
+separated by commas, and `--extensions=all` builds every extension QuNex can find. When
+the build finishes, it names what it wrote:
+
+```
+--> Built 1 extension registry:
     - extension:example: /home/user/qunex_extensions/qx_example/qx_commands.yaml
 ```
+
+This never touches the installation's own command listing, only the extension's. That
+matters more than it sounds: on a shared installation, and inside a container, the
+installation is usually read-only, and an extension is something you can register
+without needing to write to it at all.
 
 The final confirmation is to ask QuNex for the commands you are expecting. They are
 listed alongside every other QuNex command:
@@ -223,3 +247,39 @@ Nothing else is needed: no environment variable, and no setting up inside the co
 An extension installed *after* the container has started works too, as long as QuNex can
 see it, with one limitation — its plain scripts will not be on the `PATH` of the
 container's prompt, because that was fixed when the container started.
+
+### Building the command listing from inside the container
+
+You do not have to prepare the extension on the host. If you are working on an extension
+and changing its commands, it is easier to bind the folder in and rebuild from inside the
+container as you go:
+
+```bash
+# inside the container, after binding the extension folder in as above
+qunex build_qx_extensions --extensions=example
+```
+
+The listing is written beside the extension's own code, so because the folder is bound in
+from outside, the result is waiting for you on the host afterwards, and the next container
+you start already has it.
+
+One thing to know if you reach for the other command. `build_qx_registry` rebuilds the
+installation's own command listing, and inside a container that listing lives on the
+container image, which is read-only. QuNex will tell you so rather than failing obscurely:
+
+```bash
+qunex build_qx_registry
+```
+
+```
+---> ERROR in completing build_qx_registry:
+     Registry location is not writable
+     Could not write the registry to: /opt/qunex/qx_commands.yaml
+     The installation's own registry cannot be written, which is normal inside a
+     container: it lives on the container image, and that is read only.
+     Registering an extension does not need it. Build the extension instead:
+         qunex build_qx_extensions --extensions=<name>
+```
+
+Registering an extension never needs that listing rebuilt, so `build_qx_extensions` is
+the command to reach for, inside a container and out of one.
