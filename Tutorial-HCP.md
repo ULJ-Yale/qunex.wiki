@@ -53,7 +53,7 @@ Before we can start processing, we need to do two more things. First, we need to
 # download the parameters file
 mkdir /data/specs
 cd /data/specs
-wget http://jd.mblab.si/qunex/hca_parameters.txt
+wget http://qunex.mblab.si/hca_parameters.txt
 
 # create the batch file
 qunex_container create_batch \

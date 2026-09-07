@@ -46,10 +46,10 @@ To download the Singularity/Apptainer container from our storage, run:
 
 ``` bash
 # -- Pull the latest stable singularity image
-wget --show-progress -O qunex_suite-<VERSION>.sif 'https://jd.mblab.si/qunex/qunex_suite-<VERSION>.sif'
+wget --show-progress -O qunex_suite-<VERSION>.sif 'https://qunex.mblab.si/qunex_suite-<VERSION>.sif'
 
 # -- If the latest stable tag is 1.3.1 you would execute
-wget --show-progress -O qunex_suite-1.3.1.sif 'https://jd.mblab.si/qunex/qunex_suite-1.3.1.sif'
+wget --show-progress -O qunex_suite-1.3.1.sif 'https://qunex.mblab.si/qunex_suite-1.3.1.sif'
 ```
 
 When done the  Singularity/Apptainer container image will be in the local file system and the folder's size should be around 20GB.

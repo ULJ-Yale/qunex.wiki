@@ -54,7 +54,7 @@ docker pull qunex/qunex_suite:1.3.1
 Above instructions will pull the Docker container to your local machine. If you need the Singularity/Apptainer container, you need to download it from our storage:
 
 ``` bash
-wget --show-progress -O qunex_suite-1.3.1.sif 'https://jd.mblab.si/qunex/qunex_suite-1.3.1.sif'
+wget --show-progress -O qunex_suite-1.3.1.sif 'https://qunex.mblab.si/qunex_suite-1.3.1.sif'
 ```
 
 When done the  Singularity/Apptainer container image will be in the local file system and the folder's size should be around 20GB. You can check this by running
@@ -67,7 +67,7 @@ Once the QuNex Docker (or Singularity/Apptainer) container is downloaded you sho
 
 ``` bash
 # -- Download the script
-wget http://jd.mblab.si/qunex/qunex_container
+wget http://qunex.mblab.si/qunex_container
 
 # -- Add to path
 export PATH=${HOME}/qunex:${PATH}
@@ -97,13 +97,13 @@ mkdir data
 cd data
 
 # -- Download the imaging data
-wget http://jd.mblab.si/qunex/HCPA001.zip
+wget http://qunex.mblab.si/HCPA001.zip
 
 # -- Download the parameters file
-wget http://jd.mblab.si/qunex/HCPA001_parameters.txt
+wget http://qunex.mblab.si/HCPA001_parameters.txt
 
 # -- Download the mapping specification file
-wget http://jd.mblab.si/qunex/HCPA001_mapping.txt
+wget http://qunex.mblab.si/HCPA001_mapping.txt
 ```
 
 If the data is properly prepared the commands below should give you the provided output:
@@ -143,7 +143,7 @@ First, we will download the recipe file, which includes the chain of commands th
 cd data
 
 # -- Download the recipe file
-wget http://jd.mblab.si/qunex/recipe.yaml
+wget http://qunex.mblab.si/recipe.yaml
 
 # -- Inspect the folder structure
 tree
