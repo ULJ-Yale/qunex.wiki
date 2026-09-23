@@ -24,6 +24,8 @@ This page provides the following information:
 
 We advise you to always use the latest stable container tag. The easiest way to find it is on the releases GitHub page ([https://github.com/ULJ-Yale/qunex/tags](https://github.com/ULJ-Yale/qunex/tags)) or on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes.
 
+The default QuNex container includes FreeSurfer 6, which is the version that is the most compatible with HCP Pipelines. However, we also support the latest version, FreeSurfer 8. To get containers with that one just add the `_fs8` suffix to container version. So, for the `_fs8` version of QuNex 1.5.2, use the tag `1.5.2_fs8`, instead of `1.5.2`.
+
 ## Deploying the Docker container
 
 To deploy and use the QuNex Docker container, you have to download the container image onto your machine:
