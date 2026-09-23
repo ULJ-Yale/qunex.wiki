@@ -44,18 +44,20 @@ To use the QuNex Docker container image, execute:
 docker pull qunex/qunex_suite:<VERSION>
 ```
 
-We advise you to always use the latest stable container tag. The easiest way to find it is on the releases GitHub page ([https://github.com/ULJ-Yale/qunex/tags](https://github.com/ULJ-Yale/qunex/tags)) or on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes. The latest version when this document was prepared was `1.3.1`, so you would run:
+We advise you to always use the latest stable container tag. The easiest way to find it is on the releases GitHub page ([https://github.com/ULJ-Yale/qunex/tags](https://github.com/ULJ-Yale/qunex/tags)) or on our official forums ([https://forum.qunex.yale.edu/](https://forum.qunex.yale.edu/)) under release notes. The latest version when this document was prepared was `1.5.2`, so you would run:
 
 ``` bash
-# -- If the latest stable tag is 1.3.1 you would execute
-docker pull qunex/qunex_suite:1.3.1
+# -- If the latest stable tag is 1.5.2 you would execute
+docker pull qunex/qunex_suite:1.5.2
 ```
 
 Above instructions will pull the Docker container to your local machine. If you need the Singularity/Apptainer container, you need to download it from our storage:
 
 ``` bash
-wget --show-progress -O qunex_suite-1.3.1.sif 'https://qunex.mblab.si/qunex_suite-1.3.1.sif'
+wget --show-progress -O qunex_suite-1.5.2.sif 'https://qunex.mblab.si/qunex_suite-1.5.2.sif'
 ```
+
+The default QuNex container includes FreeSurfer 6, which is the version that is the most compatible with HCP Pipelines. However, we also support the latest version, FreeSurfer 8. To get containers with that one just add the `_fs8` suffix to container version. So, for the `_fs8` version of QuNex 1.5.2, use `https://qunex.mblab.si/qunex_suite-1.5.2_fs8.sif`.
 
 When done the  Singularity/Apptainer container image will be in the local file system and the folder's size should be around 20GB. You can check this by running
 
