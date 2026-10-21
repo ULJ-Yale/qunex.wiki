@@ -26,9 +26,9 @@ When running `qunex_container` you will need to provide information about the lo
 
 ``` bash
 qunex_container hcp_freesurfer \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="sub1,sub2,sub3" \
-    --sessionsfolder="/myStudy/sessions" \
     --overwrite="yes" \
     --container="/myApptainerContainers/qunexcontainer-latest.sif"
 ```
@@ -37,20 +37,25 @@ In the example above some of the parameters are related to the `qunex_container`
 
 ## Specifying sessions
 
-`qunex_container` reads `--batchfile`, `--sessions` and `--filter` twice over, and it is worth knowing why. It reads them first on the outside, to work out how many sessions the run covers and therefore how many jobs to submit and which sessions belong to each. It then passes all three on to the command inside the container unchanged, so that the command makes exactly the same selection you asked for.
+`qunex_container` reads `--batchfile`, `--sessions` and `--filter` twice over, and it is worth knowing why. It reads them first on the outside, to work out how many sessions the run covers and therefore how many jobs to submit and which sessions belong to each. It then passes them on to the command inside the container, `--batchfile` and `--filter` unchanged and `--sessions` as the ids of the sessions it selected (each job getting its own share), so that the command acts on exactly the sessions you asked for.
 
 They mean the same thing here as everywhere else in QuNex — `--batchfile` names the file, `--sessions` selects within it by id or pattern, and `--filter` selects within it by a `<key>:<value>` criterion:
 
 ``` bash
 qunex_container hcp_freesurfer \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="AP*" \
     --filter="group:control" \
-    --sessionsfolder="/myStudy/sessions" \
     --container="/myApptainerContainers/qunexcontainer-latest.sif"
 ```
 
 For the full description of the three parameters, see [Running commands over multiple sessions](UsageDocs-RunningMultipleSessions). To see which sessions a selection resolves to before you submit anything, run `qunex list_sessions` with the same parameters.
+
+The study folder is read on the outside as well. `--studyfolder` is the main path parameter of QuNex: the sessions are in `<studyfolder>/sessions`, unless `--sessionsfolder` names another folder — on the command line, in the batch file header or in a recipe — which then always wins. With neither given, the current folder is used, which for a command run through `qunex_container` is the current folder inside the container, so name the study explicitly. `qunex_container` passes `--studyfolder` and `--sessionsfolder` on to the command unchanged, and reads them from its own command line for two purposes:
+
+* Without a batch file, `--sessions` names the sessions themselves, and its patterns are matched against the session folders in the sessions folder.
+* The logs of the run go to the study's `logs` folder, `<studyfolder>/logs/<date>_<time>_<command>`, unless `--logfolder` names another folder. The command inside the container is given the same folder, so that all the logs of a run are kept together. When the study can not be told, the logs go to `~/qunex`.
 
 ## Binding/mapping external folders or setting additional container parameters
 
@@ -58,10 +63,10 @@ You can bind external folders by using the `--bind` parameter of the `qunex_cont
 
 ``` bash
 qunex_container hcp_freesurfer \
+    --studyfolder="/my_study" \
     --batchfile="/my_study/processing/batch.txt" \
     --sessions="sub1,sub2,sub3" \
-    --sessionsfolder="/my_study/sessions" \
-    --bind="/my_data/data:/data,/my_data/scripts:/scripts"
+    --bind="/my_data/data:/data,/my_data/scripts:/scripts" \
     --container="/my_singularity_containers/qunexcontainer-latest.sif" \
     --overwrite="yes"
 ```
@@ -72,9 +77,9 @@ When using CUDA (GPU processing) you will have to add the `--cuda` flag to the `
 
 ``` bash
 qunex_container hcp_diffusion \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="sub1" \
-    --sessionsfolder="/myStudy/sessions" \
     --cuda \
     --container="/myApptainerContainers/qunexcontainer-latest.sif" \
     --overwrite="yes"
@@ -84,9 +89,9 @@ An alternative that might work with Singularity/Apptainer containers and does no
 
 ``` bash
 qunex_container hcp_diffusion \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="sub1" \
-    --sessionsfolder="/myStudy/sessions" \
     --nv \
     --container="/myApptainerContainers/qunexcontainer-latest.sif" \
     --overwrite="yes"
@@ -100,9 +105,9 @@ Sometimes, when you are using a CUDA version that is not the QuNex's default, yo
 
 ``` bash
 qunex_container hcp_diffusion \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="sub1" \
-    --sessionsfolder="/myStudy/sessions" \
     --nv \
     --cuda_path="/usr/local/cuda-11/" \
     --container="/myApptainerContainers/qunexcontainer-latest.sif" \
@@ -115,9 +120,9 @@ To pass any additional options to the container run, you can use the `--containe
 
 ``` bash
 qunex_container hcp_freesurfer \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="sub1,sub2,sub3" \
-    --sessionsfolder="/myStudy/sessions" \
     --containeropt="-d -v /data/host_directory/qx_study/:/my_study/" \
     --container="qunex/qunex_suite:<tag>" \
     --overwrite="yes"
@@ -139,9 +144,9 @@ In the example above we executed the `hcp_diffusion` command within the containe
 
 ``` bash
 qunex_container hcp_diffusion \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="sub1" \
-    --sessionsfolder="/myStudy/sessions" \
     --nv \
     --container="/myApptainerContainers/qunexcontainer-latest.sif" \
     --overwrite="yes"
@@ -151,9 +156,9 @@ Sometimes you would like to execute some additional bash commands, either before
 
 ``` bash
 qunex_container hcp_diffusion \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="sub1" \
-    --sessionsfolder="/myStudy/sessions" \
     --nv \
     --bash_pre="cd /studies/qunex/;module load singularity" \
     --bash_post="export FSL_FIXDIR=/studies/qunex/fix" \
@@ -165,47 +170,47 @@ As you can see multiple bash commands can be chained together by using the semic
 
 ## Executing custom bash scripts in the QuNex environment
 
-Inside the QuNex container you will find many neuroimaging tools that are fully installed and preconfigured. A common scenario is that one might need to use this tools directly for some processing or analysis since QuNex does not cover all the possible use cases for these tools. For this purpose you can use the `qunex_container` script to execute a custom bash script within the container. To achieve this you simply need to prepare a bash script that includes the desired commands and make that script executable. Next, we pass the script to `qunex_container` with the `--script` parameter.
+Inside the QuNex container you will find many neuroimaging tools that are fully installed and preconfigured. A common scenario is that one might need to use these tools directly for some processing or analysis since QuNex does not cover all the possible use cases for these tools. For this purpose you can use the `qunex_container` script to execute a custom bash script within the container. To achieve this you simply need to prepare a bash script that includes the desired commands and make that script executable. Next, we pass the script to `qunex_container` with the `--script` parameter.
 
 For example, if I want to merge two images using `fslmerge` I would prepare this script:
 
 ``` bash
 #!/bin/bash
 
-flsmerge -t /data/mri_data/merged.nii.gz /data/mri_data/image1.nii.gz /data/mri_data/image2.nii.gz
+fslmerge -t /data/mri_data/merged.nii.gz /data/mri_data/image1.nii.gz /data/mri_data/image2.nii.gz
 ```
 
-Let's say the script is saved as `/data/mri_scripts/flsmerge.sh`. To execute it using FSL in the QuNex container I would then run:
+Let's say the script is saved as `/data/mri_scripts/fslmerge.sh`. To execute it using FSL in the QuNex container I would then run:
 
 ``` bash
 qunex_container \
-    --script="/data/mri_scripts/flsmerge.sh" \
-    --container="/data/qx_containers/qunex_suite-0.98.0.sif"
+    --script="/data/mri_scripts/fslmerge.sh" \
+    --container="/data/qx_containers/qunexcontainer-latest.sif"
 ```
 
 ## Scheduling commands to run against the QuNex container on a cluster
 
-To make use of the parallelization in a cluster environment, `qunex_container` can schedule running the specified QuNex command as individual jobs to multiple computer cluster nodes, so that each job will process only one, or a set of sessions (or subjects) in parallel with all the others. Currently PBS and SLURM scheduling systems are supported.
+To make use of the parallelization in a cluster environment, `qunex_container` can schedule running the specified QuNex command as individual jobs to multiple computer cluster nodes, so that each job will process only one, or a set of sessions (or subjects) in parallel with all the others. Currently PBS, SLURM and GridEngine scheduling systems are supported, see [Parallel execution and scheduling of QuNex commands](UsageDocs-Scheduling) for the settings each of them takes.
 
 Scheduling is enabled by specification of additional parameters to the `qunex_container` command. First, to use a scheduler, provide a scheduler settings string to the `--scheduler` parameter. An example of scheduling `hcp_freesurfer`:
 
 ``` bash
 qunex_container hcp_freesurfer \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="s001,s002,s003,s004" \
-    --sessionsfolder="/myStudy/sessions" \
     --overwrite="yes" \
     --container="/myApptainerContainers/qunexcontainer-latest.sif" \
     --scheduler="SLURM,time=2-00:00:00,cpus-per-task=2,mem-per-cpu=32GB,partition=week"
 ```
 
-This command will schedule the QuNex `hcp_freesurfer` command. By default, QuNex will spawn a job for each session. In the above example, QuNex will spawn 3 jobs that will be executed in parallel. If you do not want such behavior, you can use the `parjobs` parameter to define how many jobs (at most) are spawned. For example, if I set `--parjobs=1` then QuNex will spawn a single job with all 4 sessions running in it. By default the sessions in the job will be processed sequentially. You can use the `--parsessions` parameter to control that behavior:
+This command will schedule the QuNex `hcp_freesurfer` command. By default, QuNex will spawn a job for each session. In the above example, QuNex will spawn 4 jobs that will be executed in parallel. If you do not want such behavior, you can use the `parjobs` parameter to define how many jobs (at most) are spawned. For example, if I set `--parjobs=1` then QuNex will spawn a single job with all 4 sessions running in it. By default the sessions in the job will be processed sequentially. You can use the `--parsessions` parameter to control that behavior:
 
 ``` bash
 qunex_container hcp_freesurfer \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
     --sessions="s001,s002,s003,s004" \
-    --sessionsfolder="/myStudy/sessions" \
     --parjobs="2" \
     --parsessions="2" \
     --overwrite="yes" \
@@ -213,13 +218,12 @@ qunex_container hcp_freesurfer \
     --scheduler="SLURM,time=2-00:00:00,cpus-per-task=2,mem-per-cpu=32GB,partition=week"
 ```
 
-Above command will spawn 2 jobs, inside each job, 2 sessions will be processed in parallel, `s001` and `s002` in the first job, `s003` and `s004` in the second job. You can also omit the `--sessions` parameter and all sessions in the `--batchfile` will be processed. For example:
+Above command will spawn 2 jobs, inside each job, 2 sessions will be processed in parallel, `s001` and `s003` in the first job, `s002` and `s004` in the second job, as QuNex deals the sessions out to the jobs in turn. You can also omit the `--sessions` parameter and all sessions in the `--batchfile` will be processed. For example:
 
 ``` bash
 qunex_container hcp_freesurfer \
+    --studyfolder="/myStudy" \
     --batchfile="/myStudy/processing/batch.txt" \
-    --sessions="s001,s002,s003,s004" \
-    --sessionsfolder="/myStudy/sessions" \
     --parjobs="10" \
     --parsessions="5" \
     --overwrite="yes" \
@@ -227,7 +231,7 @@ qunex_container hcp_freesurfer \
     --scheduler="SLURM,time=2-00:00:00,cpus-per-task=2,mem-per-cpu=32GB,partition=week"
 ```
 
-if there are 100 sessions listed in the `/myStudy/processing/batch.txt` file, then the upper command will schedule 10 jobs, each job running the `hcp_freesurfer` command against the QuNex container. Within each jobs, 10 sessions will be processed with 5 being run in parallel.
+If there are 100 sessions listed in the `/myStudy/processing/batch.txt` file, then the upper command will schedule 10 jobs, each job running the `hcp_freesurfer` command against the QuNex container. Within each job, 10 sessions will be processed with 5 being run in parallel.
 
 ## Making changes to the QuNex container environment
 

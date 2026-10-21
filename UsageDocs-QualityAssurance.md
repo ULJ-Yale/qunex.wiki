@@ -3,16 +3,16 @@
 Quality Assurance is an important but highly tedious step in most MRI preprocessing workflows. The [`run_qa`](../../api/gmri/run_qa.rst) command helps ease this process, and supports the following:
 
 * Raw Data QA (`--datatype=raw_data`),
-* Config File QA (`--datatype=config`).
+* Config File QA (`--datatype=check_config`).
 
-Quality Assurance, QA, is not to be confused with [Quality Control (QC)](UsageDocs-MultiModalQC), and it's command [`run_qc`](../../api/gmri/run_qc.rst). In short, QA is responsible for evaluating processing efficiency and completion, whereas QC is responsible for evaluating the results of the processing.
+Quality Assurance, QA, is not to be confused with [Quality Control (QC)](UsageDocs-MultiModalQC), and its command [`run_qc`](../../api/gmri/run_qc.rst). In short, QA is responsible for evaluating processing efficiency and completion, whereas QC is responsible for evaluating the results of the processing.
 
 ## Using the `run_qa` command
 
 ```bash
 qunex run_qa \
+    --studyfolder=<QuNex study folder> \
     --datatype=<Type of QA> \
-    --sessionsfolder=<QuNex sessions folder> \
     --sessions=<Sessions to QA> \
     --configfile=<QA config file> \
     --tag=<Output identifier> \
@@ -29,11 +29,13 @@ For more precise info on other flags and actually running the command, see [the 
 
 ### Inputs
 
-Command inputs vary significantly depending on the QA specified, but at the bare minimum the command requires a configuration YAML file and a folder for each session, found within the `--sessionsfolder` directory.
+Command inputs vary significantly depending on the QA specified. At the bare minimum the command needs a folder for each session, found within the study's sessions folder (`<studyfolder>/sessions`, or the folder `--sessionsfolder` names); without `--sessions` or `--batchfile`, every session folder found there is checked. What to check is set in a configuration YAML file; without one, only minimal checks are run.
+
+Whatever the configuration, Raw Data QA first checks that each session has a `session.txt` file that names the session and a `nii` folder, and that the folders its `session.txt` records lie inside the session folder. Folders recorded relative to the session folder, as QuNex writes them, always do; an absolute path written before the study was moved does not.
 
 ### Outputs
 
-The `run_qa` command generates four files: two lists containing sessions that have passed/failed QA, and two reports (one human-readable and one machine-readable containing the same info). These are generated inside `processing/lists` and `processing/reports` respectively.
+The `run_qa` command generates four files: two lists containing sessions that have passed/failed QA, and two reports (one human-readable and one machine-readable containing the same info). These are generated inside the study's `<studyfolder>/processing/lists` and `<studyfolder>/processing/reports` folders respectively, so the study's `processing` folder has to exist. The `{tag/config}` part of their names is `_<tag>` when `--tag` is given, else `_<name of the configuration file>` (without its extension), and empty when neither is given.
 
 #### `processing/lists/QA_pass_{datatype}{tag/config}.list`
 
@@ -46,29 +48,29 @@ session id: {session_2}
 session id: {session_N}
 ```
 
-The result is that this file can input directly into qunex commands with the `--sessions` parameter:
+The result is that this file can be input directly into qunex commands with the `--sessions` parameter:
 
 ```
---sessions="QA_pass_raw_data.list"
+--sessions="<studyfolder>/processing/lists/QA_pass_raw_data.list"
 ```
 
-The goal is that users can use this list to continue processing, without including problematic sessions or those that would require different processing. These lists files also offer some additinoal functionality, see more info on list files [here](Overview-FileList).
+The goal is that users can use this list to continue processing, without including problematic sessions or those that would require different processing. These lists files also offer some additional functionality, see more info on list files [here](Overview-FileList).
 
 #### `processing/lists/QA_fail_{datatype}{tag/config}.list`
 
 This output file has the same `.list` format as above, but instead contains all sessions that have failed QA. Similarly, this file can be input directly into QuNex commands with the `--sessions` parameter, even into `run_qa` itself if you wish to investigate the data further.
 
-#### `processing/reports/QA_report{datatype}{tag/config}.txt`
+#### `processing/reports/QA_report_{datatype}{tag/config}.txt`
 
 This file will contain a human-readable report of the QA outcomes, particularly for sessions that have failed the QA. What exactly is contained within the report is highly dependent on the QA run, but will typically explain why sessions failed the QA and what precisely went wrong.
 
-#### `processing/reports/QA_report{datatype}{tag/config}.yml`
+#### `processing/reports/QA_report_{datatype}{tag/config}.yml`
 
-This file output has all the same information as the above but in a machine-friendly YAML (either the .yml or .yaml extension) format. It also contains internal variables that may be useful to those developing pipelines off the outputs of `run_qa`.
+This file output has all the same information as the above but in a machine-friendly YAML format. It also contains internal variables that may be useful to those developing pipelines off the outputs of `run_qa`.
 
 ## The Configuration file
 
-Because the QA requiriements greatly vary across datasets and studies, `run_qa` is designed to be highly user-customizable, controlled through a user-created configuration YAML file. If you're unfamiliar with YAML format, see the documentation [here](https://yaml.org/spec/1.2.2/).
+Because the QA requirements greatly vary across datasets and studies, `run_qa` is designed to be highly user-customizable, controlled through a user-created configuration YAML file. If you're unfamiliar with YAML format, see the documentation [here](https://yaml.org/spec/1.2.2/).
 
 In this file, users can define nested parameter-value pairs and sequences pertaining to your data. Basically, it allows you to tell `run_qa` what things you want to check in your data and what you expect them to be.
 
@@ -77,21 +79,21 @@ The contents will be quite different depending on the QA type you're running and
 ```yaml
 datatypes:
     <Specified Data-type 1>:
-        <param>:<value>
+        <param>: <value>
         <param>:
-            <sub-param>:<value>
+            <sub-param>: <value>
 
     <Specified Data-type 2>:
         - <sequence param>:
-            <sub-param>:<value>
+            <sub-param>: <value>
             <sub-param>:
-                <sub-sub-param>:<value>
+                <sub-sub-param>: <value>
 
-config:
-    <Additional config options>
+    config:
+        <Additional config options>
 ```
 
-Parameters and sub-parameters must be within the scope of their corresponding datatype or parameter. They can either be specified directly as key-value pairs, or as yaml sequences starting with `-` depending on the data type. See below for data type specific parameters and config creation.
+Parameters and sub-parameters must be within the scope of their corresponding datatype or parameter. They can either be specified directly as key-value pairs, or as yaml sequences starting with `-` depending on the data type. Note that YAML needs a space after the colon of each key: `key: value`, not `key:value`. The `config` section sits inside `datatypes`; its one option, `data_import: dicom`, is needed for the `dicoms` check described below, and makes the `dicom` folder of each session required. See below for data type specific parameters and config creation.
 
 ## Data Types
 
@@ -99,7 +101,7 @@ Only the below data types are currently supported.
 
 ### Raw Data QA (`--datatype=raw_data`)
 
-Raw Data QA checks whether found scans are in-line with the scan protocol, defined by the user in the supplied config. This is usually ran after `import_<datatype>`. When ran it executes various checks to ensure data is valid and consitent with the acquisition protocol before processing. The main goal is to identify problematic sessions before you start processing, saving time and resources. It should also prevent users from needing to manually identify missing/misordered scans.
+Raw Data QA checks whether found scans are in-line with the scan protocol, defined by the user in the supplied config. This is usually run after `import_<datatype>`. When run it executes various checks to ensure data is valid and consistent with the acquisition protocol before processing. The main goal is to identify problematic sessions before you start processing, saving time and resources. It should also prevent users from needing to manually identify missing/misordered scans.
 
 To specify Raw Data QA in your config, it must be added underneath `datatypes` as `raw_data`:
 
@@ -125,7 +127,7 @@ datatypes:
             series_description: BOLD2
 ```
 
-Note: this `series_description` field also accepts the user of wildcards, `*`, or specifying multiple acceptable scans with `|`.
+Note: this `series_description` field also accepts the use of wildcards, `*`, or specifying multiple acceptable scans with `|`.
 
 ```yaml
         - scan:
@@ -145,12 +147,12 @@ Here are all potential parameters that can be specified at the `scan` level:
         - scan:
             series_description: --> Scan identifier, looks in session.txt
             required:           --> Whether scan must be present for a session to pass QA
-            dicoms:             --> The number of dicoms before NIfTI conversion (from import_dicom)
+            dicoms:             --> The number of dicoms before NIfTI conversion (from import_dicom), needs data_import: dicom in config
             session:            --> Contains sub-parameters related to the session.txt file
                 <sub-params>
             json:               --> Contains sub-parameters related to the sidecar .json file
                 <sub-params>
-            nii:                --> Contains sub-parameters related to the NIfTI file header
+            nifti:              --> Contains sub-parameters related to the NIfTI file header
                 <sub-params>
 ```
 
@@ -172,7 +174,7 @@ The goal for these parameters is to help in the scenario that there are multiple
 
 ##### `json`
 
-In QuNex (and most modern neuroimaging formats), raw NIfTI image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar JSON' files. These are located with their Nifti images in `sessions/<session_id>/nii`.
+In QuNex (and most modern neuroimaging formats), raw NIfTI image files are coupled with a JSON file containing processing related information and metadata, also known as 'sidecar JSON' files. These are located with their Nifti images in the session's `nii` folder, `<studyfolder>/sessions/<session_id>/nii`.
 
 To allow for in-depth customization, `json` QA allows you to specify **any key, so long as they correspond with an actual value in the sidecar JSON**. The only exception is the key `normalized`, which is an easier way to require image normalization than using the associated key. Below are some examples, **but these are not exhaustive**. We recommend checking the .json files of a pilot subject / similar dataset to find the keys associated with your protocol.
 
@@ -187,14 +189,14 @@ To allow for in-depth customization, `json` QA allows you to specify **any key, 
 
 **Note: data will be converted to String (text) for actual comparison which may cause issues with mathematical notation**
 
-##### `nii`
+##### `nifti`
 
 Though sidecar JSON files contain a lot of useful information on Nifti files, some data is only available directly in the Nifti image's header. Therefore, `run_qa` is also able to read NIfTI images' headers for key-value validation. Similar to JSON QA, this step has no requirements on keys other than that they exist in the data. The only exception is the `data_shape` key, which gives info not available in the header.
 
-**This is more advanced than JSON QA, as Nifti images are not simple text files you can print, you will need to use some other software to read them yourself**. However, there are many options for this, for example `fslhd` fromo FSL.
+**This is more advanced than JSON QA, as Nifti images are not simple text files you can print, you will need to use some other software to read them yourself**. However, there are many options for this, for example `fslhd` from FSL.
 
 ```yaml
-            nii:
+            nifti:
                 data_shape:             --> Data shape of the acquired data, specified as an array
 ```
 
@@ -335,13 +337,13 @@ In this example, we know that some sessions were acquired with _more_ than just 
           PhaseEncodingDirection: j
 
     - scan:
-        series_description: Resting_PA
+        series_description: Resting_PA_SBRef
         nifti:
           data_shape: [90, 90, 60]
         json:
           RepetitionTime: 0.9
           EchoTime: 0.035
-          PhaseEncodingDirection: j-
+          PhaseEncodingDirection: j
 ```
 
 #### `- other`
@@ -370,11 +372,10 @@ Validating the data inside these files is possible through a combination of para
 ```yaml
         - other:
             file_name:        --> Local path of file to validate
-            file_extension:   --> One of [.json,.yaml,.yml,.tsv,.csv,.txt]. If unset, will be sourced from the file_name
-            deliminator:      --> String to use as a deliminator. If unset, will be sourced from the file_extension if it is a deliminated file (eg. .csv), otherwise it will not be set.
-            header:           --> Line index of header/column names. If unset, will be set to the first line, only used if data has a deliminator.
+            file_type:        --> One of [.json,.yaml,.yml,.tsv,.csv,.txt], with the dot. If unset, will be sourced from the file_name
+            deliminator:      --> String to use as a deliminator. If unset, will be sourced from the file_type if it is a deliminated file (eg. .csv), otherwise it will not be set. Deliminated data is read with its first line as the header (column names).
             data_column:      --> String value of column to validate. If unset, will use all columns, only used if data has a deliminator.
-            index_column:     --> String value of column to use as index. If unset, will use the line index, only use if data has a deliminator.
+            index_column:     --> String value of column to use as index. If unset, will use the line index, only used if data has a deliminator.
             required:         --> Boolean True/False. Whether file is required to exist to pass QA. Default True.
             values:           --> Data values to validate against, specified as key/value pairs. 
 ```
@@ -408,8 +409,8 @@ datatypes:
         - other:
             file_name: behavior/pass.txt
             values:
-                2:'pass'
-                3:'pass'
+                2: 'pass'
+                3: 'pass'
 ```
 
 **Note: line indexing starts at 0, so lines 3 and 4 will have line indices 2 and 3 respectively**.
@@ -438,19 +439,18 @@ Because this data is deliminated, we can specify the specific columns we're inte
             data_column: ntrials
             index_column: run
             values:
-                block1-run4:40
-                block2-run4:40
+                block1-run4: 40
+                block2-run4: 40
 ```
 
-Note: above we _could_ have specified the `file_extension`, `deliminator`, and `header` parameters to match the file like so:
+Note: above we _could_ have specified the `file_type` and `deliminator` parameters to match the file like so:
 
 ```
-            file_extension: csv
-            deliminator: ,
-            header: 0
+            file_type: .csv
+            deliminator: ","
 ```
 
-However, these are advanced parameters: only needed when it is an mislabeled/unusual/non-standard file. Here, the input is a basic CSV file that has been setup correctly, so the default settings for these parameters will work fine. 
+However, these are advanced parameters: only needed when it is a mislabeled/unusual/non-standard file. Here, the input is a basic CSV file that has been setup correctly, so the default settings for these parameters will work fine. 
 
 `nback.yml`
 
@@ -464,20 +464,21 @@ nback:
         nruns: 50
 ```
 
-Though this may seem complicated, as it is a YAML file with nested parameters, it is actually the simplest to implement:
+Though this may seem complicated, as it is a YAML file with nested parameters, it is actually the simplest to implement. The keys under `values` follow the file from its top level, so `nback` comes first:
 
 ```yaml
         - other:
             file_name: behavior/nback.yml
             values:
-                trial-1:
-                    pass: True
-                    interrupted: False
-                    nruns: 50
+                nback:
+                    trial-1:
+                        pass: True
+                        interrupted: False
+                        nruns: 50
 ```
 
-The `values` specification is quite flexible. Though not shown, values (even data and index columns) can be specified as lists as well.
+The `values` specification is quite flexible. Though not shown, values (and the data column, but not the index column) can be specified as lists as well.
 
-### Config QA (`--datatype=config`)
+### Config QA (`--datatype=check_config`)
 
-A utility feature, `config` QA allows users to check their configuration files parse without failing, without trying to run any actual QA on the real data. It is recommended, though not required, that users run `config` QA before other datatypes to validate their config.
+A utility feature, `check_config` QA allows users to check their configuration files parse without failing, without trying to run any actual QA on the real data. It is recommended, though not required, that users run `check_config` QA before other datatypes to validate their config.

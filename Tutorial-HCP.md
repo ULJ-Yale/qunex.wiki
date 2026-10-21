@@ -2,7 +2,7 @@
 
 ## Introduction
 
-In this tutorial, we will take raw unprocessed data from one of the Human Connectome Project (HCP) sessions (HCA9503576_V1_MR) and preprocess it so it will be ready for further analyses. This sessions belongs to the Human Connectome Aging (HCA) dataset, the same tutorial would also work for Human Connectome Development (HCD). For Human Connectome Young Adults (HCYA), some things would need to change as the acquitision protocol was different for that dataset.
+In this tutorial, we will take raw unprocessed data from one of the Human Connectome Project (HCP) sessions (HCA9503576_V1_MR) and preprocess it so it will be ready for further analyses. This session belongs to the Human Connectome Aging (HCA) dataset, the same tutorial would also work for Human Connectome Development (HCD). For Human Connectome Young Adults (HCYA), some things would need to change as the acquisition protocol was different for that dataset.
 
 ## Data onboarding
 
@@ -15,7 +15,7 @@ Before we start processing with HCP pipelines, we need to create a QuNex study a
 mkdir /data/studies/hca_tutorial
 
 # container path
-export CONTAINER="/data/containers/qunex_suite-1.4.3.sif"
+export CONTAINER="/data/containers/qunex_suite-1.6.0.sif"
 
 # study folder location
 export STUDY_FOLDER="/data/studies/hca_tutorial"
@@ -32,18 +32,18 @@ qunex_container create_study \
 
 A few things to unpack here, `qunex_container` is a specialized script that allows us to interface with the QuNex container in a more user-friendly manner. Next is the command name, `create_study` in this case, this is the name of the command that will be executed. After that, we have command parameters in the format `--<parameter_name>=<parameter_value>`. `--studyfolder` is the path to the study folder, by using `${STUDY_FOLDER}`, we are setting the parameter value to the environment variable we defined above.
 
-The `--container` is needed to provide the exact location of the container, while `--bind` is needed to give the system within the container access to the data folder location on the disk, the value `/data:/data` defines that the folder `/data` on the system will be also accessible as `/data` in the container. Once you run the command, QuNex will create an empty study with all required folders. When you run a QuNex command, it will generate several logs that you can inspect in order to verify if all went well or what went wrong in the case when the command does not finish. The logs are by default stored `${STUDY_FOLDER}/logs`, in some older versions the logs are under `${STUDY_FOLDER}/processing/logs`. QuNex will generate two kinds of logs, `runlogs` are top-level summary logs, while `comlogs` are very detailed logs from external tools that get used. Now, we are ready to onboard the data into the study, we can to this with:
+The `--container` is needed to provide the exact location of the container, while `--bind` is needed to give the system within the container access to the data folder location on the disk, the value `/data:/data` defines that the folder `/data` on the system will be also accessible as `/data` in the container. Once you run the command, QuNex will create an empty study with all required folders. When you run a QuNex command, it will generate several logs that you can inspect in order to verify if all went well or what went wrong in the case when the command does not finish. The logs are by default stored in `${STUDY_FOLDER}/logs`, in a separate folder for each command run; in some older versions the logs are under `${STUDY_FOLDER}/processing/logs`. QuNex will generate two kinds of logs, `runlogs` are top-level summary logs, while `comlogs` are very detailed logs from external tools that get used. Now, we are ready to onboard the data into the study, we can do this with:
 
 ``` bash
 qunex_container import_hcp \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --inbox="/data/raw/hca" \
   --sessions="HCA9503576_V1_MR" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
 ```
 
-The `--sessionsfolder` parameter points to the location where QuNex sessions are stored, while `--inbox` points to the location where the raw data archive is. The archive can be either a subfolder within that folder or a zip package in the folder. With `--sessions` we define which sessions to onboard, here we are specifying a single session, but you can also onboard multiple sessions with one command call by providing a comma separated list with multiple session ids.
+The `--studyfolder` parameter points to the study again: QuNex onboards the sessions into the study's `sessions` folder (`${STUDY_FOLDER}/sessions`), and all the commands below find them there. Use `--sessionsfolder` only if you keep the sessions in a different folder; it then takes precedence over the study's `sessions` folder. Naming only the study folder needs QuNex 1.6.0 or newer; with an older container, use `--sessionsfolder="${STUDY_FOLDER}/sessions"` instead of `--studyfolder` in all the commands after `create_study`. The `--inbox` parameter points to the location where the raw data archive is. The archive can be either a subfolder within that folder or a zip package in the folder. With `--sessions` we define which sessions to onboard, here we are specifying a single session, but you can also onboard multiple sessions with one command call by providing a comma separated list with multiple session ids.
 
 In this case the input data are in the HCP format. In other words, folders and files are organized as they are in HCP's unprocessed data packages. With QuNex you can easily onboard other data formats as well, such as BIDS (the `import_bids` command) or raw DICOMs (the `import_dicom` command) that are output directly by the scanner.
 
@@ -57,7 +57,7 @@ wget http://qunex.mblab.si/hca_parameters.txt
 
 # create the batch file
 qunex_container create_batch \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --paramfile="/data/specs/hca_parameters.txt" \
   --targetfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
@@ -72,7 +72,7 @@ The next command is called `setup_hcp`, since we already have a prepared batch f
 
 ``` bash
 qunex_container setup_hcp \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --hcp_filename="userdefined" \
   --bind="/data:/data" \
@@ -87,19 +87,19 @@ Since we have everything setup, processing is now quite easy and because we have
 
 ``` bash
 qunex_container hcp_pre_freesurfer \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
 
 qunex_container hcp_freesurfer \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
 
 qunex_container hcp_post_freesurfer \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
@@ -111,19 +111,19 @@ Once we successfully complete structural preprocessing, we can start with functi
 
 ``` bash
 qunex_container hcp_fmri_volume \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
 
 qunex_container hcp_fmri_surface \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
 ```
 
-Another thing QuNex will do here is it will automatically run the HCP Pipeline command for each BOLD image in the session. Since our session has 7 BOLDs (4 resting state BOLDs and 3 task BOLDs) QuNex will execute 7 HCP Pipelines command calls. Furthermore, as we have `--parelements` set to 4, QuNex will process 4 BOLDs in parallel, when one finishes it will automatically queue a new one. If we set `--parelements` to 7 it would process all 7 in parallel, note that MRI data processing is computationally very demanding and even processing 4 BOLDs in parallel is huge task, if we overload our computer with too much work it will end up working slower than if the amount of work is manageable. Processing 4 BOLDs in parallel already requires decent hardware.
+Another thing QuNex will do here is it will automatically run the HCP Pipeline command for each BOLD image in the session. Since our session has 7 BOLDs (4 resting state BOLDs and 3 task BOLDs) QuNex will execute 7 HCP Pipelines command calls. Furthermore, as we have `--parelements` set to 4, QuNex will process 4 BOLDs in parallel, when one finishes it will automatically queue a new one. If we set `--parelements` to 7 it would process all 7 in parallel, note that MRI data processing is computationally very demanding and even processing 4 BOLDs in parallel is a huge task, if we overload our computer with too much work it will end up working slower than if the amount of work is manageable. Processing 4 BOLDs in parallel already requires decent hardware.
 
 ## Denoising
 
@@ -131,13 +131,13 @@ Next, we will run denoising commands on the functional data we just processed. T
 
 ``` bash
 qunex_container hcp_icafix \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
 
 qunex_container hcp_msmall \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"
@@ -145,11 +145,11 @@ qunex_container hcp_msmall \
 
 ## Diffusion processing
 
-The next modality we will tackle is Diffusion/DWI, the command below should look familiar by now. The only new thing is the `--nv`, diffusion preprocessing facilitates GPUs to significantly speed up the processing, this flag will load the required NVIDIA CUDA drivers. If you do not have a GPU, you need to replace the `--nv` flag with `--hcp_nogpu`.
+The next modality we will tackle is Diffusion/DWI, the command below should look familiar by now. The only new thing is the `--nv`, diffusion preprocessing uses GPUs to significantly speed up the processing, this flag will load the required NVIDIA CUDA drivers. If you do not have a GPU, you need to replace the `--nv` flag with `--hcp_nogpu`.
 
 ``` bash
 qunex_container hcp_diffusion \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --nv \
   --bind="/data:/data" \
@@ -162,7 +162,7 @@ The final modality here is arterial spin labeling (ASL), we can run preprocessin
 
 ``` bash
 qunex_container hcp_asl \
-  --sessionsfolder="${STUDY_FOLDER}/sessions" \
+  --studyfolder="${STUDY_FOLDER}" \
   --batchfile="${STUDY_FOLDER}/processing/batch.txt" \
   --bind="/data:/data" \
   --container="${CONTAINER}"

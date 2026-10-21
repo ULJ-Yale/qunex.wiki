@@ -2,9 +2,9 @@
 
 To be able to process neuroimaging data, processing pipelines (such as HCP minimal processing pipelines) need to be provided with the correct files. When importing data to QuNex—e.g. from raw DICOM files—the information about the session is recorded in the [session acquisition information files](Overview-FileSession). The information stored, however, often does not enable automatic identification of the image types, e.g., which sequence to use as a high-resolution T1w structural image for atlas registration and brain tissue segmentation. To enable easy and robust identification of sequences, [session acquisition information files](Overview-FileSession) are converted to "session pipeline information files" by adding descriptors that identify sequence type and (in the case of BOLD and DWI images) provide additional relevant information.
 
-Session information pipeline files are text files, created automatically by the `create_session_info` command. They are expected to be present in each `<study>/sessions/<session id>` folder. By default, they are named `session_<pipeline>.txt` where `<pipeline>` indicates the pipeline for which they are prepared and optimized for. For an overview of the file format, please see information on [session acquisition information files](Overview-FileSession). This document will present only additional information present in the session pipeline information files.
+Session information pipeline files are text files, created automatically by the `create_session_info` command. They are expected to be present in each `<studyfolder>/sessions/<session id>` folder (`<sessionsfolder>/<session id>` when `--sessionsfolder` names another sessions folder) and, like the [session acquisition information files](Overview-FileSession), record the session's folders relative to that session folder; `create_session_info` writes a folder that the source file records as an absolute path inside the session folder as a relative one. By default, they are named `session_<pipeline>.txt` where `<pipeline>` indicates the pipeline for which they are prepared and optimized for. For an overview of the file format, please see information on [session acquisition information files](Overview-FileSession). This document will present only additional information present in the session pipeline information files.
 
-Session pipeline information files extend [session acquisition information files](Overview-FileSession) only in the descriptors and information present immediately after the sequence number. The standard descriptors recognized by QuNex are:
+Session pipeline information files extend [session acquisition information files](Overview-FileSession) in the descriptors and information present immediately after the sequence number, and in a `<pipeline>ready: true` line (`hcpready: true` for the HCP pipeline) that marks the file as prepared for that pipeline; `setup_hcp` stops at a session file without it, unless it is run with `--check=no`. The standard descriptors recognized by QuNex are:
 
 * `T1w` — high-res T1 structural image,
 * `T2w` — high-res T2 structural image,
@@ -35,10 +35,10 @@ Provided is an example of a [session acquisition information file](Overview-File
 ``` bash
 session: <session_id>
 subject: <subject_id>
-dicom: /<path_to_sessions_folder>/<session_id>/dicom
-raw_data: /<path_to_sessions_folder>/<session_id>/nii
-data: /<path_to_sessions_folder>/<session_id>/4dfpimages
-hpc: /<path_to_sessions_folder>/<session_id>/hpcpreprocessing
+dicom: dicom
+raw_data: nii
+data: 4dfp
+hcp: hcp
 
 age: 21
 handedness: right
@@ -70,10 +70,10 @@ device: Siemens|Prisma_fit|123456
 ``` bash
 session: <session_id>
 subject: <subject_id>
-dicom: /<path_to_sessions_folder>/<session_id>/dicom
-raw_data: /<path_to_sessions_folder>/<session_id>/nii
-data: /<path_to_sessions_folder>/<session_id>/4dfpimages
-hpc: /<path_to_sessions_folder>/<session_id>/hpcpreprocessing
+dicom: dicom
+raw_data: nii
+data: 4dfp
+hcp: hcp
 
 age: 21
 handedness: right
@@ -85,6 +85,8 @@ device: Siemens|Prisma_fit|123456
 
 --hcp_brainsize : 150
 
+hcpready: true
+
 01:              : Survey
 02: T1w          : T1w 0.7mm N2 : se(1): DwellTime(0.0000459): UnwarpDir(z)
 03: T2w          : T2w 0.7mm N2 : se(1): DwellTime(0.0000066): UnwarpDir(z)
@@ -93,11 +95,11 @@ device: Siemens|Prisma_fit|123456
 06: SE-FM-PA     : C-BOLD 3mm 48 2.5s FS-A   : se(1): phenc(PA): EchoSpacing(0.0006146)
 07: bold1:rest   : BOLD 3mm 48 2.5s          : se(1): TR(2.5): phenc(PA): EchoSpacing(0.0006029): filename(rest_PA)
 08: bold2:task   : BOLD 3mm 48 2.5s          : se(1): TR(2.5): phenc(PA): EchoSpacing(0.0006029): filename(task1_PA)
-09: bold2:task   : BOLD 3mm 48 2.5s          : se(1): TR(2.5): phenc(PA): EchoSpacing(0.0006029): filename(task2_PA)
+09: bold3:task   : BOLD 3mm 48 2.5s          : se(1): TR(2.5): phenc(PA): EchoSpacing(0.0006029): filename(task2_PA)
 10: DWI:dir98_AP : dMRI_dir98_AP             : TR(3.23): PEDirection(j-): EchoSpacing(0.000689998)
 11: DWI:dir98_PA : dMRI_dir98_PA             : TR(3.23): PEDirection(j ): EchoSpacing(0.000689998)
 12: DWI:dir99_AP : dMRI_dir99_AP             : TR(3.23): PEDirection(j-): EchoSpacing(0.000689998)
 13: DWI:dir99_PA : dMRI_dir99_PA             : TR(3.23): PEDirection(j ): EchoSpacing(0.000689998)
 ```
 
-Please see [Session acquisition information file](Overview-FileSession) for information about other elements of the file. See the *Mapping data to HCP folder structure* section of the [Running HCP pipeline](UsageDocs-HCPPreprocessing) page for information on how to automatize adding HCP specific descriptors.
+Please see [Session acquisition information file](Overview-FileSession) for information about other elements of the file. See the *Automatically generating session-specific mapping files for HCP data* section of the [Preparing data for the HCP pipeline](UsageDocs-PreparingDataHCP) page for information on how to automatize adding HCP specific descriptors.

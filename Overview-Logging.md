@@ -51,8 +51,18 @@ command that was run, so runs never overwrite or mix with each other:
     └── SLURM_hcp_fmri_volume_job1240.2026-08-11_10.02.11.207446.log
 ```
 
-When you run a command **outside** a study — with no study folder for QuNex to
-find — the same folder is created under `~/qunex_logs/` instead. You can send it
+`<study>` is the study folder, the folder you give with `--studyfolder`, the
+main path parameter of QuNex. The sessions are in `<study>/sessions`, unless
+`--sessionsfolder` names another sessions folder, which then always wins. A run
+that names only its sessions folder is in the study that folder is in. A run
+that names neither takes the current folder to be its sessions folder, and finds
+its study by looking upwards from its log folder, its source folder or the
+current folder: the first folder that carries the `.qunexstudy` file written by
+`create_study` is the study. A study or sessions folder named in a recipe or in
+the batch file header counts the same as one named on the command line.
+
+Only when there is no study to find does a command run **outside** a study, and
+then the same folder is created under `~/qunex_logs/` instead. You can send it
 elsewhere with the `outside_study` setting described further below.
 
 Two parameters change the placement for a single run:
@@ -203,10 +213,12 @@ to the others, so the same log can be found in more than one convenient place:
 
 * `study` — `<study>/logs/<run folder>/comlogs`, keeping all logs of a run
   together;
-* `session` — `<sessions folder>/<session id>/logs/comlogs`, so that a session's
-  logs travel with the session if it is moved or archived;
-* `hcp` — `<sessions folder>/<session id>/hcp/<session id>/logs/comlogs`, next to
-  the HCP results the call produced;
+* `session` — `logs/comlogs` in the session's own folder,
+  `<study>/sessions/<session id>/logs/comlogs`, so that a session's logs travel
+  with the session if it is moved or archived;
+* `hcp` — `logs/comlogs` in the session's HCP folder,
+  `<study>/sessions/<session id>/hcp/<session id>/logs/comlogs`, next to the HCP
+  results the call produced;
 * any path you provide.
 
 ````{admonition} Destination values passed to --log
@@ -270,8 +282,8 @@ of their own:
 ``` bash
 # run from the study folder
 qunex hcp_fmri_volume \
+    --studyfolder="." \
     --batchfile="processing/batch.txt" \
-    --sessionsfolder="sessions" \
     --parsessions="4" \
     --comlog_folders="study|session" \
     --log="keep"

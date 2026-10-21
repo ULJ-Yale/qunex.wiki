@@ -1,6 +1,6 @@
 # Post-mortem macaque tractography
 
-QuNex support processing of post-mortem macaque tractography. Below are the steps included in this processing pipeline.
+QuNex supports processing of post-mortem macaque tractography. Below are the steps included in this processing pipeline.
 
 ## Study creation
 
@@ -8,7 +8,7 @@ Just like any other processing we have to start by creating a study:
 
 ``` bash
 qunex create_study \
-    --studyFolder=/data/macaque_study
+    --studyfolder=/data/macaque_study
 ```
 
 ## Importing the data into QuNex
@@ -16,7 +16,7 @@ qunex create_study \
 For onboarding post-mortem macaque data QuNex uses a specialized function called `import_nhp`. The `import_nhp` is capable of importing folders and archives (`.zip` and `.tar`) with data. The visualization below depicts how the input data should be structured.
 
 ``` bash
-sessions
+macaque_raw
 |
 ├─ session1
 |  └─ dMRI
@@ -36,14 +36,14 @@ sessions
 If the data onboarding process was successful dMRI images for each session will be stored in:
 
 ``` bash
-<sessionsfolder>/<session>/dMRI
+<studyfolder>/sessions/<session>/NHP/dMRI
 ```
 
 Below is an example of data import:
 
 ``` bash
 qunex import_nhp \
-    --sessionsfolder=/data/macaque_study/sessions \
+    --studyfolder=/data/macaque_study \
     --inbox=/data/macaque_raw \
     --overwrite=yes
 ```
@@ -54,7 +54,7 @@ The next processing step in this pipeline is FSL's DTIFIT:
 
 ``` bash
 qunex dwi_dtifit \
-    --sessionsfolder=/data/macaque_study/sessions \
+    --studyfolder=/data/macaque_study \
     --sessions="hilary,jane" \
     --species="macaque"
 ```
@@ -65,7 +65,7 @@ After DTIFIT comes FSL's BEDPOSTX:
 
 ``` bash
 qunex dwi_bedpostx_gpu \
-    --sessionsfolder=/data/macaque_study/sessions \
+    --studyfolder=/data/macaque_study \
     --sessions="hilary,jane" \
     --species="macaque" \
     --bash="module load CUDA/9.1.85" \
@@ -80,7 +80,7 @@ Next, we use the `dwi_f99` QuNex command to register our diffusion to the F99 at
 
 ``` bash
 qunex dwi_f99 \
-    --sessionsfolder=/data/macaque_study/sessions \
+    --studyfolder=/data/macaque_study \
     --sessions="jane,hilary"
 ```
 
@@ -90,7 +90,7 @@ Finally, we can use [`dwi_xtract`](../../api/gmri/dwi_xtract.rst) to get the tra
 
 ``` bash
 qunex dwi_xtract \
-    --sessionsfolder=/gpfs/project/fas/n3/Studies/MBLab/HCPDev/jd_tests/macaque_study/sessions \
+    --studyfolder=/data/macaque_study \
     --sessions="jane,hilary" \
     --species="macaque"
 ```

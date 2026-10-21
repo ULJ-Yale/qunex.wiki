@@ -7,11 +7,11 @@ A batch file (e.g. `batch.txt`) consists of two core elements:
 * the parameter header
 * the session-level information for all sessions to be processed with the parameters in the header
 
-The information for the parameter header is typically taken from the parameter file (commonly stored in: `/<path_to_sessions_folder>/spec/parameters.txt`) to allow flexible deployment and re-generation of the batch file for a given set of sessions. At the same location, you can also find `parameters_example.txt` which can serve as a template for preparatin of your parameter file, note that this example does not include all the possible parameters. The final batch files are by default stored in `/<study_folder>/processing/` to allow easy access to all the study-specific batch iterations. In principle the final batch file can be stored anywhere as long as the relevant QuNex command specifies its absolute path.
+The information for the parameter header is typically taken from the parameter file (commonly stored in `<studyfolder>/sessions/specs/parameters.txt`, which `create_batch` prepends by default when it exists) to allow flexible deployment and re-generation of the batch file for a given set of sessions. The final batch files are by default stored in `<studyfolder>/processing/` to allow easy access to all the study-specific batch iterations. In principle the final batch file can be stored anywhere as long as the relevant QuNex command specifies its absolute path.
 
 ## Batch file group-level header information
 
-The header element of the batch file provides group-level information that will be used across all specified sessions in a form of `--parameter : value` pairs, one per line. Here is a concrete example of a group level section (for full details of all the parameter explanation see `~/qunex/python/qx_utilities/templates/parameters_example.txt`):
+The header element of the batch file provides group-level information that will be used across all specified sessions in a form of `--parameter : value` pairs, one per line. Here is a concrete example of a group level section (`qunex <command> --help` describes the parameters a command takes):
 
 ``` bash
 # --- basic settings
@@ -21,9 +21,8 @@ The header element of the batch file provides group-level information that will 
 --glm_matrix:        both
 --glm_residuals:     forget
 
---bold_preprocess:   WM|flanker|rest
---base_folder:       /data/studies/WM3/sessions
---TR:                2.5
+--bolds:             WM|flanker|rest
+--tr:                2.5
 --omit:              0
 
 --pignore:           hipass=linear|regress=ignore|lopass=linear
@@ -42,6 +41,8 @@ Note that lines starting with `#` are ignored and can be used for comments or to
 
 The header is read by every command you pass the batch file to, not only by the processing commands. Each command picks up the parameters it recognises and ignores the rest, so the header is the right place for anything that holds true for the study as a whole — the image source and target, the TR, the smoothing settings, the log retention. What you type on the command line always takes precedence over what the header says, so a header value is a starting point rather than a commitment. For the full account of which level wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).
 
+The study itself is best named on the command line, with `--studyfolder`, and left out of the header: a header that states an absolute study or sessions folder stops being right as soon as the study is moved. A `sessionsfolder` that a header does state is an explicitly given sessions folder, so it wins over the `sessions` folder of a `--studyfolder` passed on the command line; a `--sessionsfolder` on the command line still overrides it, and `--unset_batch_header_parameters=sessionsfolder` (see below) drops it.
+
 ### Telling a command not to take what the batch file says
 
 Because the header reaches every command, a parameter name that two commands share is a name they now share a *value* for. Most of these are meant to be shared — `overwrite` is the same instruction whoever reads it. A few are not: `targetfile` is a parameter of `create_batch`, `create_session_info`, `gather_behavior` and `pull_sequence_names`, and those four write four different files. A header stating `targetfile` points all of them at one path.
@@ -50,10 +51,10 @@ The first answer is that whatever you type on the command line wins, so stating 
 
 ```bash
 # do not take these from the header
-qunex gather_behavior --batchfile=batch.txt --unset_batch_header_parameters="targetfile"
+qunex gather_behavior --studyfolder=. --batchfile=processing/batch.txt --unset_batch_header_parameters="targetfile"
 
 # do not take these from any session's own entry
-qunex hcp_pre_freesurfer --batchfile=batch.txt --unset_batch_session_parameters="hcp_brainsize"
+qunex hcp_pre_freesurfer --studyfolder=. --batchfile=processing/batch.txt --unset_batch_session_parameters="hcp_brainsize"
 ```
 
 Each takes a parameter name, a comma separated list of them, an array, or a glob pattern — `hcp_*` unsets every HCP parameter the level states. `all` (or `*`) unsets everything it states. They can be written on the command line and, in a recipe, against a command, for a recipe, or in `global_parameters`.
@@ -62,7 +63,7 @@ Each takes a parameter name, a comma separated list of them, an array, or a glob
 
 Two things to know before using `all`:
 
-* It really is all — including a `_sessionsfolder` in the header, which is often how a command finds the study. Name the parameters you mean, or pass `--sessionsfolder` yourself.
+* It really is all — including a `_sessionsfolder` or `_studyfolder` in the header, if that is how the run finds its study. Name the parameters you mean, or pass `--studyfolder` yourself.
 * The per-session level is only ever applied to processing commands, so `unset_batch_session_parameters` has no effect on the utility, MATLAB and Bash commands.
 
 Every run reports what it did not take, under the parameter table, naming the parameters rather than counting them — which is how you check that a pattern removed what you meant it to.
@@ -71,15 +72,15 @@ Please note that if a parameter is specified in the batch file, QuNex will set i
 
 ## Batch file session-level information following the header
 
-Information for each session has the same format as the session information files. To separate information from individual sessions, each new session section has to start with three dashes (`---`) in a line. Continuing the example from above, the session level information could start with:
+Information for each session has the same format as the [session information files](Overview-FileSession), including the session's folders, which are recorded relative to the session's own folder. To separate information from individual sessions, each new session section has to start with three dashes (`---`) in a line. Continuing the example from above, the session level information could start with:
 
 ``` bash
 ---
 session: NK3
 subject: NK3
-dicom: /Volumes/pooh/NK/fMRI/PD-fcMRI-TMS/sessions/NK03/dicom
-raw_data: /Volumes/pooh/NK/fMRI/PD-fcMRI-TMS/sessions/NK03/nii
-hpc: /Volumes/pooh/NK/fMRI/PD-fcMRI-TMS/sessions/NK03/hpc
+dicom: dicom
+raw_data: nii
+hcp: hcp
 
 age: 21
 handedness: right
@@ -94,14 +95,14 @@ group: control
 06: SE-FM-PA:        C-BOLD 3mm 48 2.5s FS-A
 07: bold1:rest:      BOLD 3mm 48 2.5s
 08: bold2:task:      BOLD 3mm 48 2.5s
-09: bold2:task:      BOLD 3mm 48 2.5s
+09: bold3:task:      BOLD 3mm 48 2.5s
 
 ---
 session: NK4
 subject: NK4
-dicom: /Volumes/pooh/NK/fMRI/PD-fcMRI-TMS/sessions/NK04/dicom
-raw_data: /Volumes/pooh/NK/fMRI/PD-fcMRI-TMS/sessions/NK04/nii
-hpc: /Volumes/pooh/NK/fMRI/PD-fcMRI-TMS/sessions/NK04/hpc
+dicom: dicom
+raw_data: nii
+hcp: hcp
 
 age: 24
 handedness: left
@@ -109,7 +110,7 @@ gender: female
 group: intervention
 
 # session level parameters
---TR: 2.0
+--tr: 2.0
 
 01: Survey
 02: T1w:             T1w 0.7mm N2
@@ -119,8 +120,10 @@ group: intervention
 06: SE-FM-PA:        C-BOLD 3mm 48 2.5s FS-A
 07: bold1:rest:      BOLD 3mm 48 2.5s
 08: bold2:task:      BOLD 3mm 48 2.5s
-09: bold2:task:      BOLD 3mm 48 2.5s
+09: bold3:task:      BOLD 3mm 48 2.5s
 ```
+
+The folders are resolved against the sessions folder the command works on — `<studyfolder>/sessions`, or the one `--sessionsfolder` names — and not against the location of the batch file. A session's folder therefore has to be named after its session id (here `NK3` and `NK4`), and a study that is moved or mounted elsewhere needs no edits to its batch files. A folder that lies outside the session folder is recorded as an absolute path, and the absolute folders recorded by batch files written with older QuNex versions keep working.
 
 Note that the information above is also referenced inside the session-specific `session_<pipeline>.txt` files.
 
@@ -130,11 +133,13 @@ The QuNex batch files described above are the 'workhorse' of the preprocessing w
 
 To help with generation of batch files, QuNex provides a convenient [`create_batch`](../../api/gmri/create_batch.rst) command. The command scours all the subfolders in the study sessions directory for the specified session information files and joins them in the specified target file. If desired, the sessions to add can be specified explicitly or taken from another batch or list file. Run `qunex create_batch --help` for more detailed information on the command use.
 
-As noted, the command also prepends the specific batch header parameters. They need to be provided if they are saved in a specific header batch parameters file. The default location of the batch header files is in `/<path_to_study_folder>/sessions/specs/`. The command also supports appending new sessions to an existing batch file. The final batch file with the appended session information is saved in `/<path_to_study_folder>/processing/<name_of_batch_file>.txt`. This file should be used in subsequent processing.
+As noted, the command also prepends the batch header parameters, which it takes from the parameter file given with `--paramfile`, by default `parameters.txt` in the `specs` folder of the sessions folder, `<studyfolder>/sessions/specs/parameters.txt`. The command also supports appending new sessions to an existing batch file. The final batch file with the appended session information is saved to the file given with `--targetfile`, by default `<studyfolder>/processing/batch.txt`. This file should be used in subsequent processing.
 
-Note that if a batch file already exists then the parameter file will not be added to the header of the batch unless `--overwrite` parameter is set to `yes`. If `overwrite` is set to `append`, then the parameters will not be changed; however, any sessions that are not yet present in the batch file will be appended at the end of the batch file.
+At the top of the batch file, `create_batch` also notes the sessions folder and the parameter file it was compiled from, in `# Sessions folder:` and `# Parameter file:` comments that name these paths relative to the batch file's folder when both are in the study. They are a record only: like every line starting with `#`, they are not read, and the sessions folder a command works on is set by `--studyfolder` and `--sessionsfolder` as described above.
 
-Through the batch file, you can also specify session level parameter values. These take precedence over the global parameters, and over the command line as well — they are the most specific statement about a session that the file can make. In the above example, the `TR` parameter is globally set to 2.5, and this value is used for processing all sessions except for `NK4`, where a session level `TR` is set to 2.0. When a session level value applies, the run reports it in that session's own parameter table, marked `batch file (session)`.
+Note that if a batch file already exists then the parameter file will not be added to the header of the batch unless `--overwrite` parameter is set to `yes`. If `overwrite` is set to `append`, then the parameters will not be changed, and the sessions are appended at the end of the batch file; a session that is already in the batch file is replaced.
+
+Through the batch file, you can also specify session level parameter values. These take precedence over the global parameters, and over the command line as well — they are the most specific statement about a session that the file can make. In the above example, the `tr` parameter is globally set to 2.5, and this value is used for processing all sessions except for `NK4`, where a session level `tr` is set to 2.0. When a session level value applies, the run reports it in that session's own parameter table, marked `batch file (session)`.
 
 ## Using a batch file in a command
 
@@ -142,11 +147,11 @@ A batch file is passed to a command with the `--batchfile` parameter, and the se
 
 ``` bash
 qunex hcp_pre_freesurfer \
+    --studyfolder="/data/studies/WM3" \
     --batchfile="/data/studies/WM3/processing/batch.txt" \
-    --sessionsfolder="/data/studies/WM3/sessions" \
     --filter="group:control"
 ```
 
 For the details of selecting sessions, see [Running commands over multiple sessions](UsageDocs-RunningMultipleSessions).
 
-Please see additional help regarding compiling a batch file on [Running HCP minimal preprocessing pipeline](UsageDocs-HCPPreprocessing) page.
+Please see additional help regarding compiling a batch file on the [Preparing study-level batch file and parameters for QuNex workflows](UsageDocs-GeneratingBatchFiles) page.

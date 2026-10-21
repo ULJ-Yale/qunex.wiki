@@ -7,7 +7,7 @@ orphan: true
 
 QuNex commands make use of a large number of parameters — the HCP Pipelines, the additional functional processing of images, and the utility commands that prepare and inspect the data all take their own. Rather than requiring every one of them on every call, QuNex lets you state a value once, at whatever level it belongs to, and picks it up from there.
 
-A parameter value can be specified at five levels. In order of priority, from lowest to highest, they are:
+A parameter value can be specified at six levels. In order of priority, from lowest to highest, they are:
 
 * the command's own default value
 * the header section of the study batch file
@@ -30,7 +30,7 @@ Every parameter has a default, documented in the command's own help (`qunex <com
 
 ## Header section of the study batch file
 
-To run most of processing steps, a batch file needs to be provided (please see [batch file specification](Overview-FileBatch), for information on how to generate it, see [Generating Group Batch Files](UsageDocs-GeneratingBatchFiles)). A batch file consists of a header section and a list of imaging sessions. The header section provides the possibility to specify the default parameter values that are to be used throughout the study. Specifically, the parameters are provided as `_<parameter name>: <parameter value>` pairs. An example might be:
+To run most of processing steps, a batch file needs to be provided (please see [batch file specification](Overview-FileBatch), for information on how to generate it, see [Generating Group Batch Files](UsageDocs-GeneratingBatchFiles)). A batch file consists of a header section and a list of imaging sessions. The header section provides the possibility to specify the default parameter values that are to be used throughout the study. Specifically, the parameters are provided as `--<parameter name>: <parameter value>` pairs (the `_<parameter name>: <parameter value>` form is read as well). An example might be:
 
 ```
 --hcp_brainsize          : 150
@@ -51,7 +51,7 @@ Parameters can be specified when running the command on the command line. Any pa
 
 ## Batch file individual session section
 
-The second part of the study batch file consists of information for each individual session. Within the individual session sections the parameters can be specified in the `_<parameter name>: <parameter value>` format. Any parameter value specified in such a way will override the parameter values specified either in the header section of the study batch file or as command line parameters.
+The second part of the study batch file consists of information for each individual session. Within the individual session sections the parameters can be specified in the `--<parameter name>: <parameter value>` (or `_<parameter name>: <parameter value>`) format. Any parameter value specified in such a way will override the parameter values specified either in the header section of the study batch file or as command line parameters.
 
 ## Image details section
 
@@ -68,7 +68,7 @@ An example section from `batch.txt` file header, individual session section para
 
 ```
 --overwrite         : no
---parsesssions      : 1
+--parsessions       : 1
 --parelements       : 4
 --hcp_seechospacing : 0.0006029
 --hcp_unwarpdir     : y
@@ -76,9 +76,9 @@ An example section from `batch.txt` file header, individual session section para
 ---
 session: OP386_baseline
 subject: OP386
-dicom: /data/my_study/sessions/OP386_baseline/dicom
-raw_data: /data/my_study/sessions/OP386_baseline/nii
-hpc: /data/my_study/sessions/OP386_baseline/hpc
+dicom: dicom
+raw_data: nii
+hcp: hcp
 
 age: 21
 handedness: right
@@ -89,7 +89,7 @@ institution: MR Imaging Center New Amsterdam
 device: Siemens|Prisma_fit|123456
 
 --hcp_brainsize : 150
---hcp_fs_no_conf2hires: TRUE
+--hcp_conf2hires : FALSE
 
 01: Survey
 02: T1w:             T1w 0.7mm N2 : se(1): DwellTime(0.0000459): UnwarpDir(z)
@@ -102,31 +102,48 @@ device: Siemens|Prisma_fit|123456
 09: bold2:task:      BOLD 3mm 48 2.5s          : se(1): phenc(PA): EchoSpacing(0.0006029): filename(task2_PA)
 ```
 
+The session's folders (`dicom`, `raw_data`, `hcp`) are recorded relative to the session's own folder, the `OP386_baseline` folder in the sessions folder, which is why that folder has to be named after the session id (see [batch file specification](Overview-FileBatch)).
+
+## The study and sessions folders
+
+`--studyfolder` is the main path parameter, and the sessions folder follows from it:
+
+* the sessions folder is the `sessions` folder of the study, `<studyfolder>/sessions`;
+* a sessions folder stated at any level — in the batch file header, in the recipe or on the command line — always wins over it, even over a `--studyfolder` given at a higher level, so `--sessionsfolder` is needed only when the sessions are kept somewhere else;
+* the study folder, when it is not stated, is the folder the sessions folder is in;
+* with neither stated, the current folder is taken to be the sessions folder.
+
+The logs of a run are written to `<studyfolder>/logs` (see [Logging and log files](Overview-Logging)), and a sessions folder taken from the study folder is reported with the source `studyfolder` (see [What a run reports](#what-a-run-reports)). Give the study folder on the command line or in the recipe, and keep it and the sessions folder out of the batch file header: as each session's folders are recorded relative to the session's own folder, the batch file then keeps working when the study is moved.
+
 ## Use scenario
 
 If the following example call were made in combination with the above example batch.txt file:
 
 ``` bash
 qunex hcp_pre_freesurfer \
-    --sessionsfolder=/data/mystudy/sessions \
-    --batchfile=/data/mystudy/processing/batch.txt \
+    --studyfolder=/data/my_study \
+    --batchfile=/data/my_study/processing/batch.txt \
     --overwrite="yes" \
-    --parsesssions=2
+    --parsessions=2
 ```
 
 The following parameter values would be used:
 
+* `sessionsfolder=/data/my_study/sessions`
+
+    as no level states a sessions folder, the `sessions` folder of the study given with `--studyfolder` is used, so the folders of session `OP386_baseline` are found in `/data/my_study/sessions/OP386_baseline`
+
 * `hcp_unwarpdir=z`
 
-    as the per sequence value of `UnwarpDir(z)` would take precedence over general specification of `_hcp_unwarpdir : y` in the header section of the batch.txt file
+    as the per sequence value of `UnwarpDir(z)` would take precedence over general specification of `--hcp_unwarpdir : y` in the header section of the batch.txt file
 
-* `parsesssions=2`
+* `parsessions=2`
 
-    as the command line parameter `--parsesssions=2` would take precedence over the `_parsesssions : 1` specification in the header section of the batch.txt file
+    as the command line parameter `--parsessions=2` would take precedence over the `--parsessions : 1` specification in the header section of the batch.txt file
 
 * `overwrite=yes`
 
-    as the command line parameter `--overwrite="yes"` would take precedence over the `_overwrite : no` specification in the header section of the batch.txt file
+    as the command line parameter `--overwrite="yes"` would take precedence over the `--overwrite : no` specification in the header section of the batch.txt file
 
 * `hcp_seechospacing=0.0006029`
 
@@ -140,14 +157,17 @@ Working the precedence out by hand is rarely necessary, because every run opens 
 ---> Parameters for hcp_pre_freesurfer
 
      parameter        source         value
-     ---------------------------------------------------------------
+     -----------------------------------------------------------
      batchfile        command line   /study/processing/batch.txt
      hcp_brainsize    batch file     170
      hcp_t2           batch file     NONE
      overwrite        default        False
+     sessionsfolder   studyfolder    /study/sessions
+     studyfolder      command line   /study
+     -----------------------------------------------------------
 ```
 
-The `source` column names the level, using the same names as the sections above: `default`, `batch file`, `recipe`, `command line`, and `batch file (session)` for a value the batch file states for one session alone.
+The `source` column names the level, using the same names as the sections above: `default`, `batch file`, `recipe`, `command line`, and `batch file (session)` for a value the batch file states for one session alone. A sessions folder that no level states, and that is therefore the `sessions` folder of the study folder, has the source `studyfolder` (see [The study and sessions folders](#the-study-and-sessions-folders)).
 
 Where a session's own section overrides something, that is reported inside the session, so you can see it against the run it applies to:
 
@@ -155,8 +175,9 @@ Where a session's own section overrides something, that is reported inside the s
 ---> Parameters for hcp_pre_freesurfer on session OP386_baseline
 
      parameter       source                 value
-     --------------------------------------------------
+     --------------------------------------------
      hcp_brainsize   batch file (session)   150
+     --------------------------------------------
 ```
 
 The same table is written into the run's log file and into the command's log, so what a run used is a matter of record rather than something to be reconstructed afterwards.

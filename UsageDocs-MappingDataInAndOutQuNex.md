@@ -8,7 +8,7 @@ To map data into the QuNex structure use specific import commands (e.g. [`import
 
 ## The export commands
 
-The export command are designed to support various data mappings out of the QuNex folder hierarchy. Currently only HCP style data is supported, we intend to implement support for additional data hierarchies in the future.
+The export commands are designed to support various data mappings out of the QuNex folder hierarchy. Currently only HCP style data is supported, we intend to implement support for additional data hierarchies in the future.
 
 * The export command first prepares the mapping.
 
@@ -20,59 +20,63 @@ The export command are designed to support various data mappings out of the QuNe
 
 ## The export_hcp command
 
-The `export_hcp` command is designed to support mappings of HCP style data out of the QuNex folder hierarchy. The data preprocessed using the HCP Pipelines is mapped to the provided target location. The mapping assumes  that hcpls folder structure was used for the image processing. It will map all the folders in the session's hcp directory. Files not to be mapped can be explicitly excluded using the regular expressions listed in the `exclude` parameter.
+The `export_hcp` command is designed to support mappings of HCP style data out of the QuNex folder hierarchy. The data preprocessed using the HCP Pipelines is mapped to the provided target location. The mapping assumes  that hcpls folder structure was used for the image processing. It will map all the folders in the session's hcp directory. Files not to be mapped can be explicitly excluded using the regular expressions listed in the `mapexclude` parameter.
 
 ## Arguments
 
 The command facilitates the following arguments:
 
+* `--studyfolder`
+
+    The path to the study folder. The sessions are in its `sessions` folder, unless `--sessionsfolder` names another one.
+
 * `--sessionsfolder`
 
-    Specifies the base study sessions folder within the QuNex folder structure to or from which the data are to be mapped. If not specified explicitly, the current working folder will be taken as the location of the sessionsfolder. [.]
+    The path to the folder with the sessions, from which the data are to be mapped. Set it only when the sessions are not in the `sessions` folder of the study. With neither `--studyfolder` nor `--sessionsfolder` given, the current working folder is used. [`<studyfolder>/sessions`]
 
 * `--batchfile`
 
-    A path to a `batch.txt` file with information on the sessions. [\*]
+    A path to a `batch.txt` file with information on the sessions. Either `--batchfile` or `--sessions` has to be given.
 
 * `--filter`
 
-    An optional parameter used in combination with a `batch.txt` file used to filter sessions to include in the mapping. It is specified as a string in the format: `"<key>:<value>|<key>:<value>"`, where the keys and values refer to information provided by the `batch.txt` file referenced in the `batchfile` parameter. Only the sessions for which all the specified keys match the specified values will be mapped.
+    An optional parameter used in combination with a `batch.txt` file to select the sessions to include in the mapping. It is specified as a string of `<key>:<value>` pairs, where the keys and values refer to information provided by the `batch.txt` file referenced in the `batchfile` parameter. Pairs joined by `|` (`"<key>:<value>|<key>:<value>"`) select the sessions that match any of them, pairs joined by `&` (`"<key>:<value>&<key>:<value>"`) only the sessions that match all of them. Only one of the two operators can be used in a filter, and the values can be glob patterns.
 
 * `--sessions`
 
-    An optional parameter explicitly specifying, which of the sessions identified by the `sessions` parameter are to be mapped. If not specified, all sessions will be mapped.
+    An optional comma or pipe separated list of the sessions to map, which can include glob patterns. With a `batch.txt` file, it selects which of the sessions listed in it are to be mapped; if not specified, all of them will be mapped. Without a batch file, it is matched against the session folders in the sessions folder.
 
 * `--mapaction`
 
-    How to map the data. The following actions are supported:
+    How to map the data ['link']. The following actions are supported:
 
-                          a) 'copy' - the data is copied from source to target,
-
-                          b) 'link' - if possible, hard links are created for the
-
-                          c) 'move' - the data is moved from source to target location. ['link']
+    * `copy` - the data is copied from source to target,
+    * `link` - hard links are created for the files where possible, otherwise the files are copied,
+    * `move` - the data is moved from source to target location.
 
 * `--mapto`
 
-    The external target of the mapping when starting with the QuNex.
+    The external target location of the mapping. It has to be specified.
 
 * `--overwrite`
 
-    Whether existing files at the target location should be overwritten. Possible options are:
+    Whether existing files at the target location should be overwritten ['no']. Possible options are:
 
-        a) yes  - any existing files should be replaced
+    * `yes` - any existing files should be replaced,
+    * `no` - no existing files should be replaced and the mapping should be aborted if any are found,
+    * `skip` - skip files that already exist, process others.
 
-        b) no - no existing files should be replaced and the mapping should be aborted if any are found
-
-        c) skip - skip files that already exist, process others
-
-* `--exclude`
+* `--mapexclude`
 
     A comma separated list of regular expression patterns that specify which files should be excluded from mapping. The regular expression patterns are matched against the full path of the source files.
 
+* `--hcp_suffix`
+
+    An optional suffix of the session's HCP folder: the data are mapped from the `<session id>/hcp/<session id><hcp_suffix>` folder. ['']
+
 * `--verbose`
 
-    Report details while running function
+    Whether to report details while running ['no'].
 
 ## Examples
 
@@ -80,7 +84,7 @@ The command facilitates the following arguments:
 
 We will assume the following:
 
-* data to be mapped is located in the folder `/data/studies/myStudy/sessions`
+* the study is located in the folder `/data/studies/myStudy`, with the data to be mapped in its `sessions` folder
 * a batch file exists in the location `/data/studies/myStudy/processing/batch.txt`
 * we would like to map the data to location `/data/outbox/hcp_formatted/myStudy`
 
@@ -88,7 +92,7 @@ Given the above assumptions the following examples can be run:
 
 ```sh
 qunex export_hcp \
-    --sessionsfolder="/data/studies/myStudy/sessions" \
+    --studyfolder="/data/studies/myStudy" \
     --batchfile="/data/studies/myStudy/processing/batch.txt" \
     --mapto="/data/outbox/hcp_formatted/myStudy" \
     --mapaction="link" \
@@ -102,10 +106,10 @@ exist, they would be skipped, but the processing of other files would take place
 
 ```sh
 qunex export_hcp \
-    --sessionsfolder="/data/studies/myStudy/sessions" \
+    --studyfolder="/data/studies/myStudy" \
     --batchfile="/data/studies/myStudy/processing/batch.txt" \
     --mapto="/data/outbox/hcp_formatted/myStudy" \
-    --filter="group:controls|institution:Yale" \
+    --filter="group:controls&institution:Yale" \
     --mapaction="copy" \
     --overwrite="no"
 ```
@@ -114,7 +118,7 @@ Using the above command, only data from the sessions that are marked in the `bat
 
 ```sh
 qunex export_hcp \
-    --sessionsfolder="/data/studies/myStudy/sessions" \
+    --studyfolder="/data/studies/myStudy" \
     --batchfile="/data/studies/myStudy/processing/batch.txt" \
     --mapto="/data/outbox/hcp_formatted/myStudy" \
     --sessions="AP*,HQ*" \
@@ -127,13 +131,13 @@ be overwritten.
 
 ```sh
 qunex export_hcp \
-    --sessionsfolder="/data/studies/myStudy/sessions" \
+    --studyfolder="/data/studies/myStudy" \
     --batchfile="/data/studies/myStudy/processing/batch.txt" \
     --mapto="/data/outbox/hcp_formatted/myStudy" \
     --mapaction="link" \
-    --exclude="unprocessed,MotionMatrices,MotionCorrection" \
+    --mapexclude="unprocessed,MotionMatrices,MotionCorrection" \
     --overwrite="skip"
 ```
 
 Using the above command, all the sessions specified in the `batch.txt` would be processed, files would be linked, files that already exist would be skipped, and any files for
-which the path include `unprocessed`, 'MotionMatrices' or 'MotionCorrection' would be excluded from the mapping.
+which the path includes `unprocessed`, `MotionMatrices` or `MotionCorrection` would be excluded from the mapping.

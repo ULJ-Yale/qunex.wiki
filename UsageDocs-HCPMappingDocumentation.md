@@ -2,18 +2,18 @@
 
 To be able to process neuroimaging data, the HCP minimal processing pipeline needs to be provided with the correct files. When importing data to QuNex—e.g. from raw DICOM files—the information about the session is recorded in the [session acquisition information files](Overview-FileSession), or `session.txt`. The information stored, however, often does not enable automatic identification of the image types, e.g., which sequence to use as a high-resolution T1w structural image for atlas registration and brain tissue segmentation. To enable easy and robust identification of sequences, these `session.txt` files are converted to HCP session pipeline information files (`session_hcp.txt`) by adding descriptors that identify sequence type and (in the case of BOLD and DWI images) provide additional relevant information.
 
-This step comes after the `import_<datatype>` QuNex command. For an overview of the order in which to run QuNex, see [this schematic](Overview-VisualSchematic)
+This step comes after the `import_<datatype>` QuNex command. For an overview of the order in which to run QuNex, see [this schematic](Overview-VisualSchematic).
 
 ## The QuNex session file (`session.txt`)
 
-Session acqusition information files, or QuNex session files, are text files. They are expected to be present in each `<study>/sessions/<session id>` folder, and are usually automatically generated on data import (eg. [`import_dicom`](../../api/gmri/import_dicom.rst)). For an overview of the format, please see information on [session acquisition information files](Overview-FileSession). Below is an example of what one might look like:
+Session acquisition information files, or QuNex session files, are text files. They are expected to be present in each `<study>/sessions/<session id>` folder, and are usually automatically generated on data import (eg. [`import_dicom`](../../api/gmri/import_dicom.rst)). For an overview of the format, please see information on [session acquisition information files](Overview-FileSession). Below is an example of what one might look like:
 
 ```bash
 session: <session_id>
 subject: <subject_id>
-dicom: <path_to_study_folder/sessions/<session_id>/dicom
-raw_data: <path_to_study_folder/sessions/<session_id>/nii
-hcp: <path_to_study_folder/sessions/<session_id>/hcp
+dicom: dicom
+raw_data: nii
+hcp: hcp
 
 11: SeriesString_for_Localizer
 21: SeriesString_for_T1_Scan
@@ -30,6 +30,8 @@ hcp: <path_to_study_folder/sessions/<session_id>/hcp
 131: SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_91directions
 ```
 
+The session's folders (`dicom`, `raw_data`, `hcp`) are recorded relative to the session's own folder, `<study>/sessions/<session id>`, so the session folder has to be named after the session id. A folder outside the session folder is recorded with its absolute path, and absolute paths, as written by earlier QuNex versions, keep working.
+
 ## HCP session pipeline information file (`session_hcp.txt`)
 
 Similar to QuNex session files, HCP session pipeline information files, or HCP session files, are expected to be present in each `<study>/sessions/<session id>` folder. These files are created by adapting the QuNex session file, and can be done so manually or in batches by using a mapping file in conjunction with `create_session_info`.
@@ -41,9 +43,9 @@ For each individual image you want to process, you must add the above standard n
 ```bash
 session: <session_id>
 subject: <subject_id>
-dicom: <path_to_study_folder/sessions/<session_id>/dicom
-raw_data: <path_to_study_folder/sessions/<session_id>/nii
-hcp: <path_to_study_folder/sessions/<session_id>/hcp
+dicom: dicom
+raw_data: nii
+hcp: hcp
 
 hcpready: true
 11:                  :SeriesString_for_Localizer
@@ -61,9 +63,9 @@ hcpready: true
 131: DWI:dir91_PA    :SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_91directions
 ```
 
-\*Note that BOLD files have a sequential number appended to `bold` specification. This is the number that will be used in many of the QuNex commands and functions. Each BOLD needs to have a unique number, preferentially starting with 1 and increasing in a sequential order. In addition each BOLD file also has an additional descriptor specifying the kind of BOLD that was recorded (`task`, `control` and `rest` above). These descriptors can be used in the QuNex commands to specify which BOLD files to run specific steps on. Finally, note that for DWI data there is a specification that denotes number of directions and the phase-encoding direction (e.g. dir90_PA).
+\*Note that BOLD files have a sequential number appended to `bold` specification. This is the number that will be used in many of the QuNex commands and functions. Each BOLD needs to have a unique number, preferentially starting with 1 and increasing in a sequential order. In addition each BOLD file also has an additional descriptor specifying the kind of BOLD that was recorded (`task` and `rest` above). These descriptors can be used in the QuNex commands to specify which BOLD files to run specific steps on. Finally, note that for DWI data there is a specification that denotes number of directions and the phase-encoding direction (e.g. dir90_PA).
 
-Once generated for each session, these files are then used by the [`setup_hcp`](../../api/gmri/setup_hcp.rst) command to copy and map imported session images (located in `<study>/sessions/<session id>/nii`) into an HCP friendly folder structure inside the session folder (`<study>/sessions/<session id>/hcp/<session id>`)
+Once generated for each session, these files are then used by the [`setup_hcp`](../../api/gmri/setup_hcp.rst) command to copy and map imported session images (located in `<study>/sessions/<session id>/nii`) into an HCP friendly folder structure inside the session folder (`<study>/sessions/<session id>/hcp/<session id>`).
 
 ## HCP session file creation using a mapping file
 
@@ -71,12 +73,19 @@ Though the above file can be created manually, the process can be simplified usi
 
 This command produces the HCP session file, by default `session_hcp.txt`, in each session directory.
 
-To run, the `create_session_info` command needs 2 plain text input files. The first, `sourcefile`, is the aformentioned QuNex session file containing sequence/image names and numbers. This file should automatically be generated upon using a QuNex data import command.
+To run, the `create_session_info` command needs 2 plain text input files. The first, `sourcefile`, is the aforementioned QuNex session file containing sequence/image names and numbers. This file should automatically be generated upon using a QuNex data import command.
 
 The second, `mapping`, must be created by the user. This will be used to assign each sequence to the corresponding standard name specified in your mapping file. This is particularly useful if each sequence name uniquely pairs with an HCP descriptor.
 
-* The default location of this mapping file is `/<path_to_sessions_folder>/sessions/specs/`. When the initial QuNex study hierarchy is generated using `create_study`, an example mapping text file will be generated here to allow users to proceed.
-* If not specified otherwise, the command will look for the `/<path_to_sessions_folder>/sessions/specs/hcp_mapping.txt`.
+* The default location of this mapping file is the `specs` folder of the study's sessions folder, `<study>/sessions/specs/`. A study created by `create_study` with `--folders=legacy` has this folder, with an example mapping text file (`hcp_mapping_example.txt`) in it to allow users to proceed. The default, minimal study structure does not include it, so create the folder before saving the mapping file there.
+* If not specified otherwise (with the `mapping` parameter), the command will look for the `<study>/sessions/specs/hcp_mapping.txt` file.
+
+Given the study folder, the command processes all the sessions in the study's `sessions` folder, using the mapping file in its `specs` folder:
+
+```bash
+qunex create_session_info \
+    --studyfolder="<path_to_study_folder>"
+```
 
 ### Example mapping file
 
@@ -105,8 +114,8 @@ SeriesString_for_DiffusionSequenceDirection_PosteriorAnterior_91directions => DW
 * Lines that include `=>` will be interpreted as mapping descriptions with the convention `<string_a> => <string_b>`
 * The `<string_a>` before the `=>` is mapped to `<string_b>`.
 * Any spaces before or after each string are ignored.
-* Any lines not including `=>` or starting with `#`are ignored.
-* Multiple sources for the same target can be specified.
+* Empty lines and anything following a `#` (comments) are ignored. Any other line has to include `=>`, otherwise `create_session_info` reports the mapping file as invalid.
+* Multiple sources for the same target can be specified, but each source can be mapped only once: a source listed twice is reported as an error.
 
 Sequences can be mapped by specifying a unique sequence name that can be obtained from the `session.txt` file to be assigned a unique user defined sequence descriptor tag:
 
@@ -117,17 +126,17 @@ Sequences can be mapped by specifying a unique sequence name that can be obtaine
 * `SeriesString_for_T1_Scan => T1w` -\> the following line specifies that the sequence named `SeriesString_for_T1_Scan` will be mapped to the descriptor tag `T1w`.
 * Note that if using the \<sequence_name\> specification in the mapping file then this sequence has to always be associated with the same name throughout the study across all sessions and subjects.
 
-If a unique paring between \<sequence_name\> and an HCP descriptor tag is not possible, the sequence can be identified using the unique number (often the order of acquisition) that can be obtained from the `session.txt` file to be assigned a unique user defined sequence descriptor tag:
+If a unique pairing between \<sequence_name\> and an HCP descriptor tag is not possible, the sequence can be identified using the unique number (often the order of acquisition) that can be obtained from the `session.txt` file to be assigned a unique user defined sequence descriptor tag:
 
 ```bash
 <sequence_number> => <user_defined_sequence_descriptor_tag>
 ```
 
-* You can also use asterisk patterns to select multiple images with the same mapping line. For example, the mapping rule `rfMRI_*_AP => bold:rest:phenc(AP)` will map all images whose name matches the `rfMRI_*_AP` pattern (e.g., `rfMRI_REST1_AP`, `rfMRI_REST2_AP`, `rfMRI_SLEEP_AP`) to the defined target (`bold1:rest`, `bold2:rest`, `bold3:rest`, with the appropraiate `phenc`).
+* You can also use asterisk patterns to select multiple images with the same mapping line. For example, the mapping rule `rfMRI_*_AP => bold:rest:phenc(AP)` will map all images whose name matches the `rfMRI_*_AP` pattern (e.g., `rfMRI_REST1_AP`, `rfMRI_REST2_AP`, `rfMRI_SLEEP_AP`) to the defined target (`bold1:rest`, `bold2:rest`, `bold3:rest`, with the appropriate `phenc`).
 
 * `20 => T1w` -\> the following line specifies that the acquisition sequence in the session that is associated with the number `20` will always be mapped to the sequence descriptor tag `T1w` across all sessions.
 
-Sometimes, it is not possible to uniquely map all sequences for a study using just one mapping (For example, some sessions may have an additional `T1w` scan due to scan interruption or poor quality). In these situations, users are encouraged to create multiple mapping files and selectively run `create_session_info` on the appropriate sessions.
+Sometimes, it is not possible to uniquely map all sequences for a study using just one mapping (For example, some sessions may have an additional `T1w` scan due to scan interruption or poor quality). In these situations, users are encouraged to create multiple mapping files and selectively run `create_session_info` on the appropriate sessions (select them with `--sessions`, or with `--batchfile` and `--filter`, and name the mapping file to use with `--mapping`).
 
 #### HCP descriptor tags
 
@@ -155,7 +164,7 @@ This table contains all QuNex compatible HCP sequence descriptor tags:
 
 #### Functional data mapping
 
-In the case of BOLD sequences mapping can become more complicated, as users will also want to specifiy additional sequence info:
+In the case of BOLD sequences mapping can become more complicated, as users will also want to specify additional sequence info:
 
 ```bash
 <sequence_name OR sequence_number> => <user_defined_sequence_descriptor_tag>:[<user_defined_sequence_info>:]
@@ -232,7 +241,7 @@ session: sess02
 21: bold1:rest   : REST
 ```
 
-In this case, image `04` gets `bold5` because `bold3` is reserved for `TASK1` in the mapping file.
+In this case, image `41` gets `bold5` because `bold3` and `bold4` are reserved for `TASK1` and `TASK2` in the mapping file.
 
 ```bash
 session: sess03
@@ -282,15 +291,15 @@ fieldmap_magnitude2  => FM-Magnitude: fm(1)
 
 ## BOLD file naming conventions
 
-By default, QuNex will rename bolds as `<hcp_bold_prefix>_<bold_number>`. An alternative naming can be achieved through the `hcp_filename` parameter, it can be set to 2 options:
+By default, QuNex will rename bolds as `<hcp_bold_prefix><bold_number>` (e.g. `BOLD_1` with the default `BOLD_` prefix). An alternative naming can be achieved through the `hcp_filename` parameter, it can be set to 2 options:
 
 * 'automated'   ... files should be named using QuNex automated naming (e.g. BOLD_1) [default],
-* 'userdefined' ... files should be named using user defined names (e.g.rfMRI_REST1_AP).
+* 'userdefined' ... files should be named using user defined names (e.g. rfMRI_REST1_AP).
 
 So, if you would like more descriptive BOLD filenames, you can set the `hcp_filename` parameter to `userdefined`. Note that the filename to be used has to be provided in the `session_hcp.txt` file or the standard/`automated` naming will be used. Below is an example that adds the filename info to the `session_hcp.txt` file.
 
 ``` bash
 07: bold1:rest: BOLD 3mm 48 2.5s: se(1): phenc(PA): EchoSpacing(0.0006029): filename(rest_PA)
 08: bold2:task: BOLD 3mm 48 2.5s: se(1): phenc(PA): EchoSpacing(0.0006029): filename(task1_PA)
-09: bold2:task: BOLD 3mm 48 2.5s: se(1): phenc(PA): EchoSpacing(0.0006029): filename(task2_PA)
+09: bold3:task: BOLD 3mm 48 2.5s: se(1): phenc(PA): EchoSpacing(0.0006029): filename(task2_PA)
 ```

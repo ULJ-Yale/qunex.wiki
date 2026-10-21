@@ -101,9 +101,21 @@ The subject specific ROI file has to be listed in the `.list` file or string as 
 
 If a path to a CIFTI label image is provided, then the labels defined in the file will be used to specify ROIs. If one wants to use only a subset of ROIs or maps defined in the label image, these can be specified using optional key-value pairs in the `roiinfo` parameter (see below).
 
+This holds for both a dense (`dlabel`) and a parcellated (`plabel`) label image. What differs is what the ROI are defined over. In a dense label image a row is a grayordinate, so the resulting ROI match dense (`dtseries`) data. In a parcellated label image a row is a parcel, so the resulting ROI match parcellated (`ptseries`) data of the same parcellation, row for row. **This is how regions of parcellated data are selected**: provide the `plabel` file matching the parcellation the bold files were parcellated with, and name the regions with the `rois` optional parameter.
+
+Each label becomes one ROI in both cases, so a parcel level label file gives one ROI per parcel, whereas one that labels parcels by network gives one ROI per network, spanning every parcel assigned to it. For example, to compute a seedmap for a single parcel of the Cole-Anticevic parcellation from parcellated bold files:
+
+```
+--roiinfo="/data/ROI/CAB-NP_parcels.plabel.nii|rois:Visual1-55_L-Thalamus"
+```
+
+The same region can be named by its index instead, `rois:39`. The resulting seedmaps are saved as `pscalar` files, with one value per parcel.
+
 ### CIFTI parcellated image
 
-If a path to a parcellated file (e.g., a `pscalar` or `ptseries`) is provided, then the information about the parcels will be extracted from the file and used to define ROI. Again, if one wants to use only a subset of parcels defined in the parcellated image file, these can be specified using optional key-value pairs in the `roiinfo` parameter (see below).
+If a path to a parcellated *data* file (e.g., a `pscalar` or `ptseries`) is provided, then the information about the parcels will be extracted from the file and used to define ROI: the values of such a file are data rather than region codes, so it is its parcellation that specifies the ROI, one per parcel, named after it. The parcels are expanded onto a full, standard dense image, so that the ROI can be used on dense data of a different resolution than the ROI file. Again, if one wants to use only a subset of parcels defined in the parcellated image file, these can be specified using optional key-value pairs in the `roiinfo` parameter (see below).
+
+To define ROI over the rows of parcellated data instead of over grayordinates, provide a matching parcellated label (`plabel`) file, as described above.
 
 ### Volume or CIFTI dense files
 
@@ -127,7 +139,7 @@ A comma separated list specifying indices of the volumes to be used to define RO
 - **maps**
 A comma separated list specifying names of maps (e.g. in a `dscalar` image) to use to define ROI.
 - **rois**
-A comma separated list specifying ROI indices or ROI names to  retain and use. The specification will reorder the ROI in the order listed in the parameter.
+A comma separated list specifying ROI indices or ROI names to  retain and use. The specification will reorder the ROI in the order listed in the parameter. For a label image the names are the label names read from the file, so this is how a specific region or network is selected. A name or an index that is not present in the file is reported as an error.
 - **roinames**
 A comma separated list of names for the ROI that are created. They should be listed in the order the ROI are created, this being the order of the sorted ROI integer codes, the order of the volumes to be used as ROI masks, or the order specified in the "rois" parameter.
 - **threshold**
@@ -156,6 +168,8 @@ When the input files for the analysis (the ones specified as the input files) ar
 ```
 --roi_info="parcels:LDLPFC,RDLPFC,RACC,LACC,RTh,LTh"
 ```
+
+Note that `parcels:` is the whole value of `roi_info` here, naming parcels of the input files' own parcellation, and that it is supported by `fc_extract_roi_timeseries` only. It is **not** an optional key-value pair, so it can not be appended to a file path with a `|` character — the key that selects among the ROI a file defines is `rois`, and it works with every command listed above. An unknown key is reported as an error rather than ignored.
 
 ## Specifying frames to include in the analysis
 

@@ -40,8 +40,12 @@ All the commands listed above are run using QuNex processing engine. To successf
 The following parameters are relevant when running BOLD processing steps:
 
 ```
---batchfile       ... The batch.txt file with all the session information [batch.txt].
---sessionsfolder  ... The path to the study/sessions folder, where the imaging data is supposed to go [.].
+--batchfile       ... The batch.txt file with all the session information.
+--studyfolder     ... The path to the study folder. The sessions are in its `sessions` folder,
+                      unless --sessionsfolder names another one.
+--sessionsfolder  ... The path to the folder with the sessions. Set it only when the sessions are
+                      not in the `sessions` folder of the study. With neither --studyfolder nor
+                      --sessionsfolder given, the current folder is used [<studyfolder>/sessions].
 --parsessions     ... How many sessions to run in parallel [1].
 --parelements     ... How many elements (e.g. bold images) to process concurrently [1].
                       Used in all functions with the exception of create_stats_report and
@@ -49,7 +53,7 @@ The following parameters are relevant when running BOLD processing steps:
 --overwrite       ... Whether to overwrite existing data (yes) or not (no) [no].
 --bolds           ... Which bold images (as they are specified in the batch.txt file) are to be
                       processed. It can be a single type (e.g. 'task'), a pipe separated list (e.g.
-                      'WM|Control|rest') or 'all' to process all [rest].
+                      'WM|Control|rest') or 'all' to process all [all].
 --boldname        ... The default name of the bold files in the images folder [bold].
 --sessions        ... An optional pipe separated list of id codes of sessions that are to be processed.
                       All sessions will be processed if not specified.
@@ -83,8 +87,8 @@ In this step [`create_bold_brain_masks`](../../api/gmri/create_bold_brain_masks.
 ``` bash
 # run from the study folder
 qunex create_bold_brain_masks \
+    --studyfolder="." \
     --batchfile="processing/batch.txt" \
-    --sessionsfolder="sessions" \
     --parsessions="10" \
     --parelements="4" \
     --bolds="all" \
@@ -112,8 +116,8 @@ In this step [`compute_bold_stats`](../../api/gmri/compute_bold_stats.rst) comma
 ``` bash
 # run from the study folder
 qunex compute_bold_stats \
+    --studyfolder="." \
     --batchfile="processing/batch.txt" \
-    --sessionsfolder="sessions" \
     --parsessions="10" \
     --parelements="4" \
     --bolds="all" \
@@ -137,12 +141,11 @@ Scrubbing specific options:
                   processing and analysis [0].
 --mov_before  ... How many frames before each frame identified as bad to also exclude from further
                   processing and analysis [0].
---mov_bad     ... Which criteria to use for identification of bad frames [udvarsme].
 
 Reporting specific options:
 
---TR          ... TR of the BOLD files [2.5].
---mov_pref    ... The prefix to be used for the group reports [].
+--tr          ... TR of the BOLD files [2.5].
+--mov_pref    ... The prefix to be used for the figure plot files [].
 --mov_plot    ... The base name of the plot files. If set to empty no plots are generated [mov_report].
 --mov_mreport ... The name of the group movement report file. If set to an empty string, no file is
                   generated [movement_report.txt].
@@ -157,8 +160,8 @@ Reporting specific options:
 --mov_fidl    ... Whether to create a fidl file snippets with listed bad frames, and what criterium
                   to use for the definition of bad frames (mov/dvars/dvarsme/idvars/idvarsme/
                   udvars/udvarsme). Set to none to not generate them [udvarsme].
---mov_pdf     ... The name of the folder in sessions/QC/movement in which to copy the individuals'
-                  movement plots [movement_plots].
+--mov_pdf     ... The name of the folder in <sessionsfolder>/QC/movement in which to copy the
+                  individuals' movement plots [movement_plots].
 ```
 
 #### Creating statistics report - examples
@@ -166,8 +169,8 @@ Reporting specific options:
 ``` bash
 # run from the study folder
 qunex create_stats_report \
+    --studyfolder="." \
     --batchfile="processing/batch.txt" \
-    --sessionsfolder="sessions" \
     --parsessions="10" \
     --bolds="all" \
     --overwrite="no"
@@ -198,8 +201,8 @@ In this step `extract_nuisance_signal` command is used to extract nuisance signa
 ``` bash
 # run from the study folder
 qunex extract_nuisance_signal \
+    --studyfolder="." \
     --batchfile="processing/batch.txt" \
-    --sessionsfolder="sessions" \
     --parsessions="10" \
     --parelements="4" \
     --bolds="all" \
@@ -252,7 +255,7 @@ Movement scrubbing action
 
 Volume smoothing
 ----------------
---voxel_smooth  ... Gaussian smoothing FWHM in voxels [2]
+--voxel_smooth  ... Gaussian smoothing FWHM in voxels [1]
 --smooth_mask   ... Whether to smooth only within a mask, and what mask to use
                     (nonzero/brainsignal/brainmask/<filename>)[false].
 --dilate_mask   ... Whether to dilate the image after masked smoothing and what mask to use
@@ -260,16 +263,18 @@ Volume smoothing
 
 Cifti smoothing
 ---------------
---surface_smooth  ... FWHM for gaussian surface smoothing in mm [6.0].
---volume_smooth   ... FWHM for gaussian volume smoothing in mm [6.0].
---omp_threads     ... Number of cores to be used by wb_command. 0 for no change of system settings [0].
+--surface_smooth  ... FWHM for gaussian surface smoothing in mm [2.0].
+--volume_smooth   ... FWHM for gaussian volume smoothing in mm [2.0].
+--omp_threads     ... Number of threads to be used by wb_command (OMP_NUM_THREADS). If not set, the
+                      available cores are shared between the parallel jobs (1 to 8 each), unless
+                      OMP_NUM_THREADS is already set in the environment [].
 
 Temporal filtering
 ------------------
 --hipass_filter  ... The frequency for high-pass filtering in Hz [0.008].
 --lopass_filter  ... The frequency for low-pass filtering in Hz [0.09].
 --hipass_do      ... Which signal besides BOLD to also high-pass filter ['nuisance']
---lopas_do       ... Which signal besides BOLD to also low-pass filter ['nuisance,movement,task,events']
+--lopass_do      ... Which signal besides BOLD to also low-pass filter ['nuisance,movement,task,events']
 
 Regression
 ----------
@@ -299,8 +304,8 @@ Regression
 ``` bash
 # run from the study folder
 qunex preprocess_bold \
+    --studyfolder="." \
     --batchfile="processing/batch.txt" \
-    --sessionsfolder="sessions" \
     --parsessions="10" \
     --parelements="4" \
     --bolds="all" \
@@ -313,8 +318,8 @@ qunex preprocess_bold \
 ``` bash
 # run using absolute paths with scheduler
 qunex preprocess_bold \
+    --studyfolder="<path_to_study_folder>" \
     --batchfile="<path_to_study_folder>/processing/batch.txt" \
-    --sessionsfolder="<path_to_study_folder>/sessions" \
     --parsessions="4" \
     --parelements="4" \
     --bolds="rest" \
@@ -372,7 +377,7 @@ Movement scrubbing action
 
 Volume smoothing
 ----------------
---voxel_smooth  ... Gaussian smoothing FWHM in voxels [2]
+--voxel_smooth  ... Gaussian smoothing FWHM in voxels [1]
 --smooth_mask   ... Whether to smooth only within a mask, and what mask to use
                     (nonzero/brainsignal/brainmask/<filename>)[false].
 --dilate_mask   ... Whether to dilate the image after masked smoothing and what mask to use
@@ -380,16 +385,18 @@ Volume smoothing
 
 Cifti smoothing
 ---------------
---surface_smooth  ... FWHM for gaussian surface smoothing in mm [6.0].
---volume_smooth   ... FWHM for gaussian volume smoothing in mm [6.0].
---omp_threads     ... Number of cores to be used by wb_command. 0 for no change of system settings [0].
+--surface_smooth  ... FWHM for gaussian surface smoothing in mm [2.0].
+--volume_smooth   ... FWHM for gaussian volume smoothing in mm [2.0].
+--omp_threads     ... Number of threads to be used by wb_command (OMP_NUM_THREADS). If not set, the
+                      available cores are shared between the parallel jobs (1 to 8 each), unless
+                      OMP_NUM_THREADS is already set in the environment [].
 
 Temporal filtering
 ------------------
 --hipass_filter  ... The frequency for high-pass filtering in Hz [0.008].
 --lopass_filter  ... The frequency for low-pass filtering in Hz [0.09].
 --hipass_do      ... Which signal besides BOLD to also high-pass filter ['nuisance']
---lopas_do       ... Which signal besides BOLD to also low-pass filter ['nuisance,movement,task,events']
+--lopass_do      ... Which signal besides BOLD to also low-pass filter ['nuisance,movement,task,events']
 
 Regression
 ----------
@@ -419,10 +426,10 @@ Regression
 ``` bash
 # run from the study folder for fcMRI preprocessing
 qunex preprocess_conc \
+    --studyfolder="." \
     --batchfile="processing/batch_wm.txt" \
-    --sessionsfolder="sessions" \
     --parsessions="10" \
-    --bolds=<Root_name_of_concatenation_files> \
+    --bolds="<Root_name_of_concatenation_files>" \
     --event_file="<Root_name_of_events_files>" \
     --bold_actions="shrc" \
     --bold_nuisance="m,V,WM,WB,1d,e" \

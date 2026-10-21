@@ -30,17 +30,22 @@ Which of these are read is up to you, through `--qc_summary_modules`. A stage yo
 
 ```bash
 qunex run_qc_summary \
-    --batchfile=<path to batch file> \
-    --sessionsfolder=<path to sessions folder>
+    --studyfolder=<path to study folder> \
+    --batchfile=<path to batch file>
 ```
 
-That is the whole of a normal invocation. Everything else has a default that suits a study processed the usual way.
+That is the whole of a normal invocation. Everything else has a default that suits a study processed the usual way. The examples below are run from the study folder, hence `--studyfolder=.`.
 
 **General parameters.** The command takes the same session selection and path parameters as the rest of QuNex, so it sees exactly the sessions and files your other commands see:
 
 ```
 --batchfile      ... The batch.txt file with all the session information.
---sessionsfolder ... The path to the study/sessions folder [.].
+--studyfolder    ... The path to the study folder. The sessions are in its
+                     `sessions` folder, unless --sessionsfolder names another one.
+--sessionsfolder ... The path to the folder with the sessions. Set it only when
+                     the sessions are not in the `sessions` folder of the study.
+                     With neither --studyfolder nor --sessionsfolder given, the
+                     current folder is used [<studyfolder>/sessions].
 --sessions       ... An optional pipe separated list of id codes of sessions to
                      report on. All sessions in the batch file if not specified.
 --filter         ... An optional "<key>:<value>|<key>:<value>" filter, to report
@@ -98,10 +103,10 @@ See [BOLD movement scrubbing](UsageDocs-MovementScrubbing) for what each criteri
 
 ## What it writes
 
-Each run writes a folder of its own into the study's QC folder, named after the moment it started:
+Each run writes a folder of its own into the study's QC folder (the `QC` folder of the sessions folder), named after the moment it started:
 
 ```
-<sessionsfolder>/QC/qc_summary_2026-08-13_14.32.21/
+<studyfolder>/sessions/QC/qc_summary_2026-08-13_14.32.21/
     qc_summary.tsv               one row per session
     qc_summary_bold.tsv          one row per session and BOLD run
     qc_summary_bold_traces.json  the per-frame measures
@@ -142,13 +147,13 @@ Sometimes you want the other thing: what *would* have been excluded at a differe
 ```bash
 # what your pipeline actually did -- flags = pipeline
 qunex run_qc_summary \
-    --batchfile=processing/batch.txt \
-    --sessionsfolder=sessions
+    --studyfolder=. \
+    --batchfile=processing/batch.txt
 
 # what a stricter threshold would have cost -- flags = recomputed
 qunex run_qc_summary \
+    --studyfolder=. \
     --batchfile=processing/batch.txt \
-    --sessionsfolder=sessions \
     --mov_fd=0.3
 ```
 
@@ -176,11 +181,12 @@ Only one thing counts as a failure: being unable to build the report you asked f
 Reading every dense timeseries is by a wide margin the slowest part of the command, and it is the only part that touches the BOLD image data. Two switches matter:
 
 ```bash
+# read eight sessions at once, and skip temporal SNR and cortical coverage
 qunex run_qc_summary \
+    --studyfolder=. \
     --batchfile=processing/batch.txt \
-    --sessionsfolder=sessions \
-    --parelements=8 \        # read eight sessions at once
-    --qc_summary_tsnr=no     # skip temporal SNR and cortical coverage
+    --parelements=8 \
+    --qc_summary_tsnr=no
 ```
 
 With `--qc_summary_tsnr=no` the BOLD table still carries everything from the movement and scrubbing files; only `tsnr_median` and `coverage_pct` are left blank. It is a good first pass on a large study.
@@ -191,8 +197,8 @@ A complete run over a study, with the report:
 
 ```bash
 qunex run_qc_summary \
+    --studyfolder=. \
     --batchfile=processing/batch.txt \
-    --sessionsfolder=sessions \
     --parelements=8
 ```
 
@@ -209,7 +215,7 @@ Compiling study QC summary ...
      ... --qc_summary_tsnr: True
      ... --mov_bad: udvarsme
      ... --mov_fd: 0.5
----> Writing results to sessions/QC/qc_summary_2026-08-13_14.32.21
+---> Writing results to /data/studies/myStudy/sessions/QC/qc_summary_2026-08-13_14.32.21
 ---> Compiling information for 39 sessions, 8 at a time
 ---> Working on OP1000 ...
      ... 31 measures read, 4 BOLD runs
@@ -235,8 +241,8 @@ Two narrower runs. The structural stages only, tables without a report:
 
 ```bash
 qunex run_qc_summary \
+    --studyfolder=. \
     --batchfile=processing/batch.txt \
-    --sessionsfolder=sessions \
     --qc_summary_modules="prefs fs postfs" \
     --qc_summary_report=no
 ```
@@ -245,8 +251,8 @@ and a single session's resting-state runs, for a closer look at one participant:
 
 ```bash
 qunex run_qc_summary \
+    --studyfolder=. \
     --batchfile=processing/batch.txt \
-    --sessionsfolder=sessions \
     --sessions=OP1025 \
     --bolds=rest
 ```

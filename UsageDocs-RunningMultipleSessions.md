@@ -16,16 +16,20 @@ We took special care that the user interface would be the same irrespective of t
 
 They mean the same thing for every command that accepts them, whether you call it directly, through a recipe, through a scheduler, or through `qunex_container`.
 
+### The study folder
+
+Whichever way the sessions are selected, QuNex finds them through the study folder. `--studyfolder` is the main path parameter of QuNex: the sessions are in `<studyfolder>/sessions`, unless `--sessionsfolder` names another folder — on the command line, in the batch file header or in a recipe — which then always wins. With neither given, the current folder is used. The logs of each run are written to `<studyfolder>/logs`. For the layout of a study, see [Organization of files and folders within a QuNex study](Overview-FilesFoldersOrganization).
+
 ### The batch file
 
-The batch file provides a list of all — or a related subset of — the sessions in the study. It holds both detailed information about each session (paths to the session's data, the list of all its images, and arbitrary key-value descriptors such as `group` or `gender`) and the study-level parameters that apply to all of them. For details, see the specification of the [batch file](Overview-FileBatch).
+The batch file provides a list of all — or a related subset of — the sessions in the study. It holds both detailed information about each session (paths to the session's data relative to the session's own folder, the list of all its images, and arbitrary key-value descriptors such as `group` or `gender`) and the study-level parameters that apply to all of them. For details, see the specification of the [batch file](Overview-FileBatch).
 
 You give it as the value of `--batchfile`:
 
 ```bash
 qunex hcp_pre_freesurfer \
-    --batchfile="/data/studies/myStudy/processing/batch.txt" \
-    --sessionsfolder="/data/studies/myStudy/sessions"
+    --studyfolder="/data/studies/myStudy" \
+    --batchfile="/data/studies/myStudy/processing/batch.txt"
 ```
 
 With no further parameters, the command runs over every session listed in the file.
@@ -72,10 +76,10 @@ Use one operator at a time: a filter that mixes `|` and `&` is reported as an er
 
 ```bash
 qunex compute_bold_stats \
+    --studyfolder="/data/studies/myStudy" \
     --batchfile="/data/studies/myStudy/processing/batch.txt" \
     --sessions="AP*" \
-    --filter="group:control" \
-    --sessionsfolder="/data/studies/myStudy/sessions"
+    --filter="group:control"
 ```
 
 ### Checking a selection before you run it
@@ -84,10 +88,10 @@ Selections are easy to get subtly wrong, and a long pipeline is an expensive pla
 
 ```bash
 qunex list_sessions \
+    --studyfolder="/data/studies/myStudy" \
     --batchfile="/data/studies/myStudy/processing/batch.txt" \
     --sessions="AP*" \
-    --filter="group:control" \
-    --sessionsfolder="/data/studies/myStudy/sessions"
+    --filter="group:control"
 ```
 
 ```
@@ -102,11 +106,11 @@ Some commands do their work before a batch file exists — importing data is the
 
 ```bash
 qunex import_dicom \
-    --sessionsfolder="/data/studies/myStudy/sessions" \
+    --studyfolder="/data/studies/myStudy" \
     --sessions="or265,or319,ct17,ct21"
 ```
 
-Patterns work here too, matched against the folders in the sessions folder, so `--sessions="or*,ct*"` picks up every session whose folder name starts with `or` or `ct`.
+Patterns work here too, matched against the session folders in the study's sessions folder (`<studyfolder>/sessions`), so `--sessions="or*,ct*"` picks up every session whose folder name starts with `or` or `ct`. The import commands are the exception: they select among the data waiting in their inbox, each by its own rules. [`import_dicom`](../../api/gmri/import_dicom.rst), for one, takes regular expressions there, so with it the same selection is written `--sessions="or.*,ct.*"`.
 
 ### List files
 
@@ -128,14 +132,16 @@ Every run opens by printing the parameters the command is about to be run with, 
 ---> Parameters for hcp_pre_freesurfer
 
      parameter        source         value
-     ---------------------------------------------------------------
+     -----------------------------------------------------------
      batchfile        command line   /study/processing/batch.txt
      hcp_brainsize    batch file     170
      hcp_t2           batch file     NONE
      overwrite        default        False
+     sessionsfolder   studyfolder    /study/sessions
+     studyfolder      command line   /study
 ```
 
-The same table is written into the run's log, so what a run actually used stays on record rather than having to be reconstructed afterwards. For a full account of where a parameter value can come from and which source wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).
+Here the study folder was given on the command line, and the sessions folder derived from it is reported with the source `studyfolder`. The same table is written into the run's log, so what a run actually used stays on record rather than having to be reconstructed afterwards. For a full account of where a parameter value can come from and which source wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).
 
 ## The types of commands
 

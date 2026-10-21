@@ -35,9 +35,9 @@ An example way to run extract_nuisance_signal would be:
 
 ```
 qunex extract_nuisance_signal \
+    --studyfolder="/data/mystudy" \
     --batchfile="/data/mystudy/processing/batch.txt" \
-    --sessionsfolder="sessions" \
-    --sessionid="<session id>" \
+    --sessions="<session id>" \
     --overwrite=yes \
     --bolds=rest \
     --wbmask="/path/to/<session_id>_DV.names" \
@@ -48,7 +48,7 @@ By adding --nroi, ROI defined in the `<session_id>_DV.names` file will be added 
 
 ## Computing the regression with custom nuisance regressors
 
-Lastly is the regression of nuisance parameters in the QuNex `preprocess_conc` or `preprocess_bold` command. For each bold there exists a corresponding `bold[N].nuisance` file in the `sessions/<session id>/images/functional/movement folder`. That file by default looks like this:
+Lastly is the regression of nuisance parameters in the QuNex `preprocess_conc` or `preprocess_bold` command. For each bold there exists a corresponding `bold[N].nuisance` file in the `<sessionsfolder>/<session id>/images/functional/movement` folder (by default `<studyfolder>/sessions/<session id>/images/functional/movement`). That file by default looks like this:
 
 ```
 frame            V                WM               WB
@@ -75,9 +75,9 @@ where `DV` in this example would stand for “draining veins”. The `DV` column
 If the `.nuisance` file is prepared in this manner, then you can regress the `DV` signal in the `preprocess_bold` or `preprocess_conc` command simply by adding `DV` to the `--bold_nuisance` parameter in the call. e.g.:
 
 ```
-qunex preprocess_bold
+qunex preprocess_bold \
+    --studyfolder=/data/mystudy \
     --batchfile="/data/mystudy/processing/batch.txt" \
-    --sessionsfolder=sessions \
     --overwrite=no \
     --bolds=rest \
     --bold_actions="s,h,r,c,l" \

@@ -26,7 +26,7 @@ The tools described use two sources of information that can be used to identify 
 
 The second source of information is the acquired BOLD timeseries itself. By comparing intensity values from frame to frame, one can track the signal changes across the BOLD timeseries and identify frames in which signal change exceeds a chosen threshold. The specific parameter used to measure signal change by QuNex tools is dvars, described by Power et al. (2012). In short, dvars is computed by calculating difference between two timeframes for each voxel within the brain separately. The differences are then squared and a square root of the mean is computed. To normalize it, the computed RMS (root mean square) is divided by mean intensity and multiplied by 100 to reflect mean percent change of the signal. Power et al. (2012) suggest to use 3 as a sensible threshold value for the resulting parameter.
 
-Dvars reflects not only movement effects on the signal but also the effects of signal of interest and overall noise, and quite possibly other properties such as voxel size, TR, brain size, tissue composition and others. For that reason some BOLD timeseries have higher mean dvars then others, reflecting higher baseline frame-to-frame differences. When baseline dvars is higher, relatively smaller changes in the signal can lead to crossing the chosen threshold. To account for the differences in baseline frame-to-frame variability QuNex tools also express dvars at each frame as a ratio to baseline dvars, computed as median across the BOLD timeseries. The resulting dvarsme statistic for each frame is interpreted as the factor of change compared to baseline (e.g. dvarsme of 2 means that the change in that frame was 2 times higher than baseline change between successive frames across the run). The proposed default dvarsme threshold is 1.5.
+Dvars reflects not only movement effects on the signal but also the effects of signal of interest and overall noise, and quite possibly other properties such as voxel size, TR, brain size, tissue composition and others. For that reason some BOLD timeseries have higher mean dvars than others, reflecting higher baseline frame-to-frame differences. When baseline dvars is higher, relatively smaller changes in the signal can lead to crossing the chosen threshold. To account for the differences in baseline frame-to-frame variability QuNex tools also express dvars at each frame as a ratio to baseline dvars, computed as median across the BOLD timeseries. The resulting dvarsme statistic for each frame is interpreted as the factor of change compared to baseline (e.g. dvarsme of 2 means that the change in that frame was 2 times higher than baseline change between successive frames across the run). The proposed default dvarsme threshold is 1.5.
 
 Using both sources frames with excessive movement and/or signal change are easily identified. As the changes can be smeared in time due to filtering and other manipulations of the BOLD timeseries Power et al. (2012) suggest to reject not only the identified frame, but also one preceding and two following frames. QuNex tools allow specification of how many frames before and after identified artifactual frames to be also marked as bad.
 
@@ -40,7 +40,7 @@ In the following sections tools for performing each of the listed steps will be 
 
 ## Supported methods implemented in MATLAB / Octave
 
-For computation of BOLD statistics, identification of bad frame `img_stats_time` and `img_compute_scrub` methods are used, respectively. Note that these are 'core' functions implemented in MATLAB (or Octave). These functions are called automatically by 'higher-order' QuNex BOLD de-noising tools. However, a user can envoke them specifically within MATLAB.
+For computation of BOLD statistics, identification of bad frame `img_stats_time` and `img_compute_scrub` methods are used, respectively. Note that these are 'core' functions implemented in MATLAB (or Octave). These functions are called automatically by 'higher-order' QuNex BOLD de-noising tools. However, a user can invoke them specifically within MATLAB.
 
 ### img_stats_time method
 
@@ -105,9 +105,9 @@ The possible criteria for identification of bad frames are:
 * `idvars` ... both fdt and dvarsmt are exceeded (i for intersection)
 * `udvars` ... either fdt or dvarsmt are exceeded (u for union)
 * `idvarsme` ... both fdt and dvarsmet are exceeded
-* `udvarsme` ... either fdt or udvarsmet are exceeded
+* `udvarsme` ... either fdt or dvarsmet are exceeded
 
-The method is used on an mrimage img object that has both movement parameters data (`img.mov` field structure) and per frame statistics data (`img.fstats` structure) already computed and present. Movement data is read automatically when the image is loaded if the data is present in the relevant folder (images/functional/movement). Frame statistics data is also read if present. It is computed using `img_stats_time` method and is added and saved when using [`general_compute_bold_stats`](../../api/gmri/general_compute_bold_stats) command (see below).
+The method is used on an mrimage img object that has both movement parameters data (`img.mov` field structure) and per frame statistics data (`img.fstats` structure) already computed and present. Movement data is read automatically when the image is loaded if the data is present in the relevant folder (images/functional/movement). Frame statistics data is also read if present. It is computed using `img_stats_time` method and is added and saved when using [`general_compute_bold_stats`](../../api/gmri/general_compute_bold_stats.rst) command (see below).
 
 Note, the image is not scrubbed, only the scrubbing parameters are computed and the chosen criterium is used to create the `img.use` mask that in other functions and methods defines what frames to use or not.
 
@@ -185,11 +185,11 @@ with the following parameters:
 
 * `verbose` ... Whether to report the progress or not (the default).
 
-The command runs `general_compute_bold_stats` on each BOLD file specified in the provided `.list` file. The only parameter that has to be provided is `filelist`, whereas `target` and `verbose` are optional. If they are not provided, the `general_compute_bold_stats` defaults will be used. If `filelist` specifies an ROI file for a session (see [list file format](Overview-FileList), that ROI will be used as a mask for computing statistics. If an ROI file is not specified, only the `general_compute_bold_stats` internal method for identifying brain signal will be used.
+The command runs `general_compute_bold_stats` on each BOLD file specified in the provided `.list` file. The only parameter that has to be provided is `flist`, whereas `target`, `store`, `scrub` and `verbose` are optional. If they are not provided, the `general_compute_bold_stats` defaults will be used. If `flist` specifies an ROI file for a session (see [list file format](Overview-FileList)), that ROI will be used as a mask for computing statistics. If an ROI file is not specified, only the `general_compute_bold_stats` internal method for identifying brain signal will be used.
 
 ### QuNex compute_bold_stats command
 
-Note that the [`compute_bold_stats`](../../api/gmri/compute_bold_stats.rst) is a 'higher-level QuNex command that wraps the 'core' functions described above. Thus, the easiest way to compute BOLD image statistics for all the sessions in a study is to use the `compute_bold_stats` QuNex command. This command will process the specified BOLD image files for all the sessions in the specified batch file, taking into account parameters for filtering or explicitly specifying which sessions and BOLD files to work with. Further, all the specific scrubbing parameters described above can be specified. For detailed information about the use of the command, and the results, please consult inline help by running `qunex compute_bold_stats --help`. In brief, this is a description of key parameters:
+Note that the [`compute_bold_stats`](../../api/gmri/compute_bold_stats.rst) is a 'higher-level' QuNex command that wraps the 'core' functions described above. Thus, the easiest way to compute BOLD image statistics for all the sessions in a study is to use the `compute_bold_stats` QuNex command. This command will process the specified BOLD image files for all the sessions in the specified batch file, taking into account parameters for filtering or explicitly specifying which sessions and BOLD files to work with. Further, all the specific scrubbing parameters described above can be specified. For detailed information about the use of the command, and the results, please consult inline help by running `qunex compute_bold_stats --help`. In brief, this is a description of key parameters:
 
 **general parameters**
 
@@ -198,8 +198,11 @@ taken into account:
 
 ```
 --batchfile      ... The batch.txt file with all the sessions information.
---sessionsfolder ... The path to the study/sessions folder, where the imaging data is supposed to
-                     go [.].
+--studyfolder    ... The path to the study folder. The sessions are in its `sessions` folder,
+                     unless --sessionsfolder names another one.
+--sessionsfolder ... The path to the folder with the sessions. Set it only when the sessions are
+                     not in the `sessions` folder of the study. With neither --studyfolder nor
+                     --sessionsfolder given, the current folder is used [<studyfolder>/sessions].
 --parsessions    ... How many sessions to run in parallel [1].
 --parelements    ... How many elements (e.g. bolds) to run in parallel [1].
 --overwrite      ... Whether to overwrite existing data (yes) or not (no). Note that previous data
@@ -207,7 +210,7 @@ taken into account:
                      results are lost [no].
 --bolds          ... Which BOLD images (as they are specified in the batch.txt file) to work on.
                      It can be a single type (e.g. 'task'), a pipe separated list (e.g.
-                     'WM|Control|rest') or 'all' to work on all [rest].
+                     'WM|Control|rest') or 'all' to work on all [all].
 --boldname       ... The default name of the bold files in the images folder [bold].
 ```
 
@@ -235,19 +238,18 @@ Using the defaults:
 
 ``` bash
 qunex compute_bold_stats \
+    --studyfolder="<path to study folder>" \
     --batchfile="<path to batch file>" \
-    --sessionsfolder="<path to study sessions folder>" \
     --overwrite="<whether to overwrite existing files (yes) or not (no)>" \
     --bolds="<which BOLD files to process, e.g. 'all' or 'rest'>"
-
 ```
 
 Specifying additional parameters for identification of bad frames:
 
 ``` bash
 qunex compute_bold_stats \
+    --studyfolder="<path to study folder>" \
     --batchfile="<path to batch file>" \
-    --sessionsfolder="<path to study sessions folder>" \
     --overwrite="<whether to overwrite existing files (yes) or not (no)>" \
     --bolds="<which BOLD files to process, e.g. 'all' or 'rest'>" \
     --mov_fd="0.9" \
@@ -276,9 +278,9 @@ For each session, into `images/functional/movement`:
 * `bold<nifti_tail>_<mov_plot>_dvarsme.pdf` — the same for frame displacement and dvarsme.
 * `bold[N]<nifti_tail>_scrub.fidl` — a fidl snippet listing the frames to exclude from analysis.
 
-The plots are also copied into `sessions/QC/movement/<mov_pdf>/`, in a `cor`, `dvars` and `dvarsme` subfolder each, so that the whole study's figures can be flipped through in one place.
+The plots are also copied into `<sessionsfolder>/QC/movement/<mov_pdf>/`, in a `cor`, `dvars` and `dvarsme` subfolder each, so that the whole study's figures can be flipped through in one place.
 
-For the study as a whole, into `sessions/QC/movement`:
+For the study as a whole, into `<sessionsfolder>/QC/movement`:
 
 * `<mov_mreport>` — for every session and BOLD run, eight rows describing the six movement parameters. Three describe the movement itself — `mean`, `sd` and `span` (maximum minus minimum) — and four describe the frame-to-frame change: `max`, `md` (mean absolute), `med` (median absolute) and `md2_max`. The eighth row, `frame_dspl`, describes framewise displacement and carries four values rather than six: its mean, median, maximum and standard deviation.
 * `<mov_preport>` — the same statistics with the bad frames excluded, so you can see what scrubbing bought you.
@@ -295,14 +297,17 @@ taken into account:
 
 ```
 --batchfile      ... The batch.txt file with all the session information.
---sessionsfolder ... The path to the study/sessions folder, where the imaging data is supposed to
-                     go [.].
+--studyfolder    ... The path to the study folder. The sessions are in its `sessions` folder,
+                     unless --sessionsfolder names another one.
+--sessionsfolder ... The path to the folder with the sessions. Set it only when the sessions are
+                     not in the `sessions` folder of the study. With neither --studyfolder nor
+                     --sessionsfolder given, the current folder is used [<studyfolder>/sessions].
 --parsessions    ... How many sessions to run in parallel. Keep at 1 so that the group reports are
                      appended in order [1].
 --overwrite      ... Whether to overwrite existing data (yes) or not (no) [no].
 --bolds          ... Which BOLD images (as they are specified in the batch.txt file) to report on.
                      It can be a single type (e.g. 'task'), a pipe separated list (e.g.
-                     'WM|Control|rest') or 'all' to work on all [rest].
+                     'WM|Control|rest') or 'all' to work on all [all].
 --boldname       ... The default name of the bold files in the images folder [bold].
 --nifti_tail     ... The tail of NIfTI volume images to use, which selects the .bstats and .scrub
                      files the report is built from [].
@@ -338,7 +343,7 @@ Finally, the following options determine how the results will be reported and sa
 --mov_sreport ... The name of the group scrubbing report file. If set to an empty string, no file is
                   generated [movement_scrubbing_report.txt].
 --mov_preport ... The name of group report file with stats computed with frames identified as bad
-                  exluded from analysis. If set to an empty string, no file is generated
+                  excluded from analysis. If set to an empty string, no file is generated
                   [movement_report_post.txt].
 --mov_post    ... The criterium for identification of bad frames that is used when generating a post
                   scrubbing statistics group report (mov/dvars/dvarsme/idvars/idvarsme/udvars/
@@ -346,8 +351,8 @@ Finally, the following options determine how the results will be reported and sa
 --mov_fidl    ... Whether to create fidl file snippets with listed bad frames, and what criterium to
                   use for the definition of bad frames (mov/dvars/dvarsme/idvars/idvarsme/udvars/
                   udvarsme). Set to none to not generate them [udvarsme].
---mov_pdf     ... The name of the folder in sessions/QC/movement in which to copy the individuals'
-                  movement plots [movement_plots].
+--mov_pdf     ... The name of the folder in <sessionsfolder>/QC/movement in which to copy the
+                  individuals' movement plots [movement_plots].
 ```
 
 Again this command is best used within the general preprocessing workflow of BOLD data for purposes of functional connectivity preprocessing or preparation for task activation analysis.
@@ -356,8 +361,8 @@ Again this command is best used within the general preprocessing workflow of BOL
 
 ``` bash
 qunex create_stats_report \
+    --studyfolder="<path to study folder>" \
     --batchfile="<path to batch file>" \
-    --sessionsfolder="<path to study sessions folder>" \
     --overwrite="<whether to overwrite existing reports and files (yes) or no (no)>" \
     --bolds="<which BOLD files to process, e.g. 'all' or 'rest'>" \
     --parsessions="1"
@@ -375,15 +380,21 @@ QuNex also provides additional supporting functions.
 
 To be able to use the generated `_scrub.fidl` files they possibly need to be combined and melted with  existing .fidl files. Combination ensures that when working with multiple runs, as specified by `.conc file`, `_scrub.fidl` that are generated for each run are combined in the correct order and their timing information is adjusted to correspond to the right frame within the concatenated run. Melting enables scrubbing information to be combined with existing event information in a fidl file. Melting is accomplished using:
 
-```qunex meltmovfidl <concfile> <ignore_fidl_pattern> <input_fidl_file> <output_fidl_file>```
+```qunex meltmovfidl --cfile=<concfile> --ifile=<ignore_fidl_pattern> --iffile=<input_fidl_file> --offile=<output_fidl_file>```
 
-All the listed parameters have to be provided. `--concfile` provides a path to the `.conc` file that describes the sequence of BOLD runs to be concatenated in analyses. `--ignore_fidl_pattern` specifies the ending for the fidl files to be melted with the original fidl file. Typically the ending would be `scrub.fidl`. `--input_fidl_file` lists the path to the original fidl file that the scrubbing information is to be added to. `--output_fidl_file` gives the path to the file in which the melted data is to be saved.
+All the listed parameters have to be provided. `--cfile` provides a path to the `.conc` file that describes the sequence of BOLD runs to be concatenated in analyses. `--ifile` specifies the ending for the fidl files to be melted with the original fidl file. Typically the ending would be `scrub.fidl`. `--iffile` lists the path to the original fidl file that the scrubbing information is to be added to. `--offile` gives the path to the file in which the melted data is to be saved.
 
 In the following example:
 
-```qunex /data/study1/s01/wm.conc _scrub.fidl /data/study1/s01/wm.fidl /data/study1/s01/wm_scrubbed.fidl```
+``` bash
+qunex meltmovfidl \
+    --cfile="/data/study1/sessions/s01/wm.conc" \
+    --ifile="_scrub.fidl" \
+    --iffile="/data/study1/sessions/s01/wm.fidl" \
+    --offile="/data/study1/sessions/s01/wm_scrubbed.fidl"
+```
 
-The command will generate a new fidl file, based on `/data/study1/s01/wm.fidl` and `/data/study1/s01/wm.conc`, that will include scrubbing information in `*_scrub.fidl` files and save it to `/data/study1/s01/wm_scrubbed.fidl` file.
+The command will generate a new fidl file, based on `/data/study1/sessions/s01/wm.fidl` and `/data/study1/sessions/s01/wm.conc`, that will include scrubbing information in `*_scrub.fidl` files and save it to `/data/study1/sessions/s01/wm_scrubbed.fidl` file.
 
 ````{admonition} Warning on file names and paths
 :class: warning

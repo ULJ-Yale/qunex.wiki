@@ -33,7 +33,7 @@ QuNex supports two ways to name the source and the results files, which are defi
 
 * `automated`
 
-    In this case, all the image types are named automatically. T1w files are named `T1w_MPR`; T2w files are named `T2W_SPC`; GE Fieldmaps are named `FieldMap_GE`; magnitude and phase field map images are named `FieldMap_Magnitude` and `FieldMap_Phase`, respectively; functional images and their reference images are named `BOLD_[N]` and `BOLD_[N]_SBRef`, respectively; spin echo pairs are named `BOLD_<LR/RL/AP/PA>_SB_SE`; diffusion weighted images are named `DWI`. This is the default option used by QuNex.
+    In this case, all the image types are named automatically. T1w files are named `T1w_MPR`; T2w files are named `T2w_SPC`; GE Fieldmaps are named `FieldMap_GE`; magnitude and phase field map images are named `FieldMap_Magnitude` and `FieldMap_Phase`, respectively; functional images and their reference images are named `BOLD_[N]` and `BOLD_[N]_SBRef`, respectively; spin echo pairs are named `BOLD_<LR/RL/AP/PA>_SB_SE`; diffusion weighted images are named `DWI`. This is the default option used by QuNex.
 * `userdefined`
 
     In this case images are named using their user defined names, if they are provided in `session_hcp.txt` files and in the `batch.txt` file using the `filename` specification in the relevant sequence specification line, e.g.:
@@ -51,7 +51,7 @@ To enable efficient HCP preprocessing QuNex utilizes a processing engine. As not
 
 4. The command needs to be run with the right scheduler parameters or executed locally from the command line.
 
-Steps for mapping the data and how to compile the `batch.txt` file is described in the sections above. The relevant image parameters need to be added to the start of the `batch.txt` file, either manually after the information has been compiled, or by writing them into a `sessions/specs/parameters.txt` file to be automatically prepended when [`create_batch`](../../api/gmri/create_batch.rst) command is used. In both cases the parameters are specified in the same manner (see [batch file specification](Overview-FileBatch) for general description), briefly, each parameter is added in a separate line as:
+Steps for mapping the data and how to compile the `batch.txt` file is described in the sections above. The relevant image parameters need to be added to the start of the `batch.txt` file, either manually after the information has been compiled, or by writing them into a `<studyfolder>/sessions/specs/parameters.txt` file to be automatically prepended when [`create_batch`](../../api/gmri/create_batch.rst) command is used. In both cases the parameters are specified in the same manner (see [batch file specification](Overview-FileBatch) for general description), briefly, each parameter is added in a separate line as:
 
 ```_<parameter name> : <parameter value>```
 
@@ -75,7 +75,7 @@ The commands [`hcp_fmri_volume`](../../api/gmri/hcp_fmri_volume.rst) and [`hcp_f
 
 #### Running commands using a scheduler
 
-QuNex currently supports PBS and SLURM schedulers. For more specific information about the scheduler settings, please consult the relevant instructions for PBS (e.g. [PBS User's Guide](http://www.pbsworks.com/pdfs/PBSUserGuide13.0.pdf) or [qsub manual page](https://www.jlab.org/hpc/PBS/qsub.html)) or SLURM ([sbatch command](https://slurm.schedmd.com/sbatch.html)). You can set this through the `--scheduler` parmaeter, the parameter value starts with the name of the scheduler to use, followed by a comma separated list of arguments and their values:
+QuNex currently supports PBS and SLURM schedulers. For more specific information about the scheduler settings, please consult the relevant instructions for PBS (e.g. [PBS User's Guide](http://www.pbsworks.com/pdfs/PBSUserGuide13.0.pdf) or [qsub manual page](https://www.jlab.org/hpc/PBS/qsub.html)) or SLURM ([sbatch command](https://slurm.schedmd.com/sbatch.html)). You can set this through the `--scheduler` parameter, the parameter value starts with the name of the scheduler to use, followed by a comma separated list of arguments and their values:
 
 ```--scheduler="<scheduler name>,<parameter>=<value>,<parameter>=<value>,<parameter>=<value>"```
 
@@ -93,19 +93,19 @@ Once the command ends, its success is validated by running a command completion 
 
 #### Logging of HCP pipeline functions
 
-Multiple log files are created when a command is run. The progress of the command execution is both printed to the terminal as well as saved to a *runlog* file. This log will list the exact command that was run. In turn, it will list for each session the relevant information for the files and settings and report the success or failure of processing that session. Last, it will print a short summary of the success in processing each session, one session per line. By default runlogs are stored in `processing/logs/runlogs`. They are given unique names compiled using the following specification:
+Multiple log files are created when a command is run. The progress of the command execution is both printed to the terminal as well as saved to a *runlog* file. This log will list the exact command that was run. In turn, it will list for each session the relevant information for the files and settings and report the success or failure of processing that session. Last, it will print a short summary of the success in processing each session, one session per line. By default, the logs of each run are kept in a folder of their own in the study's `logs` folder, `<studyfolder>/logs/<date>_<hour>.<minute>.<second>.<microsecond>_<command name>`, and the runlog is saved directly in it. Runlogs are given unique names compiled using the following specification:
 
-```Log-<command name>-<date>_<hour>.<minute>.<microsecond>.log```
+```Log-<command name>-<date>_<hour>.<minute>.<second>.<microsecond>.log```
 
-In addition to *runlog* files, detailed information about processing of each session is stored in *comlog* files. These files are generated each time a process is started. Comlog files are saved in `processing/logs/comlogs` folder. When the command is started the files are named using the following specification:
+In addition to *runlog* files, detailed information about processing of each session is stored in *comlog* files. These files are generated each time a process is started. Comlog files are saved in the `comlogs` folder of the run's log folder. When the command is started the files are named using the following specification:
 
-```tmp_<command_name>_<session code>_<date>_<hour>.<minute>.<microsecond>.log```
+```tmp_<command_name>_<session code>_<date>_<hour>.<minute>.<second>.<microsecond>.log```
 
 If commands are run for individual files separately (e.g. each BOLD is run separately) then the specification is:
 
-```tmp_<command_name>_<file name>_<session code>_<date>_<hour>.<minute>.<microsecond>.log```
+```tmp_<command_name>_<file name>_<session code>_<date>_<hour>.<minute>.<second>.<microsecond>.log```
 
-After the command has completed, the outcome is reflected on the logfiles and depends on a) the level of checking indicated when running the command (the `hcp_<short process name>_check` parameter described above), and b) the `log` parameter. The possible results are:
+After the command has completed, the outcome is reflected on the logfiles and depends on a) the level of checking indicated when running the command, and b) the `log` parameter. The level of checking is set by the `hcp_<short process name>_check` parameter (e.g. `hcp_prefs_check`, `hcp_bold_vol_check`): with `last`, the default, only the last file the command should generate is tested; with `all`, the files listed in the command's file check list in `<studyfolder>/sessions/specs` (e.g. `check_PreFreeSurfer.txt`) are tested as well; a path names a file check list of your own. The possible results are:
 
 * `error`
 
@@ -113,22 +113,22 @@ After the command has completed, the outcome is reflected on the logfiles and de
 
 * `done`
 
-  All the required tests have completed successfully. If `log` parameter is set to 'keep', the start of the log file will be renamed from `tmp` to `done`. If `log` parameter is set to 'remove', then the log file will be removed.
+  All the required tests have completed successfully. If `log` parameter is set to 'keep' (the default), the start of the log file will be renamed from `tmp` to `done`. If `log` parameter is set to 'remove', then the log file will be removed, unless its contents report errors.
 
 * `incomplete`
 
   The test for the final file to be generated indicates that the command has completed, however, not all files specified in the file check list file have been found. In this case the start of the log filename will be changed from `tmp` to `incomplete`.
 
-It is advisable to always save *comlog* files. This can be achieved as a default setting by specifying the `log` parameter in `batch.txt` file. The `log` parameter specifies whether to remove ('remove') the *comlog* files after
-successful completion or to keep them in one or several locations ('keep', 'study', 'session', 'hcp').
+It is advisable to always save *comlog* files, which is what QuNex does by default. The `log` parameter specifies whether to remove ('remove') the *comlog* files after
+successful completion or to keep them ('keep'), and the `comlog_folders` parameter places them in one or several locations ('study', the default, 'session', 'hcp' or a path). Both can be set for all commands by specifying them in the `batch.txt` file.
 
-One can also use `logfolder` parameter to specify the location where the *runlog* and *comlog* files  are to be saved if the desired location is other than the default. Note that if one runs a command  within the `processing` folder or its subfolders, the folder where the command is run is used as the `logfolder` location.
+One can also use `logfolder` parameter to specify the location where the *runlog* and *comlog* files are to be saved if the desired location is other than the default. `--logfolder="legacy"` collects the logs of all runs in `<studyfolder>/processing/logs` instead.
 
 Please see [Logging and log files](Overview-Logging) for more information.
 
 #### Executing a test run
 
-Prior to running each of the above commands, the user can append the `--test` flag / parameter, which will execute a 'dry' test run. If this parameter is set then each of the commands performs a number of tests to see whether the command might have already been run and successfully completed and all the required files are available. These tests are reported in *runlogs* and printed to the standard output on the terminal. Before running any of the above commands it is advisable to test-run the command (i.e. to do all the checks without actually running the command). As noted, this can be achieved by setting `--run` parameter to `--test`. If all the tested prerequisites are met, the session is reported ready to run both an individual session report as well as final report section of the *runlog*. Examples are provided in the Examples section of the [`hcp_pre_freesurfer`](../../api/gmri/hcp_pre_freesurfer.rst) command reference.
+Prior to running each of the above commands, the user can append the `--test` flag / parameter, which will execute a 'dry' test run. If this parameter is set then each of the commands performs a number of tests to see whether the command might have already been run and successfully completed and all the required files are available. These tests are reported in *runlogs* and printed to the standard output on the terminal. Before running any of the above commands it is advisable to test-run the command (i.e. to do all the checks without actually running the command). As noted, this can be achieved by adding the `--test` flag (or, equivalently, by setting the `--run` parameter to `test`). If all the tested prerequisites are met, the session is reported ready to run both an individual session report as well as final report section of the *runlog*. Examples are provided in the Examples section of the [`hcp_pre_freesurfer`](../../api/gmri/hcp_pre_freesurfer.rst) command reference.
 
 #### Running multiple variants of HCP preprocessing
 

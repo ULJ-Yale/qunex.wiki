@@ -10,7 +10,7 @@ The ICAFIX implementation in the QuNex suite covers all steps from the HCP ICAFI
 
 * [`hcp_icafix`](../../api/gmri/hcp_icafix.rst)
 
-    Runs the ICAFIX step of HCP Pipelines. This step attempts to auto-classify ICA components into good and bad, so that the bad components can be then removed from the 4D fMRI data. If ICAFIX step finishes successfully PostFix step will be ran automatically, to disable this set the `--hcp_icafix_postfix` to `FALSE`.
+    Runs the ICAFIX step of HCP Pipelines. This step attempts to auto-classify ICA components into good and bad, so that the bad components can be then removed from the 4D fMRI data. If ICAFIX step finishes successfully PostFix step will be run automatically, to disable this set the `--hcp_icafix_postfix` to `FALSE`.
 
 * [`hcp_post_fix`](../../api/gmri/hcp_post_fix.rst)
 
@@ -26,7 +26,7 @@ If the `--hcp_icafix_bolds` parameter is not provided ICAFIX will bundle all bol
 If session has many bolds such processing requires a lot of computational resources.
 ````
 
-Instead of full bold names, you can also use bold tags from the batch file. Assume that the text bellow is an excerpt from a `batch.txt` file:
+Instead of full bold names, you can also use bold tags from the batch file. Assume that the text below is an excerpt from a `batch.txt` file:
 
 ``` bash
 1: bold1:REST1         : rfMRI_REST1_PA ...
@@ -37,7 +37,7 @@ Instead of full bold names, you can also use bold tags from the batch file. Assu
 6: bold5:GUESSING      : tfMRI_GUESSING_AP ...
 ```
 
-Using this batch file one might set `--hcp_icafix_bolds=REST1` to execute a single-run HCP ICAFix on `rfMRI_REST1_PA` and `rfMRI_REST1_AP` or `hcp_icafix_bolds=CONCAT_REST2:REST2|CONCAT_GUESSING:GUESSING` to execute two multi-runs of HCP ICAFix, one on bolds tagged with `REST2` (`rfMRI_REST2_PA`, `rfMRI_REST2_AP`) and the other on bolds tagged with `GUESSING` (`tfMRI_GUESSING_PA`, `tfMRI_GUESSING_AP`).
+Using this batch file one might set `--hcp_icafix_bolds=REST1` to execute a single-run HCP ICAFix on `rfMRI_REST1_PA` and `rfMRI_REST1_AP` or `--hcp_icafix_bolds=CONCAT_REST2:REST2|CONCAT_GUESSING:GUESSING` to execute two multi-runs of HCP ICAFix, one on bolds tagged with `REST2` (`rfMRI_REST2_PA`, `rfMRI_REST2_AP`) and the other on bolds tagged with `GUESSING` (`tfMRI_GUESSING_PA`, `tfMRI_GUESSING_AP`).
 
 The full list of command's parameters along with example calls can be found at:
 
@@ -47,13 +47,13 @@ The full list of command's parameters along with example calls can be found at:
 
 # Manual classification and training a FIX model
 
-Depending on the acquisition parameters of your data, pre-trained models (referenced in the [FSL FIX documentation](https://fsl.fmrib.ox.ac.uk/fsl/docs/#/resting_state/fix)) may be sufficient for automatic classification, specified by the `--hcp_icafix_traindata` parameter. Always visually inspect the classifications using the Workbench files created by `hcp_post_fix` to ensure quality. If necessary, you can adjust the automatic classification by entering the corresponding component numbers that you think were mis-classified into the files `ReclassifyAsSignal.txt` or `ReclassifyAsNoise.txt` (one number per line).
+Depending on the acquisition parameters of your data, pre-trained models (referenced in the [FSL FIX documentation](https://fsl.fmrib.ox.ac.uk/fsl/docs/#/resting_state/fix)) may be sufficient for automatic classification, specified by the `--hcp_icafix_model` parameter. Always visually inspect the classifications using the Workbench files created by `hcp_post_fix` to ensure quality. If necessary, you can adjust the automatic classification by entering the corresponding component numbers that you think were mis-classified into the files `ReclassifyAsSignal.txt` or `ReclassifyAsNoise.txt` (one number per line).
 
 If the pre-trained models do not provide satisfactory results, you have two alternatives:
 
-1. **Manual classification**: Classify all components manually and apply the classifications using `hcp_reapply`. This may be appropriate for small datasets (e.g. up to 20 subjects)
+1. **Manual classification**: Classify all components manually and apply the classifications using `hcp_reapply_fix`. This may be appropriate for small datasets (e.g. up to 20 subjects)
 
-2. **Train a custom model**. This is useful for larger datasets. First, you create `hand_labels_noise.txt` within `MNINonLinear/Results/<boldname>/<boldname>.ica` directory. This text file should contain a single line, a list of the bad components only, with the format `[1, 4, 99, ... 140]`. Use this subset to train a custom classification model with the `fix` command from FSL FIX as described in [FSL's FIX documentation](https://fsl.fmrib.ox.ac.uk/fsl/docs/#/resting_state/fix). Training on 15-20 ICA decompositions (subjects or sessions) is recommended.
+2. **Train a custom model**. This is useful for larger datasets. First, you create `hand_labels_noise.txt` within `MNINonLinear/Results/<boldname>/<boldname>_hp<highpass>.ica` directory. This text file should contain a single line, a list of the bad components only, with the format `[1, 4, 99, ... 140]`. Use this subset to train a custom classification model with the `fix` command from FSL FIX as described in [FSL's FIX documentation](https://fsl.fmrib.ox.ac.uk/fsl/docs/#/resting_state/fix). Training on 15-20 ICA decompositions (subjects or sessions) is recommended.
 
 For guidance on manually classifying independent components, we recommend reading the paper by [Griffanti et al. (2017)](https://doi.org/10.1016/j.neuroimage.2016.12.036).
 
@@ -63,9 +63,9 @@ For guidance on manually classifying independent components, we recommend readin
 
 ```bash
 qunex_container hcp_icafix \
-    --sessionsfolder="$study/sessions" \
+    --studyfolder="$study" \
     --batchfile="$study/processing/batch_hcp.txt" \
-    --hcp_icafix_traindata="Standard.RData" \
+    --hcp_icafix_model="Standard.RData" \
     --overwrite="yes" \
     --scheduler="SLURM,jobname=QC,time=12:00:00,cpus-per-task=1,mem-per-cpu=64GB,partition=e7" \
     --parsessions=40 \
@@ -77,14 +77,13 @@ qunex_container hcp_icafix \
 You can also zip the scene file in order to download it and explore it with Workbench on your computer:
 
 ```bash
-cd ${ResultsFolder}
 for subject in <study_path>/sessions/<subject_pattern*>; do
 
     subject=$(basename "$subject")
     cd <study_path>/sessions/${subject}/hcp/${subject}/MNINonLinear/Results/<boldname>/
 
     wb_command -zip-scene-file ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen.scene   ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen   ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen.zip   -skip-missing
-    wb_command -zip-scene-file ${subject}_<boldname>_hp<highpass>_ICA_Classification_dualscreen.scene   ${subject}_<boldname>_hp<highpass>_ICA_Classification_singlescreen   ${subject}_<boldname>_hp<highpass>_ICA_Classification_singlescreen.zip   -skip-missing
+    wb_command -zip-scene-file ${subject}_<boldname>_hp<highpass>_ICA_Classification_singlescreen.scene   ${subject}_<boldname>_hp<highpass>_ICA_Classification_singlescreen   ${subject}_<boldname>_hp<highpass>_ICA_Classification_singlescreen.zip   -skip-missing
 done
 ```
 
@@ -94,7 +93,7 @@ done
 
 ```bash
 qunex_container hcp_reapply_fix \
-    --sessionsfolder="$study/sessions" \
+    --studyfolder="$study" \
     --batchfile="$study/processing/batch_hcp.txt" \
     --container="$qunex_container_path"
 ```
@@ -105,9 +104,9 @@ qunex_container hcp_reapply_fix \
 
 ```bash
 qunex_container hcp_icafix \
-    --sessionsfolder="$study/sessions" \
+    --studyfolder="$study" \
     --batchfile="$study/processing/batch_hcp.txt" \
-    --hcp_icafix_traindata="Standard.RData" \
+    --hcp_icafix_model="Standard.RData" \
     --overwrite="yes" \
     --scheduler="SLURM,jobname=QC,time=12:00:00,cpus-per-task=1,mem-per-cpu=64GB,partition=e7" \
     --parsessions=40 \
@@ -143,7 +142,7 @@ fix -t mblab_s15_TR25 -l \
 /data/studies/fMRI/ICA_model/sessions/OP110/hcp/OP110/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica \
 ...
 /data/studies/fMRI/ICA_model/sessions/OP140/hcp/OP140/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica \
-/data/studies/fMRI/ICA_model/sessions/OP140/hcp/OP150/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica
+/data/studies/fMRI/ICA_model/sessions/OP150/hcp/OP150/MNINonLinear/Results/fMRI_CONCAT_ALL/fMRI_CONCAT_ALL_hp0.ica
 ```
 
 The output files will include:
@@ -151,17 +150,20 @@ The output files will include:
 * `<model_name>_LOO_results` - Leave-one-out cross-validation results.
 * `<model_name>.file_table` - Index of files used for training.
 
-Inspect `<model_name>_LOO_results` file to assess the quality of the model and to determine the optimal threshould.
+Inspect `<model_name>_LOO_results` file to assess the quality of the model and to determine the optimal threshold.
 
 4. Run `hcp_icafix` again using the new model:
 
 ```bash
+# --hcp_icafix_threshold: adjust the threshold as appropriate based on <model_name>_LOO_results
+# --hcp_reuse_existing_ica: set this to TRUE in order to avoid running ICA again
+# --hcp_fix_backup: back up the previous FIX solution to this folder
 qunex_container hcp_icafix \
-    --sessionsfolder="$study/sessions" \
+    --studyfolder="$study" \
     --batchfile="$study/processing/batch_hcp.txt" \
-    --hcp_icafix_traindata="/data/studies/fMRI/ICA_model/analysis/model/mymodel.pyfix_model" \
-    --hcp_icafix_threshold=5 \  # adjust the threshold as appropriate based on <model_name>_LOO_results
+    --hcp_icafix_model="/data/studies/fMRI/ICA_model/analysis/model/mymodel.pyfix_model" \
+    --hcp_icafix_threshold=5 \
     --container="$qunex_container_path" \
-    --hcp_reuse_existing_ica=TRUE \  # set this to TRUE in order to avoid running ICA again
-    --hcp_fix_backup=fix_v1  # backup previous FIX solution
+    --hcp_reuse_existing_ica=TRUE \
+    --hcp_fix_backup=fix_v1
 ```

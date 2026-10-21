@@ -1,8 +1,8 @@
 # Running 1st and 2nd level BOLD task activation analyses
 
-Task activation analysis in QuNex uses a standard general linear model (GLM) based approach. Notably, QuNex leverages the same GLM 'engine' when computing regression for functional connectivity preprocessing described in the section on [BOLD task-evoked and resting-state functional connectivity preprocessing](UsageDocs-BOLDFunctionalConnectivity).
+Task activation analysis in QuNex uses a standard general linear model (GLM) based approach. Notably, QuNex leverages the same GLM 'engine' when computing regression for functional connectivity preprocessing described in the section on [BOLD task-evoked and resting-state functional connectivity preprocessing](UsageDocs-BOLDPreprocessing).
 
-We recommend that the initial steps of creating BOLD image brain masks, computing image statistics, and creating image statistics reports described above are performed before conducting task-based BOLD activation analyses. One reason is that they allow inspection of the quality of data and identification of sessions that might need to be excluded due to excessive movement. Another reason is that you might want to exclude bad frames from GLM computation and/or regress movement parameters to improve results.
+We recommend that the initial steps of creating BOLD image brain masks, computing image statistics, and creating image statistics reports described on the [BOLD preprocessing](UsageDocs-BOLDPreprocessing) page are performed before conducting task-based BOLD activation analyses. One reason is that they allow inspection of the quality of data and identification of sessions that might need to be excluded due to excessive movement. Another reason is that you might want to exclude bad frames from GLM computation and/or regress movement parameters to improve results.
 
 This is a short overview of steps and commands that are available for BOLD task-based activation analysis. It is divided into two parts.
 
@@ -60,7 +60,7 @@ Example of a `.fidl` file:
 
 This is a snippet of a `.fidl` file for one session. The first line of the file gives information on the TR (i.e. 2.5) and the names of all events (i.e. 'encoding', 'delay', 'response'). Following lines in the file are divided into three columns, where the first column gives information on the start of the event (in seconds and aligned with TR), the second column represents the code of the event (the index of the event from the events list in the first line), and the third column gives the duration of the event (in seconds).
 
-To make use of `.conc` and `.fidl` files it is best to put them in `<study>/sessions/inbox/events` folder, where they would be found by the processing commands and copied to the individual's `<study>/sessions/<session id>/images/functional/concs` and `<study>/sessions/<session_id>/images/functional/events` folders for `.conc` and `.fidl` files, respectively. To identify correctly which file belongs to which participant or session, the following naming convention needs to be used:
+To make use of `.conc` and `.fidl` files it is best to put them in the `<sessionsfolder>/inbox/events` folder (by default `<studyfolder>/sessions/inbox/events`), where they would be found by the processing commands and copied to the individual's `<sessionsfolder>/<session id>/images/functional/concs` and `<sessionsfolder>/<session id>/images/functional/events` folders for `.conc` and `.fidl` files, respectively. To identify correctly which file belongs to which participant or session, the following naming convention needs to be used:
 
 * `.conc` files: `<session_id>_<task name>.conc`
 * `.fidl` files: `<session_id>_<task name>_<modeling name>.fidl`
@@ -69,7 +69,7 @@ To make use of `.conc` and `.fidl` files it is best to put them in `<study>/sess
 
 The first step in task-evoked BOLD analysis is a single-session or first level statistical analysis. This is most commonly accomplished with regression analysis using the general linear modeling (GLM) framework. GLM is used to obtain activation (beta) estimates while (optionally) also accounting for nuisance signals (e.g. motion, white matter signal, ventricle signal etc.). Before computing GLMs, additional preprocessing steps can also be performed, such as spatial smoothing and temporal filtering.
 
-These analysis steps can be done with either [`preprocess_bold`](../../api/gmri/preprocess_bold.rst) or [`preprocess_conc`](../../api/gmri/preprocess_bold.rst) QuNex commands. `preprocess_bold` can be used when task spanned only a single BOLD image. More commonly though, tasks spans a series of BOLD images specified in a `.conc` file in which case `preprocess_conc` should be used. Do note that as tasks usually span multiple BOLD images, existing functionality is enhanced and novel functionality added to `preprocess_conc` command first. Going forward the two commands might be combined into a single one.
+These analysis steps can be done with either [`preprocess_bold`](../../api/gmri/preprocess_bold.rst) or [`preprocess_conc`](../../api/gmri/preprocess_conc.rst) QuNex commands. `preprocess_bold` can be used when task spanned only a single BOLD image. More commonly though, tasks spans a series of BOLD images specified in a `.conc` file in which case `preprocess_conc` should be used. Do note that as tasks usually span multiple BOLD images, existing functionality is enhanced and novel functionality added to `preprocess_conc` command first. Going forward the two commands might be combined into a single one.
 
 `preprocess_conc` is a complex command that enables multiple preprocessing steps, in general GLM computation, removal of nuisance signal, spatial smoothing, temporal filtering (high-pass, low-pass) and motion scrubbing. Detailed information on the command inputs and options should be checked in the command help documentation and on [BOLD Preprocessing](UsageDocs-BOLDPreprocessing) page.
 
@@ -91,16 +91,17 @@ The command produces several different outputs as listed below:
 
     `<bold name><bold tail>_GLM-X_<event root>_res-<regressors><glm name>.png`.
 
-While residual and GLM images are stored in `<study folder>/sessions/<session id>/images/functional`, text files and images of a GLM regressor matrix can be found in `<study folder>/sessions/<session id>/images/functional/glm`.
+While residual and GLM images are stored in `<sessionsfolder>/<session id>/images/functional`, text files and images of a GLM regressor matrix can be found in `<sessionsfolder>/<session id>/images/functional/glm`.
 
 #### Running GLM analysis - example
 
 Example use of `preprocess_conc`:
 
 ``` bash
+# run from the study folder
 qunex preprocess_conc \
-    --batchfile="batch.txt" \
-    --sessionsfolder="sessions" \
+    --studyfolder="." \
+    --batchfile="processing/batch.txt" \
     --overwrite="yes" \
     --parsessions="6" \
     --bold_actions="sr" \
@@ -108,7 +109,7 @@ qunex preprocess_conc \
     --glm_name="_A" \
     --glm_results="all" \
     --event_string="encoding:boynton|delay:boynton|response:boynton" \
-    --bold_preprocess="sWM" \
+    --bolds="sWM" \
     --event_file="sWM_A" \
     --nprocess="0" \
     --image_target=cifti \
@@ -118,11 +119,11 @@ qunex preprocess_conc \
 
 The breakdown of the parameters is as follows:
 
-* `sessions`
-    Path to batch file
+* `studyfolder`
+    Path to the study folder
 
-* `sessionsfolder`
-    Path to study sessions folder
+* `batchfile`
+    Path to batch file
 
 * `overwrite`
     Whether to overwrite the existing files (yes) or not (no)
@@ -145,7 +146,7 @@ The breakdown of the parameters is as follows:
 * `event_string`
     A string of regressor to be used in the GLM modeling
 
-* `bold_preprocess`
+* `bolds`
     The root name of the conc files
 
 * `event_file`
@@ -348,7 +349,7 @@ Once all specification files are prepared, second-level statistical testings can
 
 * [`run_palm`](../../api/gmri/run_palm.rst)
 
- This command runs second level analysis using PALM permutation resampling. The command can be run on grayordinate, CIFTI images or volume, NIFTI images. The output of this command is a number of different image files that contain results for all t- or f-contrasts provided by the `--design` parameter and different methods for multiple testing correction defined by the `palm_args` parameter.
+  This command runs second level analysis using PALM permutation resampling. The command can be run on grayordinate, CIFTI images or volume, NIFTI images. The output of this command is a number of different image files that contain results for all t- or f-contrasts provided by the `--design` parameter and different methods for multiple testing correction defined by the `palm_args` parameter.
 
 ---
 

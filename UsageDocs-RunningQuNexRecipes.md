@@ -8,9 +8,9 @@ The QuNex command that enables running such recipes is `run_recipe`. It is invok
 qunex run_recipe \
     --recipe_file=<path to the recipe file> \
     --recipe=<name of the recipe to run> \
-    [--steps=no] \
+    [--steps=None] \
+    [--startwith=None] \
     [--logfolder=None] \
-    [--verbose=no] \
     [<extra arguments>]
 ```
 
@@ -23,7 +23,7 @@ This way the `run_recipe` command will execute all commands in the `recipe` in t
 
 ## Logging
 
-The log of the commands ran will be by default stored in `<study>/processing/logs/runlogs` stamped with date and time that the log was started. If a study folder is not yet created, please provide a valid folder to save the logs to. If the log cannot be created the `run_recipe` command will exit with a failure.
+The log of the commands run is by default stored in the study's `logs` folder, in a folder named after the date and time the run was started and the recipe: `<studyfolder>/logs/<date>_<time>_run_recipe_<recipe>`. The study is the one `studyfolder` names, in the recipe file (see below) or on the command line. The log folder is created before the first command runs, so a recipe can name a study that its own `create_study` step creates. To save the log elsewhere, give the folder with `--logfolder`; for the legacy layout in `<studyfolder>/processing/logs` and for the logs of a run outside a study, see [Logging and log files](Overview-Logging). If the log cannot be created the `run_recipe` command will exit with a failure.
 
 Individual commands that are run can generate their own logs, the presence and location of those logs depend on the specific command and settings specified in the recipe file.
 
@@ -37,9 +37,11 @@ The commands to run and the parameters to use when running them are specified us
 
 Inside the YAML file, you can use the `global_parameters` block to define global parameters in the form of `<parameter>: <value>` pairs. These are the settings that will be used as defaults throughout the defined recipes and commands.
 
-The `recipes` block is used for defining recipe that chain/link QuNex commands together. Each recipe starts with a name that is used for the `recipe` parameter of the `run_recipe` command, followed by a list of commands to execute. Here, you can define both recipe level parameters that are applied over all commands in a recipe, and command level parameters that are used only for a specific command.
+The study is best named there once, with `studyfolder`, the main path parameter of QuNex: every QuNex command in the recipe is given it, the commands that work on sessions take them from its `sessions` folder (`<studyfolder>/sessions`), and the logs go to its `logs` folder. Set `sessionsfolder` as well only when the sessions are in another folder; a sessions folder named in the recipe, on the command line or in the batch file header always wins over `<studyfolder>/sessions`. With neither given, the commands use the current folder.
 
-Parameter values can also specified in the command call itself (`qunex run_recipe`) have the highest priority and will override all parameter values set inside the recipe file.
+The `recipes` block is used for defining recipes that chain/link QuNex commands together. Each recipe starts with a name that is used for the `recipe` parameter of the `run_recipe` command, followed by a list of commands to execute. Here, you can define both recipe level parameters that are applied over all commands in a recipe, and command level parameters that are used only for a specific command. Recipe level parameters are written in the recipe's `parameters` block, and the commands, each with its own parameters, in its `commands` block (see the example below).
+
+Parameter values can also be specified in the command call itself (`qunex run_recipe`); these have the highest priority and will override all parameter values set inside the recipe file.
 
 ### Parameters a step is not to inherit
 
@@ -77,15 +79,17 @@ The batch ones are allowed in `global_parameters` where `unset_parameters` is no
 
 ### A batch file the recipe itself creates
 
-Recipes commonly state the study's `batchfile` in `global_parameters` and then build that file with `create_batch` partway through. The commands before it cannot be given a file that does not exist yet, and `create_batch` cannot be told to take its sessions from the file it is about to write. QuNex therefore withholds the run wide `batchfile` from every step up to and including the one that writes it, and says so in the log. Those steps select their sessions from the sessions folder, as they must.
+Recipes commonly state the study's `batchfile` in `global_parameters` and then build that file with `create_batch` partway through. The commands before it cannot be given a file that does not exist yet, and `create_batch` cannot be told to take its sessions from the file it is about to write. QuNex therefore withholds the run wide `batchfile` from every step up to and including the one that writes it, and says so in the log. Those steps select their sessions from the study's sessions folder, as they must.
 
 This is a safety net, not a substitute for saying what you mean. Three things follow from it:
 
 - If the batch file **already exists** and the recipe rebuilds it, it is still withheld — so that running a recipe a second time does what running it the first time did — and a warning says so. If one of the earlier commands is meant to read the file that is there, state `batchfile` against that command. If none of them is, `unset_parameters: batchfile` says so and the warning stops.
 - If **nothing creates the file** and it does not exist, the recipe does not start, and the error names the commands that would have been given it. This is the case of a recipe file whose batch file is built by a different recipe: state the exclusion in the recipe that runs first, and it is then correct however it is invoked.
-- If your recipe's commands all resolve their sessions from the sessions folder, none of this applies — nothing takes a batch file, so nothing is withheld or refused.
+- If your recipe's commands all resolve their sessions from the study's sessions folder, none of this applies — nothing takes a batch file, so nothing is withheld or refused.
 
-You can use the `script` keyword to invoke execution of custom bash scripts in the recipe. The script can be execute at the beginning, between QuNex commands or at the end of a recipe. Meaning that you can seamlessly intertwine your own analyses and processing in-between QuNex commands. The only thing you need to provide is the path to the script. Currently, only python and bash scripts are supported.
+### External scripts
+
+You can use the `external` keyword (`script` in older recipe files, which still works) to invoke execution of your own scripts in the recipe. The script can be executed at the beginning, between QuNex commands or at the end of a recipe, meaning that you can seamlessly intertwine your own analyses and processing in-between QuNex commands. The only thing you need to provide is the path to the script, as `path`. Any other parameters written under the step are passed to the script as `--<parameter>=<value>`; set `external_parameter_prefix` and `external_parameter_delimiter` to use a prefix other than `--` or a delimiter other than `=`. Bash (`.sh`), python (`.py`) and R (`.R`) scripts are supported.
 
 ### Example
 
@@ -93,7 +97,7 @@ Here is an example of a recipe file:
 
 ```
 global_parameters:
-  sessionsfolder    : /data/qx_study/sessions
+  studyfolder       : /data/qx_study
   sessions          : OP101,OP102
   overwrite         : "yes"
   batchfile         : /data/qx_study/processing/batch.txt
@@ -101,12 +105,11 @@ global_parameters:
 recipes:
   onboard_dicom:
       commands:
-          - script:
+          - external:
               path: /data/scripts/download_data.sh
-          - create_study:
-              studyfolder: /data/qx_study
+          - create_study
           - import_dicom:
-              masterinbox: /data/qx_data
+              inbox: /data/qx_data
               archive: leave
           - create_session_info:
               mapping: /data/qx_specs/hcp_mapping.txt
@@ -116,7 +119,8 @@ recipes:
           - setup_hcp
 
   hcp_preprocess:
-      parsessions: 2
+      parameters:
+          parsessions: 2
 
       commands:
           - hcp_pre_freesurfer
@@ -129,7 +133,7 @@ recipes:
       commands:
           - hcp_icafix:
               hcp_matlab_mode: "{{$MATLAB_MODE}}"
-          - hcp_msmall
+          - hcp_msmall:
               hcp_matlab_mode: "{{$MATLAB_MODE}}"
 ```
 
@@ -137,7 +141,7 @@ recipes:
 
 Here are a few examples on running lists of commands:
 
-The first call will execute all the commands in recipe `onboard_dicom`. Note that this recipe starts with a `script`. So before executing the first QuNex command (`create_study`), QuNex will execute the `/data/scripts/download_data.sh` bash script which downloads some data that will be used later on.
+The first call will execute all the commands in recipe `onboard_dicom`. Note that this recipe starts with an `external` script. So before executing the first QuNex command (`create_study`), QuNex will execute the `/data/scripts/download_data.sh` bash script which downloads some data that will be used later on. The study is named once, in `global_parameters`, so `create_study` creates it and the commands after it work in it.
 
 ``` bash
 qunex run_recipe \
@@ -145,23 +149,32 @@ qunex run_recipe \
     --recipe="onboard_dicom"
 ```
 
-The second call will execute all the steps of the HCP minimal preprocessing pipeline in sequence. Two sessions will be processed in parallel, since we are using a scheduler, QuNex will create 1 job for each of the sessions.
+The second call will execute all the steps of the HCP minimal preprocessing pipeline in sequence. Two sessions will be processed in parallel: since we are using a scheduler, QuNex will create 1 job for each of the sessions.
 
 ``` bash
 qunex run_recipe \
     --recipe_file="/data/settings/recipe.yaml" \
-    --recipe="hcp_preprocess"
+    --recipe="hcp_preprocess" \
     --batchfile="/data/qx_study/processing/batch.txt" \
     --scheduler="SLURM,jobname=hcp,time=04-00:00:00,mem-per-cpu=32G,partition=day"
 ```
 
-The third call will execute `hcp_icafix` and `hcp_msmall`, this example showcases, how we can inject parameter values into recipes through environment variables.
+The third call will execute `hcp_icafix` and `hcp_msmall`, this example showcases how we can inject parameter values into recipes through environment variables.
 
 ``` bash
 export MATLAB_MODE="compiled"
 qunex run_recipe \
     --recipe_file="/data/settings/recipe.yaml" \
     --recipe="hcp_denoise"
+```
+
+The fourth call runs a list of commands in sequence without a recipe file. With no `global_parameters` to name the study in, the study folder is given on the command line, and every command is given it from there.
+
+``` bash
+qunex run_recipe \
+    --studyfolder="/data/qx_study" \
+    --batchfile="/data/qx_study/processing/batch.txt" \
+    --steps="hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer"
 ```
 
 ## run_recipe parameters
@@ -180,35 +193,35 @@ qunex run_recipe \
 
 * `--steps`
 
-  ... A comma separated list of steps (QuNex commands) to run. This is an alternative to specifying the recipe file and a recipe name.
+  ... A comma separated list of steps (QuNex commands) to run. This can be used to run only a subset of commands from the recipe or as an alternative to specifying the recipe file and a recipe name.
+
+* `--startwith`
+
+  ... Name of the step (QuNex command) in the recipe to start with. If provided, the execution of the recipe will start with the specified step, skipping any preceding steps.
 
 * `--logfolder`
 
-  ... The folder within which to save the log.
-
-* `--verbose`
-
-  ... Whether to record in a log a full verbose report of the output of each command that was run ('yes') or only a summary success report of each command that was run. ['no']
+  ... The folder within which to save the log. [`<studyfolder>/logs/<date>_<time>_run_recipe_<recipe>`]
 
 ### Parameter injection
 
-Inside the `recipe` YAML file you can define placeholder parameter labels which can then be dynamically injected from the command call or from the system environment. To do this, encapsulate a placeholder parameter value with double curly braces:
+Inside the `recipe` YAML file you can define placeholder parameter labels which can then be dynamically injected from the system environment. To do this, encapsulate a placeholder parameter value with double curly braces, and put it in quotes, as YAML would otherwise read the braces as a mapping:
 
-``` bash
-qunex_parameter : {{$parameter_label}}
+``` yaml
+qunex_parameter : "{{$parameter_label}}"
 ```
 
-Now we can set the `parameter_label` by providing it as a parameter or by setting the environment variable called `parameter_label`, for example:
+Now we can set the `parameter_label` by setting the environment variable called `parameter_label`, for example:
 
 ``` bash
 export parameter_label=<some_value>
 
 # once the variable is set we can execute run_recipe
-qunex run_recipe
-  ...
+qunex run_recipe \
+    ...
 ```
 
-Above the `{parameter_label}` in the recipe file will be replaced with `<some_value>` before the execution `run_recipe`.
+Above, the `{{$parameter_label}}` in the recipe file will be replaced with `<some_value>` when `run_recipe` is executed.
 
 ### Parameters allowing parallel processing
 
@@ -216,7 +229,7 @@ To setup run_recipe parallelism, you can use the traditional parsessions and par
 
 * `--parsessions`
 
-  ... An optional parameter specifying how many sessions to run in parallel. If parsessions parameter is already specified within the `run_recipe`.
+  ... An optional parameter specifying how many sessions to run in parallel.
 
 * `--parelements`
 
