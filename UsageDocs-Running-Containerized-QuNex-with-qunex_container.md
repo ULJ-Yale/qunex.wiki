@@ -55,7 +55,7 @@ For the full description of the three parameters, see [Running commands over mul
 The study folder is read on the outside as well. `--studyfolder` is the main path parameter of QuNex: the sessions are in `<studyfolder>/sessions`, unless `--sessionsfolder` names another folder — on the command line, in the batch file header or in a recipe — which then always wins. With neither given, the current folder is used, which for a command run through `qunex_container` is the current folder inside the container, so name the study explicitly. `qunex_container` passes `--studyfolder` and `--sessionsfolder` on to the command unchanged, and reads them from its own command line for two purposes:
 
 * Without a batch file, `--sessions` names the sessions themselves, and its patterns are matched against the session folders in the sessions folder.
-* The logs of the run go to the study's `logs` folder, `<studyfolder>/logs/<date>_<time>_<command>`, unless `--logfolder` names another folder. The command inside the container is given the same folder, so that all the logs of a run are kept together. When the study can not be told, the logs go to `~/qunex`.
+* The logs of the run go to the study's `logs` folder, `<studyfolder>/logs/<date>_<time>_<command>`, unless `--logfolder` names another folder. The command inside the container is given the same folder, so that all the logs of a run are kept together. When the study can not be told, the launcher keeps its job scripts and scheduler output in `~/qunex`, and the command's own logs go where QuNex puts the logs of a run outside a study (see [Logging and log files](Overview-Logging)).
 
 ## Binding/mapping external folders or setting additional container parameters
 

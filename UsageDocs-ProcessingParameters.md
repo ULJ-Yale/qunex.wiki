@@ -111,7 +111,7 @@ The session's folders (`dicom`, `raw_data`, `hcp`) are recorded relative to the 
 * the sessions folder is the `sessions` folder of the study, `<studyfolder>/sessions`;
 * a sessions folder stated at any level — in the batch file header, in the recipe or on the command line — always wins over it, even over a `--studyfolder` given at a higher level, so `--sessionsfolder` is needed only when the sessions are kept somewhere else;
 * the study folder, when it is not stated, is the folder the sessions folder is in;
-* with neither stated, the current folder is taken to be the sessions folder.
+* with neither stated, the current folder is taken to be the sessions folder, and the study is the one marked by the `.qunexstudy` file `create_study` writes, in the current folder or above it, else the folder the current folder is in.
 
 The logs of a run are written to `<studyfolder>/logs` (see [Logging and log files](Overview-Logging)), and a sessions folder taken from the study folder is reported with the source `studyfolder` (see [What a run reports](#what-a-run-reports)). Give the study folder on the command line or in the recipe, and keep it and the sessions folder out of the batch file header: as each session's folders are recorded relative to the session's own folder, the batch file then keeps working when the study is moved.
 

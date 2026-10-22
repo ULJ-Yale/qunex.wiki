@@ -51,7 +51,7 @@ To enable efficient HCP preprocessing QuNex utilizes a processing engine. As not
 
 4. The command needs to be run with the right scheduler parameters or executed locally from the command line.
 
-Steps for mapping the data and how to compile the `batch.txt` file is described in the sections above. The relevant image parameters need to be added to the start of the `batch.txt` file, either manually after the information has been compiled, or by writing them into a `<studyfolder>/sessions/specs/parameters.txt` file to be automatically prepended when [`create_batch`](../../api/gmri/create_batch.rst) command is used. In both cases the parameters are specified in the same manner (see [batch file specification](Overview-FileBatch) for general description), briefly, each parameter is added in a separate line as:
+Steps for mapping the data and how to compile the `batch.txt` file is described in the sections above. The relevant image parameters need to be added to the start of the `batch.txt` file, either manually after the information has been compiled, or by writing them into a parameter file, for example `<studyfolder>/sessions/specs/parameters.txt`, that [`create_batch`](../../api/gmri/create_batch.rst) prepends when it is given with `--paramfile`. In both cases the parameters are specified in the same manner (see [batch file specification](Overview-FileBatch) for general description), briefly, each parameter is added in a separate line as:
 
 ```_<parameter name> : <parameter value>```
 

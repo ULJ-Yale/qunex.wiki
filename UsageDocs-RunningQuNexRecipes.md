@@ -23,7 +23,7 @@ This way the `run_recipe` command will execute all commands in the `recipe` in t
 
 ## Logging
 
-The log of the commands run is by default stored in the study's `logs` folder, in a folder named after the date and time the run was started and the recipe: `<studyfolder>/logs/<date>_<time>_run_recipe_<recipe>`. The study is the one `studyfolder` names, in the recipe file (see below) or on the command line. The log folder is created before the first command runs, so a recipe can name a study that its own `create_study` step creates. To save the log elsewhere, give the folder with `--logfolder`; for the legacy layout in `<studyfolder>/processing/logs` and for the logs of a run outside a study, see [Logging and log files](Overview-Logging). If the log cannot be created the `run_recipe` command will exit with a failure.
+The log of the commands run is by default stored in the study's `logs` folder, in a folder named after the date and time the run was started and the recipe: `<studyfolder>/logs/<date>_<time>_run_recipe_<recipe>`. The study is the one `studyfolder` names, in the recipe file (see below) or on the command line. When `run_recipe` is itself given `--batchfile` or `--sessions`, as in the second and fourth examples below, the log folder is settled before the recipe file is read, so a study named only in the recipe file does not place the logs: name the study on the command line as well, with `--studyfolder`. The log folder is then `<studyfolder>/logs/<date>_<time>_run_recipe`, without the recipe name; with no study named on the command line, it is in the study the current folder is in, else outside a study. The log folder is created before the first command runs, so a recipe can name a study that its own `create_study` step creates. To save the log elsewhere, give the folder with `--logfolder`; for the legacy layout in `<studyfolder>/processing/logs` and for the logs of a run outside a study, see [Logging and log files](Overview-Logging). If the log cannot be created the `run_recipe` command will exit with a failure.
 
 Individual commands that are run can generate their own logs, the presence and location of those logs depend on the specific command and settings specified in the recipe file.
 
@@ -149,12 +149,13 @@ qunex run_recipe \
     --recipe="onboard_dicom"
 ```
 
-The second call will execute all the steps of the HCP minimal preprocessing pipeline in sequence. Two sessions will be processed in parallel: since we are using a scheduler, QuNex will create 1 job for each of the sessions.
+The second call will execute all the steps of the HCP minimal preprocessing pipeline in sequence. Two sessions will be processed in parallel: since we are using a scheduler, QuNex will create 1 job for each of the sessions. As the call names a batch file, it names the study as well, so that the logs go to the study's `logs` folder (see [Logging](#logging)).
 
 ``` bash
 qunex run_recipe \
     --recipe_file="/data/settings/recipe.yaml" \
     --recipe="hcp_preprocess" \
+    --studyfolder="/data/qx_study" \
     --batchfile="/data/qx_study/processing/batch.txt" \
     --scheduler="SLURM,jobname=hcp,time=04-00:00:00,mem-per-cpu=32G,partition=day"
 ```
@@ -201,7 +202,7 @@ qunex run_recipe \
 
 * `--logfolder`
 
-  ... The folder within which to save the log. [`<studyfolder>/logs/<date>_<time>_run_recipe_<recipe>`]
+  ... The folder within which to save the log. When `--batchfile` or `--sessions` is given on the command line, a study named only in the recipe file does not place it, and the folder is named `<date>_<time>_run_recipe` (see [Logging](#logging)). [`<studyfolder>/logs/<date>_<time>_run_recipe_<recipe>`]
 
 ### Parameter injection
 

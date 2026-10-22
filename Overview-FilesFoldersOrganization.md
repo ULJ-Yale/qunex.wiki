@@ -56,8 +56,9 @@ studyfolder                         # -- Overall study base folder, the folder g
     │   └── behavior                # -- Archive of the raw behavioral data
     ├── specs                       # -- specifications files to be used on the sessions in the study that include mapping files that provide MR and/or EEG data mapping info
     │   ├── <pipeline>_mapping.txt  # -- These mapping files are used for mapping to pipeline specific structure
-    │   └── parameters.txt          # -- batch acquisition parameter headers that are used to specify preprocessing parameters and
-    │                               #    to generate processing `batch.txt` files which are ultimately stored in <studyfolder>/processing
+    │   └── parameters.txt          # -- batch acquisition parameter headers that are used to specify preprocessing parameters and,
+    │                               #    given to create_batch with --paramfile, to generate processing `batch.txt` files which are
+    │                               #    ultimately stored in <studyfolder>/processing
     ├── QC                          # -- folder with group-level quality control data for all sessions
     └── <session_id>                # -- session specific folder
 ```

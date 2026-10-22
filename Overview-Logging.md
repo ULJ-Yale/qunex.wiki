@@ -59,7 +59,10 @@ that names neither takes the current folder to be its sessions folder, and finds
 its study by looking upwards from its log folder, its source folder or the
 current folder: the first folder that carries the `.qunexstudy` file written by
 `create_study` is the study. A study or sessions folder named in a recipe or in
-the batch file header counts the same as one named on the command line.
+the batch file header counts the same as one named on the command line, except
+for the logs of a `run_recipe` call that is itself given `--batchfile` or
+`--sessions`: name its study on the command line (see [Running QuNex
+recipes](UsageDocs-RunningQuNexRecipes)).
 
 Only when there is no study to find does a command run **outside** a study, and
 then the same folder is created under `~/qunex_logs/` instead. You can send it
