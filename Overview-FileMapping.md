@@ -8,7 +8,7 @@ Specifically, to support correct mapping of `nii` files to the `hcp` folder hier
 
 * To use the `create_session_info` command, a mapping specification file has to be provided. By default the `create_session_info` command expects the mapping specification file to be present in: `<study folder>/sessions/specs/<pipeline>_mapping.txt`.
 
-* A comprehensive description of the mapping specification for the Human Connectome Project (HCP) data hierarchy is contained in `~/qunex/python/qx_utilities/templates/hcp_mapping_example.txt`. Upon creation of a new study via [`create_study`](../../api/gmri/create_study.rst) an example mapping file will be generated in the default location for the user to examine.
+* A comprehensive description of the mapping specification for the Human Connectome Project (HCP) data hierarchy is contained in `python/qx_utilities/templates/hcp_mapping_example.txt` of the QuNex installation (`$QUNEXPATH`, `/opt/qunex` in the container). [`create_study`](../../api/gmri/create_study.rst) given `--folders=legacy` also copies it into the new study's `sessions/specs` folder for the user to examine; the default structure has no `specs` folder, and receives no copy.
 
 ## Mapping File Grammar Specification
 

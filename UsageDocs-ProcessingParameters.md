@@ -111,9 +111,10 @@ The session's folders (`dicom`, `raw_data`, `hcp`) are recorded relative to the 
 * the sessions folder is the `sessions` folder of the study, `<studyfolder>/sessions`;
 * a sessions folder stated at any level — in the batch file header, in the recipe or on the command line — always wins over it, even over a `--studyfolder` given at a higher level, so `--sessionsfolder` is needed only when the sessions are kept somewhere else;
 * the study folder, when it is not stated, is the folder the sessions folder is in;
-* with neither stated, the current folder is taken to be the sessions folder, and the study is the one marked by the `.qunexstudy` file `create_study` writes, in the current folder or above it, else the folder the current folder is in.
+* with neither stated, the current folder is taken to be the sessions folder, and the study is the one marked by the `.qunexstudy` file `create_study` writes, in the current folder or above it, else the folder the current folder is in;
+* a relative path is taken from the study folder once the run names the study or its sessions folder, and from the current folder otherwise. `--studyfolder` itself is taken from the current folder, and a relative `--sessionsfolder` named together with a study is taken from the study. See the section *Relative paths* of [QuNex general usage overview](Overview-GeneralUse) for the details and the exceptions.
 
-The logs of a run are written to `<studyfolder>/logs` (see [Logging and log files](Overview-Logging)), and a sessions folder taken from the study folder is reported with the source `studyfolder` (see [What a run reports](#what-a-run-reports)). Give the study folder on the command line or in the recipe, and keep it and the sessions folder out of the batch file header: as each session's folders are recorded relative to the session's own folder, the batch file then keeps working when the study is moved.
+The logs of a run are written to a folder of its own in `<studyfolder>/logs`, which the run names in its report (see [Logging and log files](Overview-Logging)), and a sessions folder taken from the study folder is reported with the source `studyfolder` (see [What a run reports](#what-a-run-reports)). Give the study folder on the command line or in the recipe, and keep it and the sessions folder out of the batch file header: as each session's folders are recorded relative to the session's own folder, the batch file then keeps working when the study is moved.
 
 ## Use scenario
 
@@ -165,9 +166,15 @@ Working the precedence out by hand is rarely necessary, because every run opens 
      sessionsfolder   studyfolder    /study/sessions
      studyfolder      command line   /study
      -----------------------------------------------------------
+
+     relative paths are taken from the study folder: /study
+
+---> Logs: /study/logs/2026-08-11_10.02.10.104512_hcp_pre_freesurfer
 ```
 
 The `source` column names the level, using the same names as the sections above: `default`, `batch file`, `recipe`, `command line`, and `batch file (session)` for a value the batch file states for one session alone. A sessions folder that no level states, and that is therefore the `sessions` folder of the study folder, has the source `studyfolder` (see [The study and sessions folders](#the-study-and-sessions-folders)).
+
+Under the table, a run started outside its study says which folder it takes its relative paths from, and a run that is logged says where its logs are.
 
 Where a session's own section overrides something, that is reported inside the session, so you can see it against the run it applies to:
 

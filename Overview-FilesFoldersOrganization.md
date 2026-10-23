@@ -29,7 +29,7 @@ studyfolder                         # -- Overall study base folder, the folder g
 │   ├── batch.txt                   # -- Batch files, by default written here by create_batch
 │   ├── lists                       # -- List files, by default written here by create_list
 │   ├── scenes                      # -- Scenes used in analyses and QC
-│   │   └── QC                      # -- Custom QC scenes for run_qc --processcustom, a folder for each modality
+│   │   └── QC                      # -- Custom QC scenes for run_qc --processcustom and hcp_run_qc --qc_processcustom, a folder for each modality but BOLD
 │   └── scripts                     # -- Code for data (pre)processing would go here
 ├── info                            # -- Study-level information
 │   └── bids                        # -- Study-level files of imported BIDS datasets, written by import_bids
@@ -77,8 +77,7 @@ studyfolder                         # -- Overall study base folder
 │   ├── logs                        # -- Log folder of the legacy log layout
 │   │   └── comlogs                 # -- Detailed output of the executed commands under the legacy log layout
 │   ├── scenes                      # -- Scenes used in analyses and QC
-│   │   └── QC                      # -- Custom QC scenes, a folder for each modality
-│   │       ├── BOLD
+│   │   └── QC                      # -- Custom QC scenes, a folder for each modality but BOLD
 │   │       ├── DWI
 │   │       ├── myelin
 │   │       ├── T1w
@@ -115,7 +114,7 @@ The legacy structure has no `logs` folder of its own: the first run that logs cr
 * the results of longitudinal processing in `<studyfolder>/subjects`, and
 * the logs of each run in `<studyfolder>/logs` (see [Logging and log files](Overview-Logging)).
 
-`--sessionsfolder` is needed only by a study that keeps its sessions somewhere other than its `sessions` folder. A sessions folder named that way — on the command line, in a recipe or in the batch file header — always wins over `<studyfolder>/sessions`. A command given only `--sessionsfolder` takes the folder the sessions folder is in to be the study folder. A command given neither takes the current folder to be the sessions folder, as earlier QuNex versions did, and files its logs in the study it is run in: the first folder upwards from the current folder that carries the `.qunexstudy` file.
+`--sessionsfolder` is needed only by a study that keeps its sessions somewhere other than its `sessions` folder. A sessions folder named that way — on the command line, in a recipe or in the batch file header — always wins over `<studyfolder>/sessions`. A command given only `--sessionsfolder` takes the folder the sessions folder is in to be the study folder. A command given neither takes the current folder to be the sessions folder, as earlier QuNex versions did, and files its logs in the study it is run in, the first folder upwards from the current folder that carries the `.qunexstudy` file; else it runs outside a study, and its logs go to `~/qunex_logs`, or where the `outside_study` setting says. A command that names its study, or its sessions folder, takes every relative path it is given from the study folder (see the section *Relative paths* of [QuNex general usage overview](Overview-GeneralUse)).
 
 Give the study folder on the command line or in a recipe rather than in a batch file header. The study can then be moved, copied or mounted elsewhere without editing its files, because session and batch files record each session's folders relative to the session's own folder (see [Session folder structure](#session-folder-structure)).
 

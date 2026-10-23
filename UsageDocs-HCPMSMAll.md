@@ -29,13 +29,30 @@ Instead of full bold names, you can also use bold tags from the batch file. Assu
 ``` bash
 1: bold1:REST1         : rfMRI_REST1_PA ...
 2: bold2:REST1         : rfMRI_REST1_AP ...
-3: bold1:REST2         : rfMRI_REST2_PA ...
-4: bold2:REST2         : rfMRI_REST2_AP ...
-5: bold4:GUESSING      : tfMRI_GUESSING_PA ...
-6: bold5:GUESSING      : tfMRI_GUESSING_AP ...
+3: bold3:REST2         : rfMRI_REST2_PA ...
+4: bold4:REST2         : rfMRI_REST2_AP ...
+5: bold5:GUESSING      : tfMRI_GUESSING_PA ...
+6: bold6:GUESSING      : tfMRI_GUESSING_AP ...
 ```
 
 Using this batch file one might set `hcp_msmall_bolds=REST1,REST2` to conveniently specify all REST bolds for the `--hcp_msmall_bolds` parameter.
+
+If `--hcp_icafix_bolds` names two or more multi-run ICAFix groups, `hcp_msmall` executes MSMAll once for every group, in the order in which the groups are listed, on the bolds of the group that `--hcp_msmall_bolds` selects (on all bolds of the group if it is not provided). All these runs write the same outputs, named by `--hcp_msmall_outfmriname` and `--hcp_msmall_outregname`, so each group replaces the outputs of the group before it, and the MSMAll registration that remains is the one computed from the last group. DeDriftAndResample then applies this registration to the bolds of every group. Keep `--parelements` at 1 for such a run: groups run in parallel write the same files at the same time.
+
+`--hcp_msmall_bolds` is checked against every group, and the command stops with an error if one of its entries does not name a bold of a group, so with several groups it can only list bold tags that every group carries. For example, with `--hcp_icafix_bolds=CONCAT_REST2:REST2|CONCAT_GUESSING:GUESSING` (the multi-run example on the [HCP ICAFix](UsageDocs-HCPICAFix) page), `hcp_msmall` without `--hcp_msmall_bolds` ends with the registration computed from the `GUESSING` task bolds, and `--hcp_msmall_bolds=REST2` stops the command, as no bold of `CONCAT_GUESSING` is tagged `REST2`. To compute the registration from the bolds of one group only, run `hcp_msmall` with `--hcp_icafix_bolds` listing just that group, as it was given to `hcp_icafix`, and with `--hcp_msmall_resample=FALSE`, and then run `hcp_dedrift_and_resample` with all the groups:
+
+``` bash
+qunex hcp_msmall \
+    --studyfolder="$study" \
+    --batchfile="$study/processing/batch.txt" \
+    --hcp_icafix_bolds="CONCAT_REST2:REST2" \
+    --hcp_msmall_resample=FALSE
+
+qunex hcp_dedrift_and_resample \
+    --studyfolder="$study" \
+    --batchfile="$study/processing/batch.txt" \
+    --hcp_icafix_bolds="CONCAT_REST2:REST2|CONCAT_GUESSING:GUESSING"
+```
 
 ## Specific parameters
 

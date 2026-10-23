@@ -31,50 +31,120 @@ tells you that a particular session failed and you want to see the actual error
 the underlying tool printed.
 
 There is also a third, more specialised kind. **Batchlogs** hold the output of
-jobs submitted to a cluster scheduler, and they matter only when you run with
-`--scheduler`.
+jobs submitted to a cluster scheduler, and the job scripts `qunex_container`
+writes; they matter only when you run with `--scheduler` or through
+`qunex_container`.
 
 ## Where the logs are placed
 
-Each `qunex` call collects its logs in a folder of its own, inside the study's
-`logs` folder. The folder is named after the moment the run started and the
+Every QuNex run keeps all of its logs in one folder, the run's log folder,
+however it is started: a `qunex` call, a `run_recipe` call with or without
+`--batchfile`, `--sessions` or `--scheduler`, a job submitted to a scheduler, a
+step of a recipe, or a `qunex_container` call. By default the folder is inside
+the study's `logs` folder, named after the moment the run started and the
 command that was run, so runs never overwrite or mix with each other:
 
 ```
-<study>/logs/2026-08-11_10.02.10.104512_hcp_fmri_volume/
-├── Log-hcp_fmri_volume-2026-08-11_10.02.10.104512.log      <- the runlog
-├── comlogs                                                 <- one file per call
-│   ├── done_hcp_fmri_volume_OP101_2026-08-11_10.02.30.118324.log
-│   ├── done_hcp_fmri_volume_OP102_2026-08-11_10.19.14.902551.log
-│   └── error_hcp_fmri_volume_OP103_2026-08-11_10.44.51.663018.log
-└── batchlogs                                               <- only with --scheduler
-    └── SLURM_hcp_fmri_volume_job1240.2026-08-11_10.02.11.207446.log
+<study>/logs
+├── 2026-08-11_10.02.10.104512_hcp_fmri_volume                     <- a run of hcp_fmri_volume
+│   ├── Log-hcp_fmri_volume-2026-08-11_10.02.10.104512.log        <- its runlog
+│   └── comlogs                                                   <- one file per call
+│       ├── done_hcp_fmri_volume_OP101_2026-08-11_10.02.30.118324.log
+│       ├── done_hcp_fmri_volume_OP102_2026-08-11_10.19.14.902551.log
+│       └── error_hcp_fmri_volume_OP103_2026-08-11_10.44.51.663018.log
+├── 2026-08-11_10.55.02.330127_hcp_fmri_surface                    <- a run with --scheduler
+│   ├── Log-hcp_fmri_surface-2026-08-11_10.55.02.330127.log       <- the runlog of the submission
+│   ├── Log-hcp_fmri_surface-2026-08-11_10.58.41.336021.log       <- and of each job
+│   ├── Log-hcp_fmri_surface-2026-08-11_10.58.43.090875.log
+│   ├── batchlogs                                                 <- the output of each job
+│   │   ├── SLURM_hcp_fmri_surface_job00.2026-08-11_10.55.03.207446.log
+│   │   └── SLURM_hcp_fmri_surface_job01.2026-08-11_10.55.03.311902.log
+│   └── comlogs
+│       ├── done_hcp_fmri_surface_OP101_2026-08-11_10.58.42.118324.log
+│       └── done_hcp_fmri_surface_OP102_2026-08-11_10.58.44.902551.log
+└── 2026-08-11_11.30.00.000715_run_recipe_hcp_preprocess           <- a run of a recipe
+    ├── Log-run_recipe_hcp_preprocess-2026-08-11_11.30.00.093114.log   <- the recipe's runlog
+    ├── Log-hcp_pre_freesurfer-2026-08-11_11.30.01.411908.log          <- and each command's
+    ├── Log-hcp_freesurfer-2026-08-11_11.52.40.207719.log
+    ├── comlogs
+    └── status                                                     <- how each command went
+        ├── 01_hcp_pre_freesurfer-2026-08-11_11.30.00.093114.yaml
+        └── 02_hcp_freesurfer-2026-08-11_11.30.00.093114.yaml
 ```
 
+So a run's folder holds:
+
+* the runlogs, `Log-<name>-<date>_<time>.log`: one for the run, and one for every
+  job, recipe and step it starts;
+* `comlogs`, the comlogs of the calls they make;
+* `batchlogs`, each scheduled job's output and, for `qunex_container`, the job
+  scripts it writes;
+* for a recipe, `status`: a record of how each of its commands went,
+  `<NN>_<command>-<date>_<time>.yaml`, one set for each run of the recipe.
+
+Two commands keep files of their own elsewhere. `run_qc` keeps the scene
+scripts it generates, and their output, beside its QC images, in
+`<outpath>/qclog`. A download with `xnat_upload_download` saves the XNAT project
+information it fetches in `<studyfolder>/processing/logs/xnatlogs`, or in the
+download folder when the script is given no study folder. Their runlogs and
+comlogs are in the run's folder as every other command's.
+
+The folder is decided once, where the run starts — `qunex`, `run_recipe` called
+on its own, or `qunex_container` on the host — and the run prints it under its
+parameters:
+
+```
+---> Logs: /data/study/logs/2026-08-11_10.02.10.104512_hcp_fmri_volume
+```
+
+Everything the run starts — a scheduler job, a recipe, a step of a recipe, the
+command in the container — is handed that folder with `--logfolder`, and logs
+there as it is told.
+
+The folder is, in this order:
+
+1. **A `logfolder` the run states**: on the command line, else in the recipe
+   file's global or recipe parameters (for `run_recipe`), else in the batch file
+   header. `~` and environment variables are expanded. A relative one, wherever
+   it is written, is taken from the study when the run works in it — when the
+   run names its study (or a sessions folder in it), the study exists and the
+   command does not create it — and from the current folder otherwise (see the
+   section *Relative paths* of [QuNex general usage
+   overview](Overview-GeneralUse)).
+2. **For a run in a study**, `<study>/logs/<date>_<time>_<name>`. Under
+   `--logfolder="legacy"`, or the `layout: legacy` setting, it is
+   `<study>/processing/logs` instead, which every run of that study shares.
+3. **For a run outside a study**, whatever the layout,
+   `<outside>/<date>_<time>_<name>`. `<outside>` is `~/qunex_logs`, unless the
+   `outside_study` setting says `cwd` (the current folder) or names a folder (a
+   relative one is taken from the current folder).
+
+`<name>` is the command; `run_recipe_<recipe>` for a recipe (`run_recipe_steps`
+for `--steps` without a recipe file); the script's name for a `qunex_container
+--script` run. `<date>_<time>` is the moment the run started,
+`<date>_<hour>.<minute>.<second>.<microsecond>`.
+
 `<study>` is the study folder, the folder you give with `--studyfolder`, the
-main path parameter of QuNex. The sessions are in `<study>/sessions`, unless
-`--sessionsfolder` names another sessions folder, which then always wins. A run
-that names only its sessions folder is in the study that folder is in. A run
-that names neither takes the current folder to be its sessions folder, and finds
-its study by looking upwards from its log folder, its source folder or the
-current folder: the first folder that carries the `.qunexstudy` file written by
-`create_study` is the study. A study or sessions folder named in a recipe or in
-the batch file header counts the same as one named on the command line, except
-for the logs of a `run_recipe` call that is itself given `--batchfile` or
-`--sessions`: name its study on the command line (see [Running QuNex
-recipes](UsageDocs-RunningQuNexRecipes)).
+main path parameter of QuNex: the study named on the command line, else in the
+recipe file, else in the batch file header, else the folder a named sessions
+folder is in. Its logs go there even when the study does not exist yet; the
+folder is created. A run that names neither folder finds its study by looking
+upwards from a log, source or session folder or reference it names, else from
+the current folder: the first folder that carries the `.qunexstudy` file written
+by `create_study` is the study. With none, the run is **outside** a study. Logs
+never go into an unmarked folder nobody named: the current folder's parent,
+which QuNex takes as the study of a run that names neither folder when no study
+is marked, is not where it logs.
 
-Only when there is no study to find does a command run **outside** a study, and
-then the same folder is created under `~/qunex_logs/` instead. You can send it
-elsewhere with the `outside_study` setting described further below.
+`layout` and `outside_study` come from your `qunex_settings.yaml`, with the
+study's over it (see [Setting the logging policy for a
+study](#setting-the-logging-policy-for-a-study)). Only a `logfolder` written
+against a single command of a recipe sends that command's logs elsewhere.
 
-Two parameters change the placement for a single run:
-
-* `--logfolder="<path>"` places this run's logs at a path you choose;
-* `--logfolder="legacy"` uses the alternative layout, in which the logs of all
-  runs are collected together in `<study>/processing/logs`. Studies that prefer
-  this arrangement can make it permanent with the `layout` setting, so that it
-  does not have to be repeated on every command line.
+`qunex_container` decides the folder on the host by this same rule, reading the
+batch file header, the recipe file and the settings files, and hands it to the
+command in the container (see [Running commands against a container using
+qunex_container](UsageDocs-Running-Containerized-QuNex-with-qunex_container)).
 
 ## Runlogs
 
@@ -84,7 +154,12 @@ A runlog is named after the command and the time the run started:
 Log-<command>-<date>_<hour>.<minute>.<second>.<microsecond>.log
 ```
 
-It begins with the QuNex version and the full call, written out one parameter
+For a recipe `<command>` is `run_recipe_<recipe>`, and a `--longitudinal` run
+adds `-long` after it. One folder may hold several runlogs: the jobs of a
+scheduled run and the commands of a recipe each write their own beside the
+run's.
+
+A runlog begins with the QuNex version and the full call, written out one parameter
 per line, so that months later you can see exactly how a result was produced —
 and reproduce it by copying the call back out. The reports of the individual
 sessions follow, each added as that session finishes.
@@ -123,7 +198,7 @@ A comlog is created the moment an external call starts. While the call is
 running, the file is prefixed `tmp_`:
 
 ```
-tmp_<command>[_<logtag>]_<session id>_<date>_<hour>.<minute>.<microsecond>.log
+tmp_<command>[_<logtag>]_<session id>_<date>_<hour>.<minute>.<second>.<microsecond>.log
 ```
 
 QuNex prints the path as it starts the call, so you can watch the work as it
@@ -177,15 +252,26 @@ readable and each session's story in one piece.
 ## Batchlogs
 
 When a command is submitted to a cluster queue with `--scheduler`, the standard
-and error output of each submitted job is captured into the run's `batchlogs`
-folder, named:
+and error output of each submitted job is captured, both in one file, into the
+run's `batchlogs` folder, named:
 
 ```
-<batch system>_<command>_job<job number>.<date>_<hour>.<minute>.<microsecond>.log
+<batch system>_<command>[_job<job number>].<date>_<hour>.<minute>.<second>.<microsecond>.log
 ```
+
+`<command>` is `run_recipe_<recipe>` for a recipe. The jobs a run spreads over
+its sessions are numbered from `00`; a run without sessions submits one job,
+whose name has no `_job` part, and a SLURM job array writes `_job<array index>`.
+Each job's own runlog and comlogs are in the run's folder as well (see [Where the
+logs are placed](#where-the-logs-are-placed)). `qunex_container` keeps its files
+there too: the script each job runs in the container and, with `--scheduler`,
+the script it submitted for each job beside that job's output. A `qunex
+schedule` call given no `--output` writes the job's output there as
+`<batch system>_schedule.<date>_<time>.log`.
 
 These are the files to consult when a job never starts, or when the queueing
-system itself has something to say.
+system itself has something to say. A dry run, `--test`, submits nothing and
+creates no `batchlogs` folder.
 
 ## Logging parameters
 
@@ -196,14 +282,25 @@ The following parameters can be added to any `qunex` command:
                       <study>/processing/logs layout [<study>/logs/<run folder>].
 --logging         ... What to write: "full" (runlogs and comlogs), "runlog",
                       "comlog", or "none" [full].
---log             ... Whether a comlog is kept after its call succeeds: "keep"
-                      or "remove" [keep].
---comlog_folders  ... Where comlogs are placed: "study", "session", "hcp", or a
-                      path. Several can be given [study].
 --keep_comlogs    ... Protects every comlog of this run from removal. Given bare
                       or as "yes"/"no" [no].
 --runlog_content  ... Whether the runlog also repeats the report of each
                       non-processing command: "manifest" or "full" [manifest].
+```
+
+`--logfolder` may also be written in the batch file header or in a recipe, and
+the one on the command line wins (see [Where the logs are
+placed](#where-the-logs-are-placed)).
+
+Three more apply only to processing commands, such as the HCP pipeline and the
+BOLD processing commands. Utility commands reject them as unknown parameters,
+and Bash and MATLAB commands are not handed them:
+
+```
+--log             ... Whether a comlog is kept after its call succeeds: "keep"
+                      or "remove" [keep].
+--comlog_folders  ... Where comlogs are placed: "study", "session", "hcp", or a
+                      path. Several can be given [study].
 --logtag          ... An extra word placed in comlog names, useful for telling
                       several runs of the same command apart [].
 ```
@@ -214,7 +311,8 @@ The following parameters can be added to any `qunex` command:
 pipe (`|`). When you give several, the comlog is placed in the first and copied
 to the others, so the same log can be found in more than one convenient place:
 
-* `study` — `<study>/logs/<run folder>/comlogs`, keeping all logs of a run
+* `study` — the `comlogs` folder of the run's log folder,
+  `<study>/logs/<run folder>/comlogs` by default, keeping all logs of a run
   together;
 * `session` — `logs/comlogs` in the session's own folder,
   `<study>/sessions/<session id>/logs/comlogs`, so that a session's logs travel
@@ -246,7 +344,9 @@ to get wrong. Instead, the policy can be written once into a
 The study file takes precedence over your user file, and any parameter given on
 the command line takes precedence over both. So a study can set the house style
 while you keep your personal preferences elsewhere, and you can still override
-either for a single run.
+either for a single run. A study file whose `logging:` section is empty leaves
+your user file's settings in place, and a `logging:` section that is not a
+mapping of settings is reported as an error.
 
 ``` yaml
 logging:
@@ -266,14 +366,18 @@ logging:
 Most of these mirror the command line parameters above. Three are worth a word
 of their own:
 
-* `outside_study` decides where a run with no study folder writes its logs:
-  `home` (`~/qunex_logs`), `cwd` (the folder you are in), or a path of your
-  choice;
-* `layout` chooses the folder arrangement: `default` gives each run its own
-  folder under `<study>/logs`, `legacy` collects the logs of all runs in
-  `<study>/processing/logs`, and `nested` is `default` plus a numbered
-  subfolder for each step of a `run_recipe` run, which is handy when a recipe
-  has many steps and you want each step's logs on their own;
+* `outside_study` decides where a run with no study folder writes its logs,
+  whatever the layout: `home` (`~/qunex_logs`), `cwd` (the folder you are in),
+  or a path of your choice, a relative one taken from the current folder. Each
+  run gets a folder of its own there;
+* `layout` chooses the folder arrangement of a study's logs: `default` gives
+  each run its own folder under `<study>/logs`, `legacy` collects the logs of
+  all runs in `<study>/processing/logs`, and `nested` is `default` plus a
+  numbered subfolder, `<NN>_<command or script>`, for each step of a
+  `run_recipe` run, external scripts included, with the recipe's `status`
+  folder at the top. That
+  is handy when a recipe has many steps and you want each step's logs on their
+  own;
 * `runlog_content` decides whether the runlog also repeats the report of each
   non-processing command. Under `manifest` the runlog carries the call, a
   status line naming the comlog, and the closing summary, while the report

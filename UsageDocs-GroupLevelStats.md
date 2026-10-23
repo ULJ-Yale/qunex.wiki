@@ -50,7 +50,7 @@ qunex create_ws_palm_design \
     --root=stroop
 ```
 
-Here the `--root` flag will specify the naming of the output files such that it will start with `stroop`. The command will prepare a `stroop_d.csv` design file coding both factors, their interaction, and subject intercepts. It will also prepare a `stroop_t.csv` t-contrast file coding t-contrasts for both main effects and interaction, and a `stroop_f.csv` f-contrast file coding for f-contrasts related to both main effects and an interaction. Of note, when you execute this command from the terminal pay attention to the location because the command will save the output files in that specific location where you are executing the command from. For instance, you may want consider running this command from `~/analysis` folder within the QuNex folder hierarchy.
+Here the `--root` flag will specify the naming of the output files such that it will start with `stroop`. The command will prepare a `stroop_d.csv` design file coding both factors, their interaction, and subject intercepts. It will also prepare a `stroop_t.csv` t-contrast file coding t-contrasts for both main effects and interaction, a `stroop_f.csv` f-contrast file coding for f-contrasts related to both main effects and an interaction, and a `stroop_eb.csv` exchangeability block file. Of note, when you execute this command from the terminal pay attention to the location because the command will save the output files in that specific location where you are executing the command from (the study folder, when the command names one). For instance, you may want consider running this command from `~/analysis` folder within the QuNex folder hierarchy.
 
 After these are prepared, it is possible to run PALM using the following command:
 

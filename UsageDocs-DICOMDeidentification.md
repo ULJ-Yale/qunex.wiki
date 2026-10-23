@@ -16,8 +16,8 @@ The first step in de-identification is specification of what information is stor
 
 `get_dicom_fields` command takes three parameters:
 
-* `folder` — the directory containing DICOMs to be processed. If not specified, it is set to the current working directory by default.
-* `targetfile` — the name (and path) of the file in which to save the information. If not specified, it is set to the default name `dicomFields.csv`.
+* `folder` — the directory containing DICOMs to be processed. If not specified, it is set to the current working directory (the study folder, when the command names one) by default.
+* `targetfile` — the name (and path) of the file in which to save the information. If not specified, it is set to the default name `dicom_fields.csv`.
 * `limit` — the maximum number of unique values found in each field across the processed DICOM files that should be printed in the report. If not specified, the default value is `20`.
 
 An example use of the command:
@@ -84,9 +84,9 @@ Any lines that start with `#` or that do not contain `>` will be ignored.
 
 Actual processing of DICOM files is accomplished using [`change_dicom_files`](../../api/gmri/change_dicom_files.rst) command. The command takes the following parameters:
 
-* `folder` — The base folder from which the search for DICOM files should start. The command will try to locate all valid DICOM files within the specified folder and its subfolders. The default is the current working directory.
-* `paramfile` — The path to the parameter file that specifies what actions to perform on the DICOM fields. By default the command will look for `deidparam.txt` file in the current working directory.
-* `archivefile` — The path to the file in which values to be archived are to be stored. By default the values will be archived (appended) to `archive.csv` file in the current working directory.
+* `folder` — The base folder from which the search for DICOM files should start. The command will try to locate all valid DICOM files within the specified folder and its subfolders. The default is the current working directory (the study folder, when the command names one).
+* `paramfile` — The path to the parameter file that specifies what actions to perform on the DICOM fields. By default the command will look for `deidparam.txt` file in the current working directory (the study folder, when the command names one).
+* `archivefile` — The path to the file in which values to be archived are to be stored. By default the values will be archived (appended) to `archive.csv` file in the current working directory (the study folder, when the command names one).
 * `outputfolder` — The optional path to the folder to which the modified DICOM files are to be saved. If not specified, the DICOM files are changed in place (overwritten).
 * `extension` — An optional extension to be added to each modified DICOM file name. The extension can be applied only when files are copied to the `outputfolder`.
 * `replacementdate` — An optional date to replace all instances of StudyDate in the file. If none is provided the dates will be changed to randomly generated ones.

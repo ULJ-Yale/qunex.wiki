@@ -7,7 +7,7 @@ A batch file (e.g. `batch.txt`) consists of two core elements:
 * the parameter header
 * the session-level information for all sessions to be processed with the parameters in the header
 
-The information for the parameter header is typically taken from the parameter file (commonly stored in `<studyfolder>/sessions/specs/parameters.txt` and given to `create_batch` with `--paramfile`) to allow flexible deployment and re-generation of the batch file for a given set of sessions. The final batch files are by default stored in `<studyfolder>/processing/` to allow easy access to all the study-specific batch iterations. In principle the final batch file can be stored anywhere as long as the relevant QuNex command specifies its absolute path.
+The information for the parameter header is typically taken from the parameter file (commonly stored in `<studyfolder>/sessions/specs/parameters.txt` and given to `create_batch` with `--paramfile`) to allow flexible deployment and re-generation of the batch file for a given set of sessions. The final batch files are by default stored in `<studyfolder>/processing/` to allow easy access to all the study-specific batch iterations. In principle the final batch file can be stored anywhere, as long as the QuNex command is given its path: absolute, or relative to the study folder named on the command line.
 
 ## Batch file group-level header information
 
@@ -41,7 +41,9 @@ Note that lines starting with `#` are ignored and can be used for comments or to
 
 The header is read by every command you pass the batch file to, not only by the processing commands. Each command picks up the parameters it recognises and ignores the rest, so the header is the right place for anything that holds true for the study as a whole — the image source and target, the TR, the smoothing settings, the log retention. What you type on the command line always takes precedence over what the header says, so a header value is a starting point rather than a commitment. For the full account of which level wins, see [On specification of processing parameters](UsageDocs-ProcessingParameters).
 
-The study itself is best named on the command line, with `--studyfolder`, and left out of the header: a header that states an absolute study or sessions folder stops being right as soon as the study is moved. A `sessionsfolder` that a header does state is an explicitly given sessions folder, so it wins over the `sessions` folder of a `--studyfolder` passed on the command line; a `--sessionsfolder` on the command line still overrides it, and `--unset_batch_header_parameters=sessionsfolder` (see below) drops it.
+The study itself is best named on the command line, with `--studyfolder`, and left out of the header: a header that states an absolute study or sessions folder stops being right as soon as the study is moved. A `sessionsfolder` that a header does state is an explicitly given sessions folder, so it wins over the `sessions` folder of a `--studyfolder` passed on the command line; a `--sessionsfolder` on the command line still overrides it, and `--unset_batch_header_parameters=sessionsfolder` (see below) drops it. A relative `studyfolder` in the header is taken from the folder the command is run from, not from the batch file's folder, and a relative `sessionsfolder` from the study the run names, else from the folder the command is run from. Every other relative path in the header, and in a session's own `_key` entries, is taken from the study once the run knows it (see the section *Relative paths* of [QuNex general usage overview](Overview-GeneralUse)).
+
+A `logfolder` in the header places the logs of every run given the batch file, unless the command line or a recipe states one of its own (see [Logging and log files](Overview-Logging)). A relative one is taken from where the run takes its other relative paths from: the study, when the run knows it and the study exists.
 
 ### Telling a command not to take what the batch file says
 
@@ -57,7 +59,7 @@ qunex gather_behavior --studyfolder=. --batchfile=processing/batch.txt --unset_b
 qunex hcp_pre_freesurfer --studyfolder=. --batchfile=processing/batch.txt --unset_batch_session_parameters="hcp_brainsize"
 ```
 
-Each takes a parameter name, a comma separated list of them, an array, or a glob pattern — `hcp_*` unsets every HCP parameter the level states. `all` (or `*`) unsets everything it states. They can be written on the command line and, in a recipe, against a command, for a recipe, or in `global_parameters`.
+Each takes a parameter name, a comma separated list of them, an array, or a glob pattern — `hcp_*` unsets every HCP parameter the level states. `all` (or `*`) unsets everything it states, and the parameter given without a value unsets nothing. They can be written on the command line and, in a recipe, against a command, for a recipe, or in `global_parameters`.
 
 **Unsetting a level is not removing a parameter.** It takes that one level out of the stack and leaves the rest of it exactly as it was. Unsetting the header, which is the lowest level above the built-in defaults, means the value falls back to the default — and anything set above it, including a session's own entry and your command line, still applies over that. Unsetting a session's own entry, which is the highest level of all, means the value the levels below settled on is left standing rather than being overridden by the session.
 

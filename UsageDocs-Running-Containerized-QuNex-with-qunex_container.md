@@ -52,10 +52,28 @@ qunex_container hcp_freesurfer \
 
 For the full description of the three parameters, see [Running commands over multiple sessions](UsageDocs-RunningMultipleSessions). To see which sessions a selection resolves to before you submit anything, run `qunex list_sessions` with the same parameters.
 
-The study folder is read on the outside as well. `--studyfolder` is the main path parameter of QuNex: the sessions are in `<studyfolder>/sessions`, unless `--sessionsfolder` names another folder — on the command line, in the batch file header or in a recipe — which then always wins. With neither given, the current folder is used, which for a command run through `qunex_container` is the current folder inside the container, so name the study explicitly. `qunex_container` passes `--studyfolder` and `--sessionsfolder` on to the command unchanged, and reads them from its own command line for two purposes:
+The study folder is read on the outside as well. `--studyfolder` is the main path parameter of QuNex: the sessions are in `<studyfolder>/sessions`, unless `--sessionsfolder` names another folder — on the command line, in the batch file header or in a recipe — which then always wins. Without a batch file, `--sessions` names the sessions themselves, and `qunex_container` matches its patterns against the session folders in the sessions folder to work out the jobs.
 
-* Without a batch file, `--sessions` names the sessions themselves, and its patterns are matched against the session folders in the sessions folder.
-* The logs of the run go to the study's `logs` folder, `<studyfolder>/logs/<date>_<time>_<command>`, unless `--logfolder` names another folder. The command inside the container is given the same folder, so that all the logs of a run are kept together. When the study can not be told, the launcher keeps its job scripts and scheduler output in `~/qunex`, and the command's own logs go where QuNex puts the logs of a run outside a study (see [Logging and log files](Overview-Logging)).
+## Relative paths and where the command starts
+
+`qunex_container` takes relative paths as QuNex does (see the section *Relative paths* of [QuNex general usage overview](Overview-GeneralUse)):
+
+* the study folder is taken from the folder `qunex_container` is run from;
+* the batch file, a `.list` file given to `--sessions` and the recipe file are taken from the study the command line names (or the folder a `--sessionsfolder` on the command line is in; for `run_recipe`, also the study the recipe names), else from the folder `qunex_container` is run from;
+* it hands them to the command absolute, as it does the study folder and a sessions folder named with it;
+* `--container`, `--script`, `--bind` and `--cuda_path` are `qunex_container`'s own, and are taken from the folder it is run from. A relative source folder in `--bind` is made absolute; a bare Docker volume name is left as it is.
+
+The command starts in the folder `qunex_container` was run from, and takes every other relative path from there as QuNex does: from the study, once the study exists. The container has to see that folder, which it does when the folder is in your home folder or bound with `--bind` (Apptainer usually also binds the folder it is started in). When it does not — a Docker run, or a PBS or GridEngine job (which starts in your home folder), from a folder that is neither in your home folder nor bound — a warning says so, and the command starts in the folder the container starts in, `/opt/qunex` under Docker.
+
+## Where the logs go
+
+`qunex_container` decides the run's log folder on the host, before anything runs, by the rule QuNex places every run by (see [Logging and log files](Overview-Logging)): a `--logfolder` on the command line, else one in the recipe file of `run_recipe`, else one in the batch file header; otherwise a folder of its own, `<studyfolder>/logs/<date>_<time>_<command>`, in the study named on the command line, in the recipe file or in the batch file header, or else in the study marked by `.qunexstudy` at or above the folder `qunex_container` is run from. A run outside a study logs in `~/qunex_logs`, or where the `outside_study` setting of `qunex_settings.yaml` says. A run of `--script` is filed under the script's name. `qunex_container` prints the folder as `---> Logs: <folder>`, creates it, and hands it to the command in the container with `--logfolder`, so that all the logs of a run are in one folder.
+
+The folder's `batchlogs` holds `qunex_container`'s own files: the script each job runs in the container (`qunex_container_command_<date>_<time>_<job>.sh`) and, with `--scheduler`, the script submitted for each job and the job's output, its standard output and error together (`<scheduler>_<command>[_job<NN>].<date>_<time>.sh` and `.log`). `--console_out` names other files for the jobs' output, as `"<key>:<file>"` pairs separated by pipes, the key being `stdout`, `stderr` or `both`; a file named without a folder is in the folder `qunex_container` is run from. Earlier versions kept the job scripts and the scheduler output in `~/qunex`, which is no longer used.
+
+The log folder has to be visible inside the container: your home folder always is, and a study elsewhere is through `--bind`.
+
+To place the run, `qunex_container` reads the batch file header, the recipe file of `run_recipe` and the `qunex_settings.yaml` settings files, finding the batch file and the recipe file as described above. It reads them with PyYAML: when the python on the host has none, it says which file it could not read and places the run without it. A recipe's `{{$VAR}}` labels are resolved from the environment `qunex_container` runs in and from the `export NAME=VALUE` statements of `--bash_post`. Of `--bash_post` it reads only what surely runs in the shell that runs the command, and only values written out, `$NAME` and `${NAME}`, and a leading `~`: whatever a sourced file, a command, a statement after `||`, a pipeline or the background sets is not seen. A label it can not resolve is reported with a warning and does not place the logs; export the variable in `--bash_post`, or name `--studyfolder` or `--logfolder` on the command line.
 
 ## Binding/mapping external folders or setting additional container parameters
 

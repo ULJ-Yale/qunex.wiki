@@ -26,6 +26,12 @@ If you wish to execute any bash commands on the compute node before the schedule
 
 Note here that scheduler parameters that determine required computational resources (`cpus-per-task` in SLURM, `nodes` and `ppn` in PBS) are set automatically based on the defined parallelism (based on the `parsessions` and `parelements` parameters). If users are not satisfied with these automatically calculated defaults they can set the scheduler parameters manually.
 
+Give `--scheduler` on the command line. A job reads the batch file again when it starts, so a scheduler stated in the batch file header would have every job submit itself rather than run: a processing command whose batch file header states one stops with an error saying so, and the other commands are submitted only by `--scheduler` on the command line.
+
+A scheduled job starts in the folder the command was run from, on every scheduler: QuNex adds the `cd` to the job, as PBS and GridEngine would otherwise start it in your home folder. The job is handed the study folder, the sessions folder, the batch file and a list of sessions as absolute paths (the study also when the batch file header names it), so it works in the same study as the command that submitted it, and takes its relative paths from it as that command does (see the section *Relative paths* of [QuNex general usage overview](Overview-GeneralUse)). `--scheduler_workdir` names another folder to start the job in; a relative one is taken from where the run takes its other relative paths from — the study, once the run knows it — and for `run_recipe` from the folder it was started in. A `run_recipe` job is handed the recipe file rather than the study, because a study on its command line would override the one each step states: it reads the recipe file, and the batch file header its steps read, again in the folder it starts in, so with `--scheduler_workdir` name the study in them as an absolute path.
+
+Each job decides its study, and where it takes its relative paths from, again when it starts. A run whose study does not exist yet takes them from the current folder, and warns that its jobs decide again: a job that starts after an earlier one has created the study takes them from the study. Give such paths as absolute paths, or create the study first.
+
 ### SLURM
 
 ``` bash
@@ -49,6 +55,25 @@ qunex hcp_fmri_surface \
     --parelements=4 \
     --scheduler="PBS,nodes=1:ppn=4,walltime=48:00:00,mem=8gb,jobname=surface"
 ```
+
+## Logs of a scheduled run
+
+A scheduled run keeps all its logs in one folder, the run's log folder, which it prints as `---> Logs: <folder>` (see [Logging and log files](Overview-Logging)). Every job is handed that folder with `--logfolder`, so each job's runlog and comlogs sit beside the runlog of the call that submitted it, and each job's own output, its standard output and error together, is in the folder's `batchlogs`:
+
+```
+<study>/logs/2026-08-11_10.02.10.104512_hcp_fmri_surface/
+├── Log-hcp_fmri_surface-2026-08-11_10.02.10.104512.log      <- the submission
+├── Log-hcp_fmri_surface-2026-08-11_10.05.41.336021.log      <- job 00
+├── Log-hcp_fmri_surface-2026-08-11_10.05.43.090875.log      <- job 01
+├── batchlogs
+│   ├── SLURM_hcp_fmri_surface_job00.2026-08-11_10.02.11.207446.log
+│   └── SLURM_hcp_fmri_surface_job01.2026-08-11_10.02.11.311902.log
+└── comlogs
+    ├── done_hcp_fmri_surface_OP101_2026-08-11_10.05.42.118324.log
+    └── done_hcp_fmri_surface_OP102_2026-08-11_10.05.44.902551.log
+```
+
+A job's output is named `<scheduler>_<command>_job<NN>.<date>_<time>.log`, the jobs numbered from 00, or `<scheduler>_<command>.<date>_<time>.log` when the run has no sessions to spread over jobs; `<command>` is `run_recipe_<recipe>` for a recipe, and a SLURM job array writes `_job<array index>`. A dry run, `--test`, submits nothing and creates no `batchlogs` folder: it records each job it would have submitted, with its command, as `test, not submitted`.
 
 ## Scheduling details
 

@@ -75,9 +75,11 @@ The commands [`hcp_fmri_volume`](../../api/gmri/hcp_fmri_volume.rst) and [`hcp_f
 
 #### Running commands using a scheduler
 
-QuNex currently supports PBS and SLURM schedulers. For more specific information about the scheduler settings, please consult the relevant instructions for PBS (e.g. [PBS User's Guide](http://www.pbsworks.com/pdfs/PBSUserGuide13.0.pdf) or [qsub manual page](https://www.jlab.org/hpc/PBS/qsub.html)) or SLURM ([sbatch command](https://slurm.schedmd.com/sbatch.html)). You can set this through the `--scheduler` parameter, the parameter value starts with the name of the scheduler to use, followed by a comma separated list of arguments and their values:
+QuNex currently supports PBS, SLURM and GridEngine schedulers (see [Parallel execution and scheduling of QuNex commands](UsageDocs-Scheduling)). For more specific information about the scheduler settings, please consult the relevant instructions for PBS (e.g. [PBS User's Guide](http://www.pbsworks.com/pdfs/PBSUserGuide13.0.pdf) or [qsub manual page](https://www.jlab.org/hpc/PBS/qsub.html)) or SLURM ([sbatch command](https://slurm.schedmd.com/sbatch.html)). You can set this through the `--scheduler` parameter, the parameter value starts with the name of the scheduler to use, followed by a comma separated list of arguments and their values:
 
 ```--scheduler="<scheduler name>,<parameter>=<value>,<parameter>=<value>,<parameter>=<value>"```
+
+Give `--scheduler` on the command line: a job reads the batch file again when it starts, so a scheduler stated in the batch file header would have every job submit itself, and a run whose batch file header states one stops with an error saying so.
 
 Specific scheduler string example for `SLURM` is:
 
@@ -93,7 +95,7 @@ Once the command ends, its success is validated by running a command completion 
 
 #### Logging of HCP pipeline functions
 
-Multiple log files are created when a command is run. The progress of the command execution is both printed to the terminal as well as saved to a *runlog* file. This log will list the exact command that was run. In turn, it will list for each session the relevant information for the files and settings and report the success or failure of processing that session. Last, it will print a short summary of the success in processing each session, one session per line. By default, the logs of each run are kept in a folder of their own in the study's `logs` folder, `<studyfolder>/logs/<date>_<hour>.<minute>.<second>.<microsecond>_<command name>`, and the runlog is saved directly in it. Runlogs are given unique names compiled using the following specification:
+Multiple log files are created when a command is run. The progress of the command execution is both printed to the terminal as well as saved to a *runlog* file. This log will list the exact command that was run. In turn, it will list for each session the relevant information for the files and settings and report the success or failure of processing that session. Last, it will print a short summary of the success in processing each session, one session per line. By default, the logs of each run are kept in a folder of their own in the study's `logs` folder, `<studyfolder>/logs/<date>_<hour>.<minute>.<second>.<microsecond>_<command name>`, which the run prints as `---> Logs: <folder>`, and the runlog is saved directly in it. With `--scheduler`, every job logs in the same folder. Runlogs are given unique names compiled using the following specification:
 
 ```Log-<command name>-<date>_<hour>.<minute>.<second>.<microsecond>.log```
 
@@ -120,9 +122,9 @@ After the command has completed, the outcome is reflected on the logfiles and de
   The test for the final file to be generated indicates that the command has completed, however, not all files specified in the file check list file have been found. In this case the start of the log filename will be changed from `tmp` to `incomplete`.
 
 It is advisable to always save *comlog* files, which is what QuNex does by default. The `log` parameter specifies whether to remove ('remove') the *comlog* files after
-successful completion or to keep them ('keep'), and the `comlog_folders` parameter places them in one or several locations ('study', the default, 'session', 'hcp' or a path). Both can be set for all commands by specifying them in the `batch.txt` file.
+successful completion or to keep them ('keep'), and the `comlog_folders` parameter places them in one or several locations ('study', the default, 'session', 'hcp' or a path). Both can be set for all processing commands by specifying them in the `batch.txt` file, and a `logfolder` stated there places the logs of every run given the batch file.
 
-One can also use `logfolder` parameter to specify the location where the *runlog* and *comlog* files are to be saved if the desired location is other than the default. `--logfolder="legacy"` collects the logs of all runs in `<studyfolder>/processing/logs` instead.
+One can also use `logfolder` parameter to specify the location where the *runlog* and *comlog* files are to be saved if the desired location is other than the default. A relative `--logfolder` is taken from the study when the run names it and the study exists, else from the current folder. `--logfolder="legacy"` collects the logs of all runs in `<studyfolder>/processing/logs` instead.
 
 Please see [Logging and log files](Overview-Logging) for more information.
 

@@ -259,8 +259,10 @@ qunex example_hello --example_name=QuNex --example_times=2
      example_times   command line   2
      ------------------------------------
 
+---> Logs: /home/user/qunex_logs/2026-08-21_16.25.07.512345_example_hello
+
 started running example_hello at 2026-08-21 16:25:07, track progress in
-/home/user/qunex_logs/2026-08-21_16.25.07_example_hello/comlogs/tmp_example_hello_....log
+/home/user/qunex_logs/2026-08-21_16.25.07.512345_example_hello/comlogs/tmp_example_hello_....log
 -----------------------------------------
 Hello, QuNex!
 Hello, QuNex!

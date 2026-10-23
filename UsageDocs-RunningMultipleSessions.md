@@ -34,6 +34,16 @@ qunex hcp_pre_freesurfer \
 
 With no further parameters, the command runs over every session listed in the file.
 
+A relative `--batchfile`, and a list file given to `--sessions`, are taken from the study the command line names, so this is the same call:
+
+```bash
+qunex hcp_pre_freesurfer \
+    --studyfolder="/data/studies/myStudy" \
+    --batchfile="processing/batch.txt"
+```
+
+A command line that names only `--sessionsfolder` takes them from the study that folder is in, and one that names neither from the current folder (see the section *Relative paths* of [QuNex general usage overview](Overview-GeneralUse)).
+
 Note that a batch file is more than a list of sessions. It is also where the study's parameters are stated, and QuNex reads those for every command you give the file to — including commands that act on a single session or on the study as a whole. Passing `--batchfile` is therefore not by itself a request to run over many sessions; it is a request to use that file's information. Which sessions are acted on is decided by the command and by the two parameters below.
 
 ### Selecting sessions by id or pattern
