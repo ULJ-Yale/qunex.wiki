@@ -386,7 +386,8 @@ from outside, the result is waiting for you on the host afterwards, and the next
 you start already has it.
 
 One thing to know if you reach for the other command. `build_qx_registry` rebuilds the
-installation's own command listing, and inside a container that listing lives on the
+installation's own command listing and, unless you ask for them with `--build_extensions=yes`
+or `--extensions`, leaves extensions alone. Inside a container that listing lives on the
 container image, which is read-only. QuNex will tell you so rather than failing obscurely:
 
 ```bash

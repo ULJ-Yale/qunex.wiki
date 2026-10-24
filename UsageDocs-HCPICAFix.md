@@ -37,7 +37,7 @@ Instead of full bold names, you can also use bold tags from the batch file. Assu
 6: bold6:GUESSING      : tfMRI_GUESSING_AP ...
 ```
 
-Using this batch file one might set `--hcp_icafix_bolds=REST1` to execute a single-run HCP ICAFix on `rfMRI_REST1_PA` and `rfMRI_REST1_AP` or `--hcp_icafix_bolds=CONCAT_REST2:REST2|CONCAT_GUESSING:GUESSING` to execute two multi-runs of HCP ICAFix, one on bolds tagged with `REST2` (`rfMRI_REST2_PA`, `rfMRI_REST2_AP`) and the other on bolds tagged with `GUESSING` (`tfMRI_GUESSING_PA`, `tfMRI_GUESSING_AP`).
+Using this batch file one might set `--hcp_icafix_bolds=REST1` to execute a single-run HCP ICAFix on `rfMRI_REST1_PA` and `rfMRI_REST1_AP` or `--hcp_icafix_bolds=CONCAT_REST2:REST2|CONCAT_GUESSING:GUESSING` to execute two multi-runs of HCP ICAFix, one on bolds tagged with `REST2` (`rfMRI_REST2_PA`, `rfMRI_REST2_AP`) and the other on bolds tagged with `GUESSING` (`tfMRI_GUESSING_PA`, `tfMRI_GUESSING_AP`). A bold can be named once only: one named in two groups, or twice in one, whether by its name or by its tag (for example `CONCAT_A:rfMRI_REST2_PA|CONCAT_B:REST2`), is reported as an error naming the bold and the groups, and the command is not run. With groups, every `|`-separated entry needs its own group name (`<group>:<bolds>`); an entry without one, as in `CONCAT_A:REST1|REST2`, is reported as an input error as well.
 
 The full list of command's parameters along with example calls can be found at:
 

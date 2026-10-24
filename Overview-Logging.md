@@ -80,14 +80,29 @@ So a run's folder holds:
 * `batchlogs`, each scheduled job's output and, for `qunex_container`, the job
   scripts it writes;
 * for a recipe, `status`: a record of how each of its commands went,
-  `<NN>_<command>-<date>_<time>.yaml`, one set for each run of the recipe.
+  `<NN>_<command>-<date>_<time>.yaml`, one set for each run of the recipe. For a
+  command the recipe hands to a scheduler it records the job each session was
+  submitted in; how the jobs went is in their runlogs.
 
-Two commands keep files of their own elsewhere. `run_qc` keeps the scene
-scripts it generates, and their output, beside its QC images, in
-`<outpath>/qclog`. A download with `xnat_upload_download` saves the XNAT project
-information it fetches in `<studyfolder>/processing/logs/xnatlogs`, or in the
-download folder when the script is given no study folder. Their runlogs and
+`run_qc` also keeps files of its own elsewhere: the scene scripts it generates,
+and their output, beside its QC images, in `<outpath>/qclog`. Its runlogs and
 comlogs are in the run's folder as every other command's.
+`xnat_upload_download.sh` is not a QuNex command but a script run on its own
+(`qunex xnat_upload_download` is not supported). It writes no runlog or comlog,
+but a download keeps the XNAT project information it fetches (the project's
+subjects and experiments, as CSV files) in the run's log folder, in
+`XNATInfo_<date>_<time>`. The folder is decided as for any other run, with the
+command named `xnat_upload_download`: `--logfolder` if you give one, else
+`<studyfolder>/logs/<date>_<time>_xnat_upload_download`, and without a study
+folder where a run outside a study logs. Nothing goes to
+`<studyfolder>/processing/logs/xnatlogs` or to the download folder any more.
+
+`auto_ptx`, which `qunex` runs itself rather than through `gmri`, logs in the
+run's folder too, but names its files as it always has, after the run and the
+session: its runlog `Log-<date>_<time>_auto_ptx_<session>.log`, its comlog
+`<status>_<date>_<time>_auto_ptx_<session>.log`, and in `batchlogs` the script
+it runs, `Run_<date>_<time>_auto_ptx_<session>.sh`, with a scheduled job's
+output, `<batch system>_<date>_<time>_auto_ptx_<session>.log`, beside it.
 
 The folder is decided once, where the run starts — `qunex`, `run_recipe` called
 on its own, or `qunex_container` on the host — and the run prints it under its
@@ -99,7 +114,10 @@ parameters:
 
 Everything the run starts — a scheduler job, a recipe, a step of a recipe, the
 command in the container — is handed that folder with `--logfolder`, and logs
-there as it is told.
+there as it is told. A `qunex_container --script` run hands it to nothing: its
+folder holds only `qunex_container`'s own files, and each QuNex command the
+script runs logs in a folder of its own, unless the script gives it a
+`--logfolder`.
 
 The folder is, in this order:
 
@@ -270,8 +288,11 @@ schedule` call given no `--output` writes the job's output there as
 `<batch system>_schedule.<date>_<time>.log`.
 
 These are the files to consult when a job never starts, or when the queueing
-system itself has something to say. A dry run, `--test`, submits nothing and
-creates no `batchlogs` folder.
+system itself has something to say. A dry run started with `qunex`, `--test`,
+submits nothing and creates no `batchlogs` folder. `qunex_container` hands
+`--test` on to the command: with `--scheduler` it still writes its scripts in
+`batchlogs` and submits the jobs, each of which runs the command's dry run in
+the container.
 
 ## Logging parameters
 

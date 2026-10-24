@@ -31,6 +31,10 @@ The folder is created before the first command runs, so a recipe can name a stud
 
 Individual commands that are run can generate their own logs, the presence and location of those logs depend on the specific command and settings specified in the recipe file.
 
+## Dry runs
+
+`run_recipe --test` (or `test` among the recipe's parameters) is a dry run of the whole recipe. Each processing command is handed `--test` and reports what it would do; a bash or MATLAB command is named in the log as `test, not run: <call>` and not run; a utility command that does not take `--test`, and every `external` script, is likewise named, as `test, not run`, and not started. A step that reads what an earlier, not run step would have written may then report it missing.
+
 ## Failures
 
 `run_recipe` is checking for a successful completion of commands that it runs. If any of the commands fail to complete successfully, the execution of the commands will stop and the failure will be reported both in stdout as well as the log.
@@ -237,6 +241,8 @@ qunex run_recipe \
 ```
 
 Above, the `{{$parameter_label}}` in the recipe file will be replaced with `<some_value>` when `run_recipe` is executed.
+
+Where the run logs is decided when it starts, before any of its commands runs, so a label in the recipe's `studyfolder`, `sessionsfolder` or `logfolder` places the logs only when it can be resolved there: from the environment `qunex` is started in, from the `export NAME=value` statements of `--bash` for a run given `--scheduler` (the commands `--bash` runs on the compute node before the recipe), and, for `qunex_container`, from those of `--bash_post`. Only values written out, `$NAME` and `${NAME}`, and a leading `~` are read from those exports; what a sourced file, a command or a statement after `||` sets is not seen. A label that can not be resolved there is reported with a warning, and does not place the run: its logs then go where those of a run that names no study go, though `run_recipe` itself resolves the label once it runs, if the variable is set by then. Export the variable before the run starts or in `--bash`/`--bash_post`, or name `--studyfolder` or `--logfolder` on the command line.
 
 ### Parameters allowing parallel processing
 

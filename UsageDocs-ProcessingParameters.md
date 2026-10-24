@@ -189,4 +189,4 @@ Where a session's own section overrides something, that is reported inside the s
 
 The same table is written into the run's log file and into the command's log, so what a run used is a matter of record rather than something to be reconstructed afterwards.
 
-This is also the quickest way to check a study's setup. Processing commands accept a `--test` flag, which resolves everything and reports what the command *would* do without doing it — so you can read the table, correct the batch file, and only then commit a long pipeline to it.
+This is also the quickest way to check a study's setup. Processing commands accept a `--test` flag, which resolves everything and reports what the command *would* do without doing it (a bash or MATLAB command given `--test` reports the call it would make, `test, not run: <call>`, and makes none) — so you can read the table, correct the batch file, and only then commit a long pipeline to it.

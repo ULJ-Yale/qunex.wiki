@@ -22,7 +22,7 @@ Currently you can use the QuNex's internal scheduling implementation to schedule
 
 In all three cases the scheduling is achieved via the `scheduler` parameter. The `scheduler` parameter should be a comma separated list of scheduler parameters. The first parameter has to be the scheduler name (PBS, SLURM or GridEngine) and the rest of the parameters are `key=value` pairs that are passed as settings to the scheduler (GridEngine settings are passed as they are written, see [GridEngine details](#gridengine-details)). Key here represents a scheduler's parameter (or flag), while value represents the value that we want to set to that particular parameter. The examples below show how to schedule the QuNex `hcp_fmri_surface` command via SLURM and PBS.
 
-If you wish to execute any bash commands on the compute node before the scheduled QuNex command, you can use the `bash` parameter. For example, setting `--bash="module load CUDA/9.1.85"` will first execute the `module load` command and then execute the scheduled QuNex command.
+If you wish to execute any bash commands on the compute node before the scheduled QuNex command, you can use the `bash` parameter. For example, setting `--bash="module load CUDA/9.1.85"` will first execute the `module load` command and then execute the scheduled QuNex command. A recipe's `{{$NAME}}` labels that say where a `run_recipe` run logs are resolved before the job is submitted, from the environment it is submitted from and from the `export NAME=value` statements of `--bash`; a variable a sourced file or a module sets is not seen there (see *Parameter injection* in [Running QuNex recipes](UsageDocs-RunningQuNexRecipes)).
 
 Note here that scheduler parameters that determine required computational resources (`cpus-per-task` in SLURM, `nodes` and `ppn` in PBS) are set automatically based on the defined parallelism (based on the `parsessions` and `parelements` parameters). If users are not satisfied with these automatically calculated defaults they can set the scheduler parameters manually.
 
@@ -73,7 +73,7 @@ A scheduled run keeps all its logs in one folder, the run's log folder, which it
     └── done_hcp_fmri_surface_OP102_2026-08-11_10.05.44.902551.log
 ```
 
-A job's output is named `<scheduler>_<command>_job<NN>.<date>_<time>.log`, the jobs numbered from 00, or `<scheduler>_<command>.<date>_<time>.log` when the run has no sessions to spread over jobs; `<command>` is `run_recipe_<recipe>` for a recipe, and a SLURM job array writes `_job<array index>`. A dry run, `--test`, submits nothing and creates no `batchlogs` folder: it records each job it would have submitted, with its command, as `test, not submitted`.
+A job's output is named `<scheduler>_<command>_job<NN>.<date>_<time>.log`, the jobs numbered from 00, or `<scheduler>_<command>.<date>_<time>.log` when the run has no sessions to spread over jobs; `<command>` is `run_recipe_<recipe>` for a recipe, and a SLURM job array writes `_job<array index>`. A dry run started with `qunex`, `--test`, submits nothing and creates no `batchlogs` folder: it records each job it would have submitted, with its command, as `test, not submitted`. `qunex_container` hands `--test` on to the command, so it still submits its jobs, each of which runs the command's dry run in the container.
 
 ## Scheduling details
 

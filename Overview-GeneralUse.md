@@ -120,8 +120,8 @@ under the table of parameters:
      relative paths are taken from the study folder: /data/study
 ```
 
-It also warns about a relative value that names something in the current folder and nothing in the
-study:
+It also warns, on the console and in the runlog, about a relative value that names something in the
+current folder and nothing in the study:
 
 ```
 WARNING: Relative paths are taken from the study folder [/data/study], not from the current folder [/data]. These name something in the current folder and nothing in the study folder: --paramfile=specs/parameters.txt. Give them as absolute paths, or relative to the study folder.
@@ -150,7 +150,12 @@ qunex hcp_pre_freesurfer --batchfile=../processing/batch.txt
 :class: note
 Relative paths used to be taken from the current folder, except in nine Bash commands, which took
 them from the folder above the sessions folder. A call made from outside the study that gave paths
-relative to the folder it was run from now gives them relative to the study, or absolute. To help
+relative to the folder it was run from now gives them relative to the study, or absolute. The same
+holds for a call started inside the study, in its sessions folder for example, that names
+`--studyfolder` or `--sessionsfolder`: its relative paths, the batch file included, are now taken from
+the study, so `--batchfile=../processing/batch.txt` given from the sessions folder with
+`--sessionsfolder=.` no longer finds the file. Leave out the folder parameter, as in the last example
+above, or give the paths relative to the study. To help
 with that, QuNex warns about a relative value that names something only in the current folder, and
 says in the parameter report which folder it works in. A study folder that holds nothing but the logs
 QuNex wrote there counts as one that does not exist yet.

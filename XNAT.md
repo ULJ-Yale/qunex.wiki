@@ -66,6 +66,8 @@ Data can be uploaded into a project managed by XNAT using the following options:
     > ~/qunex/bash/qx_utilities/xnat_upload_download.sh
     ```
 
+    A download (`--runtype='download'`) also needs the rest of QuNex: the script asks QuNex (`gmri`) for the run's log folder, where it keeps the XNAT project information it fetches. See [Logging and log files](Overview-Logging). Because `gmri` is Python, a download also needs `python` or `python3` on `PATH` (sourcing the QuNex environment provides it); an upload needs only bash and curl.
+
     For help on running the script refer to the help call by running via terminal or refer to the relevant help documentation by invoking:
 
     ``` bash
