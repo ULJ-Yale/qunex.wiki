@@ -4,7 +4,7 @@ Preprocessing and analysis commands are typically run on batches of sessions tha
 
 A batch file (e.g. `batch.txt`) consists of two core elements:
 
-* the parameter header
+* the parameter header (optional)
 * the session-level information for all sessions to be processed with the parameters in the header
 
 The information for the parameter header is typically taken from the parameter file (commonly stored in `<studyfolder>/sessions/specs/parameters.txt` and given to `create_batch` with `--paramfile`) to allow flexible deployment and re-generation of the batch file for a given set of sessions. The final batch files are by default stored in `<studyfolder>/processing/` to allow easy access to all the study-specific batch iterations. In principle the final batch file can be stored anywhere, as long as the QuNex command is given its path: absolute, or relative to the study folder named on the command line.
@@ -135,7 +135,7 @@ The QuNex batch files described above are the 'workhorse' of the preprocessing w
 
 To help with generation of batch files, QuNex provides a convenient [`create_batch`](../../api/gmri/create_batch.rst) command. The command scours all the subfolders in the study sessions directory for the specified session information files and joins them in the specified target file. If desired, the sessions to add can be specified explicitly or taken from another batch or list file. Run `qunex create_batch --help` for more detailed information on the command use.
 
-As noted, the command also prepends the batch header parameters, which it takes from the parameter file given with `--paramfile`; without `--paramfile` the batch file has no header. A parameter file that is named has to exist: `create_batch` stops with an error that gives the path it looked for, instead of writing a batch file without the header. The command also supports appending new sessions to an existing batch file. The final batch file with the appended session information is saved to the file given with `--targetfile`, by default `<studyfolder>/processing/batch.txt`. This file should be used in subsequent processing.
+As noted, the command also prepends the batch header parameters, which it takes from the parameter file given with `--paramfile`. `--paramfile` is optional: without it the batch file has no parameters, and the QuNex header at its top is followed directly by `---` and the sessions. Parameters can then be given on the command line, or added to the batch file later. A parameter file that is named has to exist: `create_batch` stops with an error that gives the path it looked for, instead of writing a batch file without its parameters. The command also supports appending new sessions to an existing batch file. The final batch file with the appended session information is saved to the file given with `--targetfile`, by default `<studyfolder>/processing/batch.txt`. This file should be used in subsequent processing.
 
 At the top of the batch file, `create_batch` also notes the sessions folder and the parameter file it was compiled from, in `# Sessions folder:` and `# Parameter file:` comments that name these paths relative to the batch file's folder when both are in the study. They are a record only: like every line starting with `#`, they are not read, and the sessions folder a command works on is set by `--studyfolder` and `--sessionsfolder` as described above.
 
