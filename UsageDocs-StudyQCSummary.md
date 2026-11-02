@@ -46,7 +46,7 @@ That is the whole of a normal invocation. Everything else has a default that sui
                      the sessions are not in the `sessions` folder of the study.
                      With neither --studyfolder nor --sessionsfolder given, the
                      current folder is used [<studyfolder>/sessions].
---sessions       ... An optional pipe separated list of id codes of sessions to
+--sessions       ... An optional comma separated list of id codes of sessions to
                      report on. All sessions in the batch file if not specified.
 --filter         ... An optional "<key>:<value>|<key>:<value>" filter, to report
                      only on sessions matching all the specified key:value pairs.

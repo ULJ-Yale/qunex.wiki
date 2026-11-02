@@ -55,7 +55,7 @@ The following parameters are relevant when running BOLD processing steps:
                       processed. It can be a single type (e.g. 'task'), a pipe separated list (e.g.
                       'WM|Control|rest') or 'all' to process all [all].
 --boldname        ... The default name of the bold files in the images folder [bold].
---sessions        ... An optional pipe separated list of id codes of sessions that are to be processed.
+--sessions        ... An optional comma separated list of id codes of sessions that are to be processed.
                       All sessions will be processed if not specified.
 --filter          ... An optional filter specified as a "<key>:<value>|<key>:<value>" string to limit
                       processing only to those sessions that match all the specified key:value pairs.

@@ -48,11 +48,10 @@ Note that a batch file is more than a list of sessions. It is also where the stu
 
 ### Selecting sessions by id or pattern
 
-The `--sessions` parameter narrows the run to some of the sessions in the batch file. It takes session ids separated by commas, spaces or pipes (`|`) — all three work, so pick whichever reads best:
+The `--sessions` parameter narrows the run to some of the sessions in the batch file. It takes session ids separated by commas or spaces:
 
 ```bash
 --sessions="s12,s15,s23,s88,s92"
---sessions="ap1|ap2|ap7"
 ```
 
 Session ids may also be given as patterns. QuNex matches them the way a shell matches file names:

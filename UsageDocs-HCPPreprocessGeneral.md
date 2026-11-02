@@ -22,7 +22,7 @@ QuNex supports two folder structures in organizing and naming input files, speci
 
 * `hcpya`
 
-    In this case the folder structure used in the initial HCP Young Adults study is used. Specifically, the source files are stored in individual folders within the main `hcp` folder in parallel with the working folders and the `MNINonLinear` folder with results. In addition, folders and files are specified using `fncb` and `strc` tags in the filename, for functional bold images and structural images respectively.
+    In this case the folder structure used in the initial HCP Young Adults study is used. Specifically, the source files are stored in individual folders within the main `hcp` folder in parallel with the working folders and the `MNINonLinear` folder with results. In addition, functional bold folders carry the `fncb` tag and field map folders the `strc` tag in their names, and unprocessed diffusion data is in `Diffusion_unproc`, apart from the `Diffusion` folder the pipeline writes to.
 * `hcpls`
 
     In this case the folder structure used in the HCP Life Span study is used. Specifically, the source files are all stored within their individual subfolders located in the joint `unprocessed` folder in the main `hcp` folder, parallel to the working folders and the `MNINonLinear` folder. This is the default option used by QuNex.

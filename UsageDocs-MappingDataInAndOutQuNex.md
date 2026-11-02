@@ -44,7 +44,7 @@ The command facilitates the following arguments:
 
 * `--sessions`
 
-    An optional comma or pipe separated list of the sessions to map, which can include glob patterns. With a `batch.txt` file, it selects which of the sessions listed in it are to be mapped; if not specified, all of them will be mapped. Without a batch file, it is matched against the session folders in the sessions folder.
+    An optional comma separated list of the sessions to map, which can include glob patterns. With a `batch.txt` file, it selects which of the sessions listed in it are to be mapped; if not specified, all of them will be mapped. Without a batch file, it is matched against the session folders in the sessions folder.
 
 * `--mapaction`
 
