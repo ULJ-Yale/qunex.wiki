@@ -132,7 +132,7 @@ ANTs: Version 2.5.4.
 dcm2niix: Version v1.0.20250506.
 dicm2nii: Version 2023.02.23.
 FreeSurfer: Version 6.0.0.
-FSL: Version 6.0.7.19.
+FSL: Version 6.0.7.23.
 Gradunwarp: Version 1.2.2.
 HCP Pipelines: Master branch.
 HCP ASL Pipelines: Master branch.

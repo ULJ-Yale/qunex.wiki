@@ -53,6 +53,7 @@ UsageDocs-HCPFreeSurfer
 UsageDocs-HCPICAFix
 UsageDocs-HCPLongitudinalFreeSurfer
 UsageDocs-HCPMappingDocumentation
+UsageDocs-HCPMMORF
 UsageDocs-HCPMSMAll
 UsageDocs-HCPPostFreeSurfer
 UsageDocs-HCPPreFreeSurfer

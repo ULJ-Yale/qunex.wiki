@@ -67,6 +67,10 @@ In addition to the HCP minimal preprocessing pipeline, the QuNex suite also impl
 
     Runs multi-modal surface-based functional alignment of individual sessions' cortical data to group template.
 
+* [_MMORF_](UsageDocs-HCPMMORF) [commands: [`hcp_pre_mmorf`](../../api/gmri/hcp_pre_mmorf.rst), [`hcp_mmorf`](../../api/gmri/hcp_mmorf.rst), [`hcp_post_mmorf`](../../api/gmri/hcp_post_mmorf.rst)]
+
+    Registers a session's T1w, T2w and diffusion tensor images to MMORF space with FSL's multimodal registration, beside the existing results in MNI space.
+
 * [_Task fMRI analyses_](UsageDocs-HCPTask) [command: [`hcp_task_fmri_analysis`](../../api/gmri/hcp_task_fmri_analysis.rst)]
 
     Runs GLM analyses on HCP preprocessed data.
