@@ -25,10 +25,6 @@ hcp_pre_freesurfer → hcp_freesurfer → hcp_post_freesurfer
          → hcp_pre_mmorf → hcp_mmorf → hcp_post_mmorf
 ```
 
-````{warning}
-At the time of writing `hcp_post_mmorf` can not finish on sessions processed with the current HCP Pipelines. `PostMMORF_generateSurfaceFiles.sh` stops on any file it expects and does not find, which includes the `BA` labels that `hcp_post_freesurfer` does not produce and the `MSMAll` versions of `MRcorrThickness`. QuNex can not work around this, so a real run stops partway and reports a failure until the HCP script is changed. `hcp_pre_mmorf` and `hcp_mmorf` are not affected, and neither is a `--test` run of `hcp_post_mmorf`.
-````
-
 ## Parameters
 
 QuNex sets up the mandatory parameters of the pipeline by itself, and a parameter you set replaces what it would have used:
