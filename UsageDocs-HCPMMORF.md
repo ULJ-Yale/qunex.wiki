@@ -43,6 +43,19 @@ MMORF runs on an NVIDIA GPU when it can find one, and otherwise falls back to it
 
 The registration settings are fixed in the HCP script, so neither the version used nor the GPU memory it takes can be changed from QuNex.
 
+## Using the results
+
+The warps and the images in MMORF space are not mapped to the `images` folder by default. Name the [mappings](UsageDocs-MappingHCPtoQunex) you need with `--mappings`:
+
+```bash
+qunex map_hcp_data \
+    --studyfolder="/data/my_study" \
+    --batchfile="processing/batch.txt" \
+    --mappings="mmorf_xfms,mmorf_structural,mmorf_diffusion,mmorf_surface"
+```
+
+To compare the diffusion data of sessions registered with MMORF, see [Fixel-based analysis with FSL WHIM](UsageDocs-FSLWHIM).
+
 ## Limits
 
 * A T2w image is required.

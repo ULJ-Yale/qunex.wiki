@@ -66,6 +66,20 @@ This command will take the `stroop_glm.dtseries.nii` with all subject's beta est
 
 The same procedure can be used for any other second level analysis, be it on task activation beta estimates, seed-based functional connectivity results, global brain connectivity (GBC) maps, or any other results. Do note that `create_ws_palm_design` prepares design files, t- and f-contrast files optimized for ANOVA type analysis of within subject design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
 
+**Between-group differences in white matter fibres**
+
+[`fsl_whim_glm`](UsageDocs-FSLWHIM) compares the diffusion metrics of crossing fibres between groups of sessions. It prepares the input for PALM by itself: for each metric an image with a volume per session and a mask, along with the `design_d.csv` design and `design_t.csv` t-contrasts files, which are made from the groups and covariates stated in a list file. At its end it prints the `run_palm` call to use, for example:
+
+``` bash
+qunex run_palm \
+    --studyfolder="/data/my_study" \
+    --image="analysis/whim/palm/f_1.nii.gz" \
+    --mask="analysis/whim/palm/f_1_mask.nii.gz" \
+    --design="name:analysis/whim/palm/design|d:d|t:t|f:none|eb:none" \
+    --palm_args="n:5000|zstat|T" \
+    --root="analysis/whim/palm/results/f_1"
+```
+
 ## Setting thresholds and combining maps
 
 To threshold, mask and combine the final results, the following functions are available:

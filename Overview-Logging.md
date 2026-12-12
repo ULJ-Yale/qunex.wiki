@@ -235,7 +235,15 @@ see the state of a whole run from a directory listing alone:
 | `tmp_` | the call is still running |
 | `done_` | the call completed |
 | `error_` | the call failed |
-| `incomplete_` | the call was interrupted before it could finish |
+| `incomplete_` | the call ran, but a full file check found some of its outputs missing |
+
+A call that exits with an error has failed. A call that exits cleanly is then
+checked against the test file its command names, the one output whose presence
+shows that the work was done. A call without a test file has failed when it
+wrote an error line (`ERROR:`, `Error:` ...) into its comlog. The longitudinal
+HCP commands are the exception: where their pipelines write results depends on
+the pipeline version and the session naming, so they are judged by the
+pipeline's exit code alone.
 
 A command that makes several external calls in the course of processing one
 session collects all of them in a **single** comlog, named after the QuNex

@@ -114,6 +114,10 @@ User guides provides in-depth description of QuNex usage, detailing specific fun
 
 * [Identifying empirical ROI and extracting peak information](UsageDocs-ROIanalyses)
 
+### Diffusion analyses
+
+* [Fixel-based analysis with FSL WHIM](UsageDocs-FSLWHIM)
+
 ### Data visualization & output mapping
 
 * [Visualizing data via CIFTI templates](UsageDocs-CIFTIVisualizationTemplate)

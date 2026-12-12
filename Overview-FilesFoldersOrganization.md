@@ -171,7 +171,10 @@ studyfolder                         # -- Overall study base folder
         │   │   └── hcp             # -- mapping of surface files from the HCP pipelines (detailed below)
         │   │       └── fsaverage_LR32k # -- HCP mapping of surfaces
         │   ├── structural          # -- holds structural images (T1w image and BOLD template image)
-        │   └── diffusion           # -- holds processed DWI images
+        │   ├── diffusion           # -- holds processed DWI images
+        │   │   └── whim            # -- fixel metrics from FSL WHIM
+        │   └── mmorf               # -- results of the HCP MMORF pipeline, in MMORF space
+        │       └── xfms            # -- warps between the T1w and the MMORF space
         └── hcp                     # -- folder with data for and from HCP pipeline
             └── <session_id>        # -- session id is repeated here for hcp folder mapping
                 ├── BOLD_1                                          # -- HCP pipeline outputs (Initial processing for BOLD series 1)

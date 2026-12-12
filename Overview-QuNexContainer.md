@@ -140,7 +140,7 @@ MSM (MSM_HOCR_v3): v3.0FSL.
 PALM: Master branch (latest).
 QuNex: Master branch (includes qunex_library and cifti-matlab fork).
 Rapidtide: Version 3.0.11.
-Workbench: Version 2.1.0.
+Workbench: Version 2.2.1.
 
 ---
 3. Python Environment

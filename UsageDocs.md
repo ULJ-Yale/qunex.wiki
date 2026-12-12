@@ -44,6 +44,7 @@ UsageDocs-BOLDTaskActivation
 UsageDocs-CIFTIVisualizationTemplate
 UsageDocs-CustomBOLDRegressors
 UsageDocs-DICOMDeidentification
+UsageDocs-FSLWHIM
 UsageDocs-GeneratingBatchFiles
 UsageDocs-GroupLevelStats
 UsageDocs-HCPDiffusion

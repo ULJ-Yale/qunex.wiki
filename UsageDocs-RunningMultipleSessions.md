@@ -133,6 +133,8 @@ To learn more about list files, see the format specification for [list files](Ov
 
 If you give both a batch file and a list file, the list file selects within the batch file, exactly as a comma-separated list of ids would.
 
+A list file can also be given as `--batchfile`, for the commands that read the files it lists. `--sessions` and `--filter` then select within it, as they do within a batch file, so a list that states the [group of each session](Overview-FileList) can be used with `--filter="group:patient"`.
+
 ## Knowing what a command was given
 
 Every run opens by printing the parameters the command is about to be run with, and where each value came from:

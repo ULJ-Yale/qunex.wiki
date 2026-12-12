@@ -18,3 +18,16 @@ As described in detail by Glasser and colleagues, the steps of the diffusion pre
 * Diffusion directions and the gradient deviation estimates are also appropriately rotated and registered into structural space.
 
 In QuNex the HCP pipeline is run using the `hcp_diffusion` command. The full list of command's parameters along with example calls can be found at [`hcp_diffusion`](../../api/gmri/hcp_diffusion.rst).
+
+## Using the results
+
+The diffusion data is not mapped to the `images` folder by default. To map it, name its [mapping](UsageDocs-MappingHCPtoQunex):
+
+```bash
+qunex map_hcp_data \
+    --studyfolder="/data/my_study" \
+    --batchfile="processing/batch.txt" \
+    --mappings="diffusion"
+```
+
+To compare the diffusion data between groups of sessions, register it with the [HCP MMORF pipeline](UsageDocs-HCPMMORF) and see [Fixel-based analysis with FSL WHIM](UsageDocs-FSLWHIM).
