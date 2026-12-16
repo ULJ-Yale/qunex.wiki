@@ -79,6 +79,8 @@ The `--filter` parameter selects sessions by the arbitrary key-value information
 --filter="group:patient&task:rest"
 ```
 
+If the batch file does not have the information you want to select by, add it with [`add_batch_labels`](../../api/gmri/add_batch_labels.rst) (see [Batch files](Overview-FileBatch)).
+
 Use one operator at a time: a filter that mixes `|` and `&` is reported as an error rather than guessed at.
 
 `--sessions` and `--filter` can be combined, in which case a session has to satisfy both. This is useful when you want a criterion applied within a shortlist you have already written down:

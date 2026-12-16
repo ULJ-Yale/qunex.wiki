@@ -51,7 +51,7 @@ Commands that compare groups, such as [`fsl_whim_glm`](UsageDocs-FSLWHIM), take 
 
 To ease generation of `.list` files, a [`create_list`](../../api/gmri/create_list.rst) QuNex command is available. The command can be called with a set of parameters that allow flexible generation of `.list` files for a specific set of sessions and the desired set of files. For details, please consult in-line documentation by running `qunex create_list --help`.
 
-The command takes the information on sessions from the batch file. State it there, with a line such as `group: patient` in the block of each session, and name the fields to copy with `--info`. Use `--results` to add a folder within the `images` folder of each session. The second example above is made with:
+The command takes the information on sessions from the batch file. State it there, with a line such as `group: patient` in the block of each session, which the [`add_batch_labels`](../../api/gmri/add_batch_labels.rst) command can add, and name the fields to copy with `--info`. Use `--results` to add a folder within the `images` folder of each session. The second example above is made with:
 
 ``` bash
 qunex create_list \

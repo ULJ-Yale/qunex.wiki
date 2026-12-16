@@ -143,6 +143,39 @@ Note that if a batch file already exists then the parameter file will not be add
 
 Through the batch file, you can also specify session level parameter values. These take precedence over the global parameters, and over the command line as well — they are the most specific statement about a session that the file can make. In the above example, the `tr` parameter is globally set to 2.5, and this value is used for processing all sessions except for `NK4`, where a session level `tr` is set to 2.0. When a session level value applies, the run reports it in that session's own parameter table, marked `batch file (session)`.
 
+## Adding labels to sessions
+
+Session information such as the group is often not known when the data are imported. The [`add_batch_labels`](../../api/gmri/add_batch_labels.rst) command adds it to an existing batch file, as a `<key>: <value>` line in the block of each session. The sessions are selected with `--sessions` and `--filter`, as for any other command:
+
+``` bash
+qunex add_batch_labels \
+    --studyfolder="/data/studies/WM3" \
+    --batchfile="processing/batch.txt" \
+    --labels="group:control" \
+    --sessions="C*"
+
+qunex add_batch_labels \
+    --studyfolder="/data/studies/WM3" \
+    --batchfile="processing/batch.txt" \
+    --labels="group:test" \
+    --sessions="T*"
+```
+
+Give several labels separated by commas, e.g. `--labels="group:control,site:Yale"`. To give each session labels of its own, list them in a comma, semicolon or tab separated table and name it with `--labelfile`:
+
+```
+session,group,age
+C*,control,
+T01,test,31
+T02,test,28
+```
+
+The `session` column takes session ids or glob patterns. A table with a `subject` column instead adds the labels to all the sessions of each subject. An empty cell adds nothing.
+
+The command ends by listing how many sessions have each value and which ones have none. Add `--test` to see this without changing the file. A label that a session already has with another value is an error, and the batch file is then left as it was, unless `--overwrite=yes` is given.
+
+The labels are written to the batch file only. Creating the batch file again with `create_batch --overwrite=yes` removes them, so keep the table to add them again with one call.
+
 ## Using a batch file in a command
 
 A batch file is passed to a command with the `--batchfile` parameter, and the sessions within it can be narrowed with `--sessions` and `--filter`:

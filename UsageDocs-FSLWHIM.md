@@ -28,6 +28,8 @@ age: 34
 hcp: hcp
 ```
 
+The [`add_batch_labels`](../../api/gmri/add_batch_labels.rst) command can add them for you, from the command line or from a table (see [Batch files](Overview-FileBatch)).
+
 Then run these commands. Relative paths are taken from the study folder.
 
 ```bash

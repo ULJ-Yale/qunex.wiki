@@ -58,7 +58,16 @@ WARNING: extensions folder '/data/shared/qx_extensions' does not exist or is not
 Where more than one location holds an extension of the same name, the one found later
 wins — so a copy in a folder of your own takes precedence over one installed for
 everybody. That is a convenient way to try a modified version of a shared extension
-without disturbing the shared copy.
+without disturbing the shared copy. The copy that wins is used whole and the other one
+not at all, and sourcing the QuNex environment says which is which:
+
+```
+WARNING: extension qx_example is in more than one extensions folder: using '/home/user/qunex_extensions/qx_example', ignoring '/opt/software/qx_extensions/qx_example'.
+```
+
+This means your copy needs a command listing of its own
+(see [Confirming that QuNex found it](#confirming-that-qunex-found-it)): until it is
+built, the extension's commands are not available, and QuNex tells you so.
 
 ## Confirming that QuNex found it
 

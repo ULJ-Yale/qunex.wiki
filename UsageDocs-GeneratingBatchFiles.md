@@ -17,3 +17,7 @@ Once all the data is gathered, it needs to be compiled into a single group `batc
 To help with compilation of batch files, QuNex provides a convenience command:
 
 - [`create_batch`](../../api/gmri/create_batch.rst). The command scours all the subfolders in the study `sessions` directory for the specified session information files and joins them in the specified target file. If desired, the sessions to add can be specified explicitly or taken from another batch or list file. Visit command's online reference or run `qunex create_batch --help` for more detailed information on the command usage.
+
+To add information that is not in the session information files, such as the group each session belongs to, use:
+
+- [`add_batch_labels`](../../api/gmri/add_batch_labels.rst). The command adds labels to the sessions in an existing batch file, either the same labels to all the selected sessions or the labels of each session from a table. See [Adding labels to sessions](Overview-FileBatch) for examples.
