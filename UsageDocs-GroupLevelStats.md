@@ -14,6 +14,8 @@ To prepare for and run PALM analyses:
 
     This command prepares the relevant input files, runs PALM and organizes the results. When the inputs are CIFTI grayordinate `.dtseries` files, it seamlessly splits the `.dtseries` files into left hemisphere, right hemisphere, and volume components, runs PALM in parallel on each of them, and then combines the results back into joint `.dscalar` files. The command also works with regular volume NIfTI files, or parcellated `.ptseries` files. For details of the command use, please refer to the command online help.
 
+PALM runs in the same environment as the rest of QuNex: in Octave if `USEOCTAVE` is set to `TRUE` (or if the file `~/.qunexuseoctave` exists) when the QuNex environment is sourced, and in MATLAB otherwise. QuNex containers use Octave. The `WHICH_TO_RUN` setting inside PALM's own `palm` script has no effect on `run_palm`, so the script does not need to be edited.
+
 ### PALM examples
 
 Below we provide an example based on an actual study design.
