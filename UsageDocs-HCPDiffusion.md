@@ -19,6 +19,10 @@ As described in detail by Glasser and colleagues, the steps of the diffusion pre
 
 In QuNex the HCP pipeline is run using the `hcp_diffusion` command. The full list of command's parameters along with example calls can be found at [`hcp_diffusion`](../../api/gmri/hcp_diffusion.rst).
 
+## Denoised images
+
+By default the pipeline starts from the unprocessed images. To denoise them and remove Gibbs ringing first, run [`dwi_pre_dki`](../../api/gmri/dwi_pre_dki.rst) and then `hcp_diffusion` with the `--hcp_dwi_denoised` flag. This is the first part of the [diffusion kurtosis imaging](UsageDocs-DKI) pipeline.
+
 ## Using the results
 
 The diffusion data is not mapped to the `images` folder by default. To map it, name its [mapping](UsageDocs-MappingHCPtoQunex):
@@ -30,4 +34,4 @@ qunex map_hcp_data \
     --mappings="diffusion"
 ```
 
-To compare the diffusion data between groups of sessions, register it with the [HCP MMORF pipeline](UsageDocs-HCPMMORF) and see [Fixel-based analysis with FSL WHIM](UsageDocs-FSLWHIM).
+To fit the diffusion kurtosis model, see [Diffusion kurtosis imaging (DKI)](UsageDocs-DKI). To compare the diffusion data between groups of sessions, register it with the [HCP MMORF pipeline](UsageDocs-HCPMMORF) and see [Fixel-based analysis with FSL WHIM](UsageDocs-FSLWHIM).

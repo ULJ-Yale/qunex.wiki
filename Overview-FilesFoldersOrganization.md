@@ -240,6 +240,7 @@ studyfolder                         # -- Overall study base folder
                 │   │   │   ├── logs_gpu                            # -- HCP pipeline outputs (DWI processing results for bedpostX)
                 │   │   │   └── monitor                             # -- HCP pipeline outputs (DWI processing results for bedpostX)
                 │   │   └── xfms                                    # -- HCP pipeline outputs (Transformation matrix files)
+                │   ├── Diffusion.DKI                               # -- diffusion kurtosis maps from dwi_dki
                 │   ├── fsaverage                                   # -- HCP pipeline outputs (Hi-res surfaces used for CIFTI format generation in native space)
                 │   ├── fsaverage_LR32k                             # -- HCP pipeline outputs (Low-res surfaces used for CIFTI format generation native space)
                 │   ├── Native                                      # -- HCP pipeline outputs (???)
@@ -278,7 +279,8 @@ studyfolder                         # -- Overall study base folder
                     ├── BOLD_1_SBRef                                # -- HCP pipeline unprocessed input folder: bold 1 single-band reference image
                     ├── BOLD_2                                      # -- HCP pipeline unprocessed input folder: bold 2 image
                     ├── BOLD_2_SBRef                                # -- HCP pipeline unprocessed input folder: bold 2 single-band reference image
-                    └── Diffusion                                   # -- HCP pipeline unprocessed input folder: diffusion weighted images
+                    ├── Diffusion                                   # -- HCP pipeline unprocessed input folder: diffusion weighted images
+                    └── Diffusion_denoised                          # -- denoised diffusion weighted images and their noise maps from dwi_pre_dki
 ```
 
 ## Considerations for BOLD Naming Output Convention

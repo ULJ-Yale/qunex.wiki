@@ -130,12 +130,13 @@ libglfw3-dev).
 AFNI: Latest linux_openmp_64 build (includes libpng-1.2.59).
 ANTs: Version 2.5.4.
 dcm2niix: Version v1.0.20250506.
-dicm2nii: Version 2023.02.23.
+dicm2nii: Master branch, pinned to commit cedd53d (2026-10-14).
 FreeSurfer: Version 6.0.0.
-FSL: Version 6.0.7.23.
+FSL: Version 6.0.7.24.
 Gradunwarp: Version 1.2.2.
 HCP Pipelines: Master branch.
 HCP ASL Pipelines: Master branch.
+MRtrix3: Version 3.0.8.
 MSM (MSM_HOCR_v3): v3.0FSL.
 PALM: Master branch (latest).
 QuNex: Master branch (includes qunex_library and cifti-matlab fork).
@@ -150,6 +151,7 @@ Core: pip, libopenblas
 Scientific & Analysis Packages:
   - chevron == 0.14.0
   - cython == 3.0.6
+  - dipy == 1.12.1
   - ipykernel == 6.29.0
   - matplotlib == 3.8.0
   - nbconvert == 6.5.0
@@ -163,7 +165,7 @@ Scientific & Analysis Packages:
   - pytest == 8.3.4
   - pyyaml == 6.0.1
   - scikit-learn == 1.3.1
-  - scipy == 1.16.2 (Note: scipy==1.13.1 is also referenced in gradunwarp install)
+  - scipy == 1.15.3
   - sphinx == 5.0.2
   - xgboost == 2.0.3
 

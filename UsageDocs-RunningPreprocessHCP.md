@@ -48,7 +48,7 @@ Overall the preprocessing is organized in a series of steps that are run consecu
 
 * [_Diffusion_](UsageDocs-HCPDiffusion) [command: [`hcp_diffusion`](../../api/gmri/hcp_diffusion.rst)]
 
-    Computes motion correction, distortion correction, eddy current correction and registration to native T1 space. Assumes presence of phase-encoding reversed DWI pairs. After this step data are ready for FSL's dtifit, bedpostx and probtrackx.
+    Computes motion correction, distortion correction, eddy current correction and registration to native T1 space. Assumes presence of phase-encoding reversed DWI pairs. After this step data are ready for FSL's dtifit, bedpostx and probtrackx. The images can be denoised before it, see [Diffusion kurtosis imaging (DKI)](UsageDocs-DKI).
 
 * [_DiffusionLegacy_](../../api/gmri/dwi_legacy_gpu.rst)
 

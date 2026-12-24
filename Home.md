@@ -116,6 +116,8 @@ User guides provides in-depth description of QuNex usage, detailing specific fun
 
 ### Diffusion analyses
 
+* [Diffusion kurtosis imaging (DKI)](UsageDocs-DKI)
+
 * [Fixel-based analysis with FSL WHIM](UsageDocs-FSLWHIM)
 
 ### Data visualization & output mapping
